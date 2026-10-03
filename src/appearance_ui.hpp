@@ -22,6 +22,7 @@ struct DisplayTarget {
   uint32_t height = 0;
   uint32_t scale = 1;
   bool is_default = false;
+  std::string stable_name;
   std::string label;
 };
 
@@ -48,6 +49,11 @@ class AppearanceUi final {
     return selected_output_ < outputs_.size() ? &outputs_[selected_output_]
                                                : nullptr;
   }
+  const ThemeSelection& selection() const noexcept { return selection_; }
+  void set_apply_request(std::function<void()> request) {
+    apply_request_ = std::move(request);
+  }
+  void set_apply_status(const std::string& message);
   const WallpaperSource* wallpaper(std::size_t index) const noexcept;
   void accept_wallpaper_preview(std::size_t index,
                                lattice_render_image_id image_id,
@@ -63,6 +69,7 @@ class AppearanceUi final {
   };
 
   static void choice_changed(void* user_data, lattice_ui_widget* widget);
+  static void apply_clicked(void* user_data, lattice_ui_widget* button);
   bool build(std::string* error);
   bool append(lattice_ui_widget* parent, lattice_ui_widget* child,
               std::string* error);
@@ -75,11 +82,13 @@ class AppearanceUi final {
   std::vector<DisplayTarget> outputs_;
   std::vector<ChoiceBinding> bindings_;
   std::function<void(std::size_t)> wallpaper_request_;
+  std::function<void()> apply_request_;
   lattice_ui_context* context_ = nullptr;
   lattice_ui_widget* source_dropdown_ = nullptr;
   lattice_ui_widget* profile_dropdown_ = nullptr;
   lattice_ui_widget* output_dropdown_ = nullptr;
   lattice_ui_widget* output_summary_ = nullptr;
+  lattice_ui_widget* apply_status_ = nullptr;
   lattice_ui_widget* variants_ = nullptr;
   lattice_ui_widget* pictures_scroll_ = nullptr;
   lattice_ui_widget* pictures_list_ = nullptr;

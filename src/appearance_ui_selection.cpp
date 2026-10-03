@@ -5,6 +5,11 @@
 
 namespace lattice::appearance {
 
+void AppearanceUi::apply_clicked(void* user_data, lattice_ui_widget*) {
+  auto* owner = static_cast<AppearanceUi*>(user_data);
+  if (owner != nullptr && owner->apply_request_) owner->apply_request_();
+}
+
 void AppearanceUi::choice_changed(void* user_data,
                                   lattice_ui_widget* widget) {
   auto* binding = static_cast<ChoiceBinding*>(user_data);
@@ -108,6 +113,12 @@ void AppearanceUi::set_wallpaper_status(std::size_t index,
       wallpaper_status_, message.c_str(), static_cast<uint32_t>(message.size()));
 }
 
+void AppearanceUi::set_apply_status(const std::string& message) {
+  if (apply_status_ == nullptr) return;
+  (void)lattice_ui_widget_set_text_v1(
+      apply_status_, message.c_str(), static_cast<uint32_t>(message.size()));
+}
+
 void AppearanceUi::update_preview() {
   const auto theme = make_ui_theme(selection_);
   (void)lattice_ui_context_set_theme_v1(context_, &theme);
@@ -121,9 +132,13 @@ void AppearanceUi::update_preview() {
   }
   if (output_summary_ != nullptr && selected_output_ < outputs_.size()) {
     const auto& target = outputs_[selected_output_];
-    const std::string summary = target.is_default
-        ? "Generation target: " + target.label + " (default monitor)"
-        : "Generation target: " + target.label;
+    const std::string summary =
+        (target.is_default ? "Wallpaper target: " + target.label +
+                                " (default monitor). "
+                          : "Wallpaper target: " + target.label + ". ") +
+        (selection_.source == PaletteSource::wallpaper
+             ? "Apply will set the selected image there."
+             : "Apply will leave its wallpaper unchanged.");
     (void)lattice_ui_widget_set_text_v1(
         output_summary_, summary.c_str(), static_cast<uint32_t>(summary.size()));
   }

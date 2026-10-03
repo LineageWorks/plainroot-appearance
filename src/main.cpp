@@ -1,4 +1,5 @@
 #include "appearance_ui.hpp"
+#include "appearance_apply.hpp"
 #include "wallpaper_loader.hpp"
 
 #include <lattice/core/log.hpp>
@@ -117,6 +118,7 @@ int main(int argc, char** argv) {
     target.width = output.width_logical;
     target.height = output.height_logical;
     target.scale = output.scale;
+    target.stable_name = output.name;
     const char* output_name = output.name[0] != '\0'
         ? output.name
         : output.description[0] != '\0' ? output.description : nullptr;
@@ -161,6 +163,28 @@ int main(int argc, char** argv) {
     return 1;
   }
   lattice::appearance::WallpaperLoader wallpaper_loader(application, &ui);
+  ui.set_apply_request([&ui] {
+    const auto* selected_target = ui.selected_output();
+    if (selected_target == nullptr &&
+        ui.selection().source == lattice::appearance::PaletteSource::wallpaper) {
+      ui.set_apply_status("No monitor is available as an apply target.");
+      return;
+    }
+    const lattice::appearance::DisplayTarget no_target{};
+    const auto& target = selected_target == nullptr ? no_target
+                                                     : *selected_target;
+    std::string wallpaper_path;
+    if (ui.selection().source == lattice::appearance::PaletteSource::wallpaper) {
+      const auto* wallpaper = ui.wallpaper(ui.selected_wallpaper());
+      if (wallpaper != nullptr) wallpaper_path = wallpaper->path.string();
+    }
+    std::string status;
+    const bool applied = lattice::appearance::apply_appearance(
+        ui.selection(), target, wallpaper_path, &status);
+    ui.set_apply_status(status);
+    log(applied ? LATTICE_LOG_LEVEL_INFO : LATTICE_LOG_LEVEL_ERROR,
+        "apply", status);
+  });
   ui.set_wallpaper_request([&wallpaper_loader](std::size_t index) {
     wallpaper_loader.request(index);
   });

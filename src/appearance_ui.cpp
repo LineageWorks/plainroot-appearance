@@ -221,9 +221,18 @@ bool AppearanceUi::build(std::string* error) {
       context_, "", 0, LATTICE_UI_COLOR_TEXT_SECONDARY, 0.0F);
   output_summary_ = lattice_ui_label_create_v1(
       context_, "", 0, LATTICE_UI_COLOR_TEXT_SECONDARY, 0.0F);
+  auto* apply_button = lattice_ui_button_create_v1(
+      context_, "Apply to desktop", length("Apply to desktop"), 0.0F,
+      apply_clicked, this);
+  apply_status_ = lattice_ui_label_create_v1(
+      context_, "Settings are unchanged until you apply.",
+      length("Settings are unchanged until you apply."),
+      LATTICE_UI_COLOR_TEXT_SECONDARY, 0.0F);
   if (!append(generated, theme_name_, error) ||
       !append(generated, theme_id_, error) ||
-      !append(generated, output_summary_, error))
+      !append(generated, output_summary_, error) ||
+      !append(generated, apply_button, error) ||
+      !append(generated, apply_status_, error))
     return false;
 
   if (!wallpapers_.empty()) {
