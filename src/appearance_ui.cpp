@@ -104,25 +104,26 @@ bool AppearanceUi::build(std::string* error) {
   auto* source_section = make_section("Palette source");
   if (source_section == nullptr) return false;
   bindings_.push_back({this, ChoiceKind::source});
-  sources_ = lattice_ui_list_box_create_v1(
-      context_, 6.0F, 0.0F, choice_changed, &bindings_.back());
-  if (!append(source_section, sources_, error)) return false;
+  source_dropdown_ = lattice_ui_dropdown_create_v1(
+      context_, "Choose a palette source", 23, 0.0F, choice_changed,
+      &bindings_.back());
+  if (!append(source_section, source_dropdown_, error)) return false;
   for (const auto& [source, label] : {
            std::pair{PaletteSource::nord, "Nord"},
            std::pair{PaletteSource::solarized, "Solarized"}}) {
     auto* option = lattice_ui_list_box_option_create_v1(
         context_, label, length(label), static_cast<int32_t>(source), 0.0F);
-    if (!append(sources_, option, error)) return false;
+    if (!append(source_dropdown_, option, error)) return false;
   }
   if (!wallpapers_.empty()) {
     auto* option = lattice_ui_list_box_option_create_v1(
         context_, "Wallpaper image", 15, 3, 0.0F);
-    if (!append(sources_, option, error)) return false;
+    if (!append(source_dropdown_, option, error)) return false;
     selection_.source = PaletteSource::wallpaper;
     selection_.wallpaper_label = wallpapers_.front().label;
   }
-  if (lattice_ui_list_box_set_value_v1(
-          sources_, static_cast<int32_t>(selection_.source)) !=
+  if (lattice_ui_dropdown_set_value_v1(
+          source_dropdown_, static_cast<int32_t>(selection_.source)) !=
       LATTICE_UI_RESULT_OK) {
     set_error(error, "unable to select the initial palette source");
     return false;
@@ -131,9 +132,10 @@ bool AppearanceUi::build(std::string* error) {
   auto* profile_section = make_section("Style profile");
   if (profile_section == nullptr) return false;
   bindings_.push_back({this, ChoiceKind::profile});
-  profiles_ = lattice_ui_list_box_create_v1(
-      context_, 6.0F, 0.0F, choice_changed, &bindings_.back());
-  if (!append(profile_section, profiles_, error)) return false;
+  profile_dropdown_ = lattice_ui_dropdown_create_v1(
+      context_, "Choose a style profile", 22, 0.0F, choice_changed,
+      &bindings_.back());
+  if (!append(profile_section, profile_dropdown_, error)) return false;
   for (const auto& [profile, label] : {
            std::pair{StyleProfile::default_style, "Default"},
            std::pair{StyleProfile::retro, "Retro"},
@@ -141,10 +143,10 @@ bool AppearanceUi::build(std::string* error) {
            std::pair{StyleProfile::compact, "Compact"}}) {
     auto* option = lattice_ui_list_box_option_create_v1(
         context_, label, length(label), static_cast<int32_t>(profile), 0.0F);
-    if (!append(profiles_, option, error)) return false;
+    if (!append(profile_dropdown_, option, error)) return false;
   }
-  if (lattice_ui_list_box_set_value_v1(
-          profiles_, static_cast<int32_t>(selection_.profile)) !=
+  if (lattice_ui_dropdown_set_value_v1(
+          profile_dropdown_, static_cast<int32_t>(selection_.profile)) !=
       LATTICE_UI_RESULT_OK) {
     set_error(error, "unable to select the initial style profile");
     return false;

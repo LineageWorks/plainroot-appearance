@@ -60,8 +60,8 @@ class AppearanceUi final {
   std::vector<ChoiceBinding> bindings_;
   std::function<void(std::size_t)> wallpaper_request_;
   lattice_ui_context* context_ = nullptr;
-  lattice_ui_widget* sources_ = nullptr;
-  lattice_ui_widget* profiles_ = nullptr;
+  lattice_ui_widget* source_dropdown_ = nullptr;
+  lattice_ui_widget* profile_dropdown_ = nullptr;
   lattice_ui_widget* variants_ = nullptr;
   lattice_ui_widget* pictures_scroll_ = nullptr;
   lattice_ui_widget* pictures_list_ = nullptr;

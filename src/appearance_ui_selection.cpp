@@ -12,7 +12,7 @@ void AppearanceUi::choice_changed(void* user_data,
   int32_t value = 0;
   uint32_t has_value = 0;
   if (binding->kind == ChoiceKind::source) {
-    if (lattice_ui_list_box_get_value_v1(widget, &value, &has_value) ==
+    if (lattice_ui_dropdown_get_value_v1(widget, &value, &has_value) ==
             LATTICE_UI_RESULT_OK && has_value != 0) {
       if (value == 1 || value == 2) {
         owner.selection_.source = static_cast<PaletteSource>(value);
@@ -25,7 +25,7 @@ void AppearanceUi::choice_changed(void* user_data,
       }
     }
   } else if (binding->kind == ChoiceKind::profile) {
-    if (lattice_ui_list_box_get_value_v1(widget, &value, &has_value) ==
+    if (lattice_ui_dropdown_get_value_v1(widget, &value, &has_value) ==
             LATTICE_UI_RESULT_OK && has_value != 0)
       owner.selection_.profile = static_cast<StyleProfile>(value);
   } else if (binding->kind == ChoiceKind::pictures) {
@@ -39,9 +39,9 @@ void AppearanceUi::choice_changed(void* user_data,
       owner.selection_.wallpaper_content_id.clear();
       int32_t active_source = 0;
       uint32_t has_active_source = 0;
-      (void)lattice_ui_list_box_get_value_v1(owner.sources_, &active_source,
-                                             &has_active_source);
-      (void)lattice_ui_list_box_set_value_v1(owner.sources_, 3);
+      (void)lattice_ui_dropdown_get_value_v1(
+          owner.source_dropdown_, &active_source, &has_active_source);
+      (void)lattice_ui_dropdown_set_value_v1(owner.source_dropdown_, 3);
       if (has_active_source != 0 && active_source == 3 &&
           owner.wallpaper_request_)
         owner.wallpaper_request_(owner.selected_wallpaper_);
@@ -62,9 +62,14 @@ void AppearanceUi::request_selected_wallpaper() {
   if (!wallpapers_.empty() && wallpaper_request_) {
     selection_.source = PaletteSource::wallpaper;
     selection_.wallpaper_label = wallpapers_[selected_wallpaper_].label;
-    (void)lattice_ui_list_box_set_value_v1(sources_, 3);
+    int32_t active_source = 0;
+    uint32_t has_active_source = 0;
+    (void)lattice_ui_dropdown_get_value_v1(
+        source_dropdown_, &active_source, &has_active_source);
+    (void)lattice_ui_dropdown_set_value_v1(source_dropdown_, 3);
     update_preview();
-    wallpaper_request_(selected_wallpaper_);
+    if (has_active_source != 0 && active_source == 3)
+      wallpaper_request_(selected_wallpaper_);
   }
 }
 
@@ -103,10 +108,12 @@ void AppearanceUi::update_preview() {
   (void)lattice_ui_context_set_theme_v1(context_, &theme);
   const auto label = generated_theme_label(selection_);
   const auto id = "Theme ID: " + generated_theme_id(selection_);
-  (void)lattice_ui_widget_set_text_v1(theme_name_, label.c_str(),
-                                      static_cast<uint32_t>(label.size()));
-  (void)lattice_ui_widget_set_text_v1(theme_id_, id.c_str(),
-                                      static_cast<uint32_t>(id.size()));
+  if (theme_name_ != nullptr && theme_id_ != nullptr) {
+    (void)lattice_ui_widget_set_text_v1(theme_name_, label.c_str(),
+                                        static_cast<uint32_t>(label.size()));
+    (void)lattice_ui_widget_set_text_v1(theme_id_, id.c_str(),
+                                        static_cast<uint32_t>(id.size()));
+  }
 }
 
 }  // namespace lattice::appearance
