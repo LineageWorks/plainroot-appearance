@@ -5,10 +5,14 @@ The LatticeDesktop appearance application is being reimplemented here on
 application. Generated themes are the primary workflow; installed themes will
 remain a separate choice.
 
-The initial vertical slice exercises stable palette-source and style-profile
-IDs and updates a live light/dark UI preview. It is a preview prototype; it
-does not yet scan wallpapers, save generated themes, or write desktop outputs.
-Those are subsequent rewrite steps.
+The initial vertical slice discovers PNG/JPEG wallpaper files in `~/Pictures`,
+`/usr/share/backgrounds`, and the optional
+`LATTICE_APPEARANCE_WALLPAPER_DIR` or `XDG_PICTURES_DIR`. Selecting one loads
+its preview on a worker thread and samples an accent palette. Nord and
+Solarized remain built-in palette sources; Default, Retro, Modern, and Compact
+are style profiles. The selected source updates a live light/dark UI preview.
+Saving generated themes and writing desktop outputs are subsequent rewrite
+steps.
 See [`lattice-appearance-roadmap.md`](../lattice-docs/lattice-appearance-roadmap.md)
 for the naming model and migration plan.
 
@@ -19,7 +23,7 @@ uninstalled Meson metadata:
 
 ```sh
 meson setup builddir --prefix=/usr \
-  -Dpkg_config_path="$(realpath ../lattice-toolkit/builddir/meson-uninstalled),$(realpath ../lattice-ui/builddir/meson-uninstalled),$(realpath ../lattice-wayland/builddir/meson-uninstalled)"
+  -Dpkg_config_path="$(realpath ../lattice-toolkit/builddir/meson-uninstalled),$(realpath ../lattice-ui/builddir/meson-uninstalled),$(realpath ../lattice-wayland/builddir/meson-uninstalled),$(realpath ../lattice-image/builddir/meson-uninstalled)"
 meson compile -C builddir
 ```
 

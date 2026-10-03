@@ -1,0 +1,190 @@
+#include "wallpaper_loader.hpp"
+
+#include <lattice/image/image.hpp>
+
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <exception>
+#include <memory>
+#include <span>
+#include <string>
+#include <utility>
+
+namespace lattice::appearance {
+
+struct WallpaperLoader::LoadedImage {
+  WallpaperLoader* loader = nullptr;
+  std::size_t index = 0;
+  uint32_t width = 0;
+  uint32_t height = 0;
+  std::size_t row_stride = 0;
+  std::vector<uint8_t> rgba;
+  WallpaperPalette palette;
+  std::string error;
+};
+
+WallpaperLoader::WallpaperLoader(lattice_toolkit_application* application,
+                                 AppearanceUi* ui) noexcept
+    : application_(application), ui_(ui) {}
+
+WallpaperLoader::~WallpaperLoader() { join(); }
+
+void WallpaperLoader::request(std::size_t index) {
+  const auto* source = ui_ == nullptr ? nullptr : ui_->wallpaper(index);
+  if (source == nullptr || application_ == nullptr || window_ == nullptr) return;
+  ui_->set_wallpaper_status(index, "Loading wallpaper preview and palette…");
+  try {
+    if (!worker_.joinable())
+      worker_ = std::thread(&WallpaperLoader::worker_loop, this);
+    {
+      std::lock_guard lock(mutex_);
+      if (stopping_) return;
+      pending_ = Request{index, source->path.string()};
+    }
+    ready_.notify_one();
+  } catch (...) {
+    ui_->set_wallpaper_status(index, "Unable to start wallpaper decoding.");
+  }
+}
+
+void WallpaperLoader::join() {
+  {
+    std::lock_guard lock(mutex_);
+    stopping_ = true;
+    pending_.reset();
+  }
+  ready_.notify_all();
+  if (worker_.joinable()) worker_.join();
+}
+
+void WallpaperLoader::worker_loop() {
+  while (true) {
+    Request request{};
+    {
+      std::unique_lock lock(mutex_);
+      ready_.wait(lock, [this] { return stopping_ || pending_.has_value(); });
+      if (stopping_) return;
+      request = std::move(*pending_);
+      pending_.reset();
+    }
+    auto result = load(request);
+    if (result == nullptr) continue;
+    auto* payload = result.release();
+    if (lattice_toolkit_application_post_v1(application_, complete, payload,
+                                             destroy_result) !=
+        LATTICE_TOOLKIT_RESULT_OK)
+      delete payload;
+  }
+}
+
+std::unique_ptr<WallpaperLoader::LoadedImage> WallpaperLoader::load(
+    const Request& request) {
+  std::unique_ptr<LoadedImage> result;
+  try {
+    result = std::make_unique<LoadedImage>();
+    result->loader = this;
+    result->index = request.index;
+    lattice::image::Image image;
+    if (!lattice::image::Image::load_file(request.path, &image,
+                                          &result->error))
+      return result;
+    result->palette = extract_wallpaper_palette(
+        image.width(), image.height(), image.row_stride(),
+        {image.rgba(), image.byte_count()});
+    const uint32_t source_width = image.width();
+    const uint32_t source_height = image.height();
+    const double scale =
+        std::min(1.0, 1920.0 / std::max(source_width, source_height));
+    result->width =
+        std::max(1U, static_cast<uint32_t>(source_width * scale));
+    result->height =
+        std::max(1U, static_cast<uint32_t>(source_height * scale));
+    result->row_stride = static_cast<std::size_t>(result->width) * 4;
+    result->rgba.resize(result->row_stride * result->height);
+    for (uint32_t y = 0; y < result->height; ++y) {
+      const double source_y =
+          (static_cast<double>(y) + 0.5) * source_height / result->height - 0.5;
+      const auto y0 = static_cast<uint32_t>(std::max(0.0, std::floor(source_y)));
+      const auto y1 = std::min(source_height - 1, y0 + 1);
+      const double fy = std::clamp(source_y - y0, 0.0, 1.0);
+      for (uint32_t x = 0; x < result->width; ++x) {
+        const double source_x = (static_cast<double>(x) + 0.5) * source_width /
+                                    result->width -
+                                0.5;
+        const auto x0 = static_cast<uint32_t>(std::max(0.0, std::floor(source_x)));
+        const auto x1 = std::min(source_width - 1, x0 + 1);
+        const double fx = std::clamp(source_x - x0, 0.0, 1.0);
+        const auto offset00 = static_cast<std::size_t>(y0) * image.row_stride() +
+                              static_cast<std::size_t>(x0) * 4;
+        const auto offset10 = static_cast<std::size_t>(y0) * image.row_stride() +
+                              static_cast<std::size_t>(x1) * 4;
+        const auto offset01 = static_cast<std::size_t>(y1) * image.row_stride() +
+                              static_cast<std::size_t>(x0) * 4;
+        const auto offset11 = static_cast<std::size_t>(y1) * image.row_stride() +
+                              static_cast<std::size_t>(x1) * 4;
+        const auto target_offset = static_cast<std::size_t>(y) * result->row_stride +
+                                  static_cast<std::size_t>(x) * 4;
+        for (std::size_t channel = 0; channel < 4; ++channel) {
+          const double top = image.rgba()[offset00 + channel] * (1.0 - fx) +
+                             image.rgba()[offset10 + channel] * fx;
+          const double bottom = image.rgba()[offset01 + channel] * (1.0 - fx) +
+                                image.rgba()[offset11 + channel] * fx;
+          result->rgba[target_offset + channel] = static_cast<uint8_t>(
+              std::clamp(top * (1.0 - fy) + bottom * fy, 0.0, 255.0));
+        }
+      }
+    }
+  } catch (const std::exception&) {
+    if (!result) return nullptr;
+    result->error = "Decode failed";
+  } catch (...) {
+    if (!result) return nullptr;
+    result->error = "Decode error";
+  }
+  return result;
+}
+
+void WallpaperLoader::complete(void* user_data) {
+  auto& result = *static_cast<LoadedImage*>(user_data);
+  result.loader->apply(result);
+}
+
+void WallpaperLoader::destroy_result(void* user_data) {
+  delete static_cast<LoadedImage*>(user_data);
+}
+
+void WallpaperLoader::apply(LoadedImage& result) {
+  if (ui_ == nullptr || window_ == nullptr ||
+      ui_->selected_wallpaper() != result.index)
+    return;
+  if (!result.error.empty()) {
+    ui_->set_wallpaper_status(result.index, result.error);
+    return;
+  }
+
+  lattice_toolkit_image_data_v1 image{};
+  image.struct_size = sizeof(image);
+  image.width = result.width;
+  image.height = result.height;
+  image.row_stride = result.row_stride;
+  image.rgba = result.rgba.data();
+  image.byte_count = result.rgba.size();
+  std::array<char, 512> error{};
+  const auto status = preview_image_ == 0
+      ? lattice_toolkit_window_create_image_v1(
+            window_, &image, &preview_image_, error.data(), error.size())
+      : lattice_toolkit_window_update_image_v1(
+            window_, preview_image_, &image, error.data(), error.size());
+  if (status != LATTICE_TOOLKIT_RESULT_OK) {
+    ui_->set_wallpaper_status(result.index,
+                              error[0] == '\0' ? "Unable to upload wallpaper."
+                                                : error.data());
+    return;
+  }
+  ui_->accept_wallpaper_preview(result.index, preview_image_, result.width,
+                                result.height, result.palette);
+  (void)lattice_toolkit_window_request_redraw(window_);
+}
+
+}  // namespace lattice::appearance

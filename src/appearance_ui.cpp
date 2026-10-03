@@ -23,7 +23,9 @@ AppearanceUi::~AppearanceUi() {
 }
 
 bool AppearanceUi::initialize(const std::string& font_path,
+                              std::vector<WallpaperSource> wallpapers,
                               std::string* error) {
+  wallpapers_ = std::move(wallpapers);
   std::ifstream font(font_path, std::ios::binary);
   if (!font) {
     if (error != nullptr) *error = "unable to open the UI font: " + font_path;
@@ -74,7 +76,7 @@ bool AppearanceUi::add_heading(lattice_ui_widget* parent, const char* title,
 }
 
 bool AppearanceUi::build(std::string* error) {
-  bindings_.reserve(3);
+  bindings_.reserve(4);
   auto* scroll = lattice_ui_scroll_area_create_v1(context_, 0.0F, 0.0F, 1.0F);
   auto* root = lattice_ui_box_create_v1(
       context_, LATTICE_UI_AXIS_VERTICAL, 16.0F, 1.0F);
@@ -84,7 +86,9 @@ bool AppearanceUi::build(std::string* error) {
                    "Choose a variant to preview it live.", error))
     return false;
 
-  if (!add_heading(root, "Palette source", nullptr, error)) return false;
+  if (!add_heading(root, "Palette source",
+                   "Built-in palettes and discovered wallpapers.", error))
+    return false;
   bindings_.push_back({this, ChoiceKind::source});
   sources_ = lattice_ui_list_box_create_v1(
       context_, 6.0F, 0.0F, choice_changed, &bindings_.back());
@@ -96,11 +100,41 @@ bool AppearanceUi::build(std::string* error) {
         context_, label, length(label), static_cast<int32_t>(source), 0.0F);
     if (!append(sources_, option, error)) return false;
   }
-  if (lattice_ui_list_box_set_value_v1(
-          sources_, static_cast<int32_t>(selection_.source)) !=
+  for (std::size_t index = 0; index < wallpapers_.size(); ++index) {
+    const auto& label = wallpapers_[index].label;
+    auto* option = lattice_ui_list_box_option_create_v1(
+        context_, label.c_str(), static_cast<uint32_t>(label.size()),
+        static_cast<int32_t>(index + 3), 0.0F);
+    if (!append(sources_, option, error)) return false;
+  }
+  const int32_t initial_source = wallpapers_.empty() ? 1 : 3;
+  if (!wallpapers_.empty()) {
+    selection_.source = PaletteSource::wallpaper;
+    selection_.wallpaper_label = wallpapers_.front().label;
+  }
+  if (lattice_ui_list_box_set_value_v1(sources_, initial_source) !=
       LATTICE_UI_RESULT_OK) {
-    set_error(error, "unable to select the initial palette");
+    set_error(error, "unable to select the initial palette source");
     return false;
+  }
+
+  if (wallpapers_.empty()) {
+    const char* empty_message =
+        "No PNG or JPEG wallpapers found in Pictures or /usr/share/backgrounds.";
+    auto* empty_label = lattice_ui_label_create_v1(
+        context_, empty_message, length(empty_message),
+        LATTICE_UI_COLOR_TEXT_SECONDARY, 0.0F);
+    if (!append(root, empty_label, error)) return false;
+  } else {
+    const char* status = "Loading wallpaper palette…";
+    wallpaper_status_ = lattice_ui_label_create_v1(
+        context_, status, length(status), LATTICE_UI_COLOR_TEXT_SECONDARY, 0.0F);
+    wallpaper_preview_ = lattice_ui_image_create_v1(
+        context_, 0, 1, 1, 480.0F, 240.0F, LATTICE_UI_IMAGE_FIT_CONTAIN,
+        "Selected wallpaper preview", 26, 0.0F);
+    if (!append(root, wallpaper_status_, error) ||
+        !append(root, wallpaper_preview_, error))
+      return false;
   }
 
   if (!add_heading(root, "Style profile", nullptr, error)) return false;
@@ -159,39 +193,6 @@ bool AppearanceUi::build(std::string* error) {
   }
   update_preview();
   return true;
-}
-
-void AppearanceUi::choice_changed(void* user_data,
-                                  lattice_ui_widget* widget) {
-  auto* binding = static_cast<ChoiceBinding*>(user_data);
-  auto& owner = *binding->owner;
-  int32_t value = 0;
-  uint32_t has_value = 0;
-  if (binding->kind == ChoiceKind::source) {
-    if (lattice_ui_list_box_get_value_v1(widget, &value, &has_value) ==
-            LATTICE_UI_RESULT_OK && has_value != 0)
-      owner.selection_.source = static_cast<PaletteSource>(value);
-  } else if (binding->kind == ChoiceKind::profile) {
-    if (lattice_ui_list_box_get_value_v1(widget, &value, &has_value) ==
-            LATTICE_UI_RESULT_OK && has_value != 0)
-      owner.selection_.profile = static_cast<StyleProfile>(value);
-  } else if (lattice_ui_radio_group_get_value_v1(widget, &value,
-                                                  &has_value) ==
-                 LATTICE_UI_RESULT_OK && has_value != 0) {
-    owner.selection_.variant = static_cast<ColorVariant>(value);
-  }
-  owner.update_preview();
-}
-
-void AppearanceUi::update_preview() {
-  const auto theme = make_ui_theme(selection_);
-  (void)lattice_ui_context_set_theme_v1(context_, &theme);
-  const auto label = generated_theme_label(selection_);
-  const auto id = "Theme ID: " + generated_theme_id(selection_);
-  (void)lattice_ui_widget_set_text_v1(theme_name_, label.c_str(),
-                                      static_cast<uint32_t>(label.size()));
-  (void)lattice_ui_widget_set_text_v1(theme_id_, id.c_str(),
-                                      static_cast<uint32_t>(id.size()));
 }
 
 }  // namespace lattice::appearance

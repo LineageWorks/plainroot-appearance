@@ -1,10 +1,15 @@
 #pragma once
 
 #include "theme_model.hpp"
+#include "wallpaper_catalog.hpp"
 
 #include <lattice/ui/widgets.h>
 
+#include <cstddef>
+#include <cstdint>
+#include <functional>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace lattice::appearance {
@@ -16,8 +21,24 @@ class AppearanceUi final {
   AppearanceUi(const AppearanceUi&) = delete;
   AppearanceUi& operator=(const AppearanceUi&) = delete;
 
-  bool initialize(const std::string& font_path, std::string* error);
+  bool initialize(const std::string& font_path,
+                  std::vector<WallpaperSource> wallpapers,
+                  std::string* error);
   lattice_ui_context* context() const noexcept { return context_; }
+  void set_wallpaper_request(
+      std::function<void(std::size_t)> request) {
+    wallpaper_request_ = std::move(request);
+  }
+  void request_selected_wallpaper();
+  std::size_t selected_wallpaper() const noexcept {
+    return selected_wallpaper_;
+  }
+  const WallpaperSource* wallpaper(std::size_t index) const noexcept;
+  void accept_wallpaper_preview(std::size_t index,
+                               lattice_render_image_id image_id,
+                               uint32_t width, uint32_t height,
+                               const WallpaperPalette& palette);
+  void set_wallpaper_status(std::size_t index, const std::string& message);
 
  private:
   enum class ChoiceKind { source, profile, variant };
@@ -35,13 +56,18 @@ class AppearanceUi final {
   void update_preview();
 
   std::vector<char> font_data_;
+  std::vector<WallpaperSource> wallpapers_;
   std::vector<ChoiceBinding> bindings_;
+  std::function<void(std::size_t)> wallpaper_request_;
   lattice_ui_context* context_ = nullptr;
   lattice_ui_widget* sources_ = nullptr;
   lattice_ui_widget* profiles_ = nullptr;
   lattice_ui_widget* variants_ = nullptr;
+  lattice_ui_widget* wallpaper_preview_ = nullptr;
+  lattice_ui_widget* wallpaper_status_ = nullptr;
   lattice_ui_widget* theme_name_ = nullptr;
   lattice_ui_widget* theme_id_ = nullptr;
+  std::size_t selected_wallpaper_ = 0;
   ThemeSelection selection_{};
 };
 

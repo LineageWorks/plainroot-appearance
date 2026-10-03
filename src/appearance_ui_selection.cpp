@@ -1,0 +1,96 @@
+#include "appearance_ui.hpp"
+
+#include <algorithm>
+#include <string>
+
+namespace lattice::appearance {
+
+void AppearanceUi::choice_changed(void* user_data,
+                                  lattice_ui_widget* widget) {
+  auto* binding = static_cast<ChoiceBinding*>(user_data);
+  auto& owner = *binding->owner;
+  int32_t value = 0;
+  uint32_t has_value = 0;
+  if (binding->kind == ChoiceKind::source) {
+    if (lattice_ui_list_box_get_value_v1(widget, &value, &has_value) ==
+            LATTICE_UI_RESULT_OK && has_value != 0) {
+      if (value == 1 || value == 2) {
+        owner.selection_.source = static_cast<PaletteSource>(value);
+      } else if (value >= 3 &&
+                 static_cast<std::size_t>(value - 3) < owner.wallpapers_.size()) {
+        owner.selected_wallpaper_ = static_cast<std::size_t>(value - 3);
+        owner.selection_.source = PaletteSource::wallpaper;
+        owner.selection_.wallpaper_label =
+            owner.wallpapers_[owner.selected_wallpaper_].label;
+        owner.selection_.wallpaper_content_id.clear();
+        if (owner.wallpaper_request_)
+          owner.wallpaper_request_(owner.selected_wallpaper_);
+      }
+    }
+  } else if (binding->kind == ChoiceKind::profile) {
+    if (lattice_ui_list_box_get_value_v1(widget, &value, &has_value) ==
+            LATTICE_UI_RESULT_OK && has_value != 0)
+      owner.selection_.profile = static_cast<StyleProfile>(value);
+  } else if (lattice_ui_radio_group_get_value_v1(widget, &value,
+                                                  &has_value) ==
+                 LATTICE_UI_RESULT_OK && has_value != 0) {
+    owner.selection_.variant = static_cast<ColorVariant>(value);
+  }
+  owner.update_preview();
+}
+
+const WallpaperSource* AppearanceUi::wallpaper(std::size_t index) const noexcept {
+  return index < wallpapers_.size() ? &wallpapers_[index] : nullptr;
+}
+
+void AppearanceUi::request_selected_wallpaper() {
+  if (!wallpapers_.empty() && wallpaper_request_) {
+    selection_.source = PaletteSource::wallpaper;
+    selection_.wallpaper_label = wallpapers_[selected_wallpaper_].label;
+    update_preview();
+    wallpaper_request_(selected_wallpaper_);
+  }
+}
+
+void AppearanceUi::accept_wallpaper_preview(
+    std::size_t index, lattice_render_image_id image_id, uint32_t width,
+    uint32_t height, const WallpaperPalette& palette) {
+  if (index != selected_wallpaper_ || wallpaper_preview_ == nullptr)
+    return;
+  (void)lattice_ui_image_set_resource_v1(wallpaper_preview_, image_id, width,
+                                         height);
+  selection_.wallpaper_label = wallpapers_[index].label;
+  if (selection_.source == PaletteSource::wallpaper) {
+    selection_.wallpaper_content_id = palette.content_id;
+    std::copy(palette.accent.begin(), palette.accent.end(),
+              selection_.wallpaper_accent);
+    update_preview();
+    const auto message =
+        "Palette sampled from " + wallpapers_[index].path.filename().string();
+    set_wallpaper_status(index, message);
+  } else {
+    set_wallpaper_status(index,
+                         "Preview loaded; select it to sample its palette.");
+  }
+}
+
+void AppearanceUi::set_wallpaper_status(std::size_t index,
+                                        const std::string& message) {
+  if (index != selected_wallpaper_ || wallpaper_status_ == nullptr)
+    return;
+  (void)lattice_ui_widget_set_text_v1(
+      wallpaper_status_, message.c_str(), static_cast<uint32_t>(message.size()));
+}
+
+void AppearanceUi::update_preview() {
+  const auto theme = make_ui_theme(selection_);
+  (void)lattice_ui_context_set_theme_v1(context_, &theme);
+  const auto label = generated_theme_label(selection_);
+  const auto id = "Theme ID: " + generated_theme_id(selection_);
+  (void)lattice_ui_widget_set_text_v1(theme_name_, label.c_str(),
+                                      static_cast<uint32_t>(label.size()));
+  (void)lattice_ui_widget_set_text_v1(theme_id_, id.c_str(),
+                                      static_cast<uint32_t>(id.size()));
+}
+
+}  // namespace lattice::appearance
