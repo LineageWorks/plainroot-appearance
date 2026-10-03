@@ -3,10 +3,6 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
-#include <cstdint>
-#include <iomanip>
-#include <openssl/evp.h>
-#include <sstream>
 
 namespace lattice::appearance {
 namespace {
@@ -17,11 +13,10 @@ struct Rgb {
   float b;
 };
 
-struct ColorBin {
-  uint32_t count = 0;
-  uint64_t red = 0;
-  uint64_t green = 0;
-  uint64_t blue = 0;
+struct Hsl {
+  float h;
+  float s;
+  float l;
 };
 
 Rgb mix(Rgb a, Rgb b, float amount) {
@@ -48,6 +43,80 @@ Rgb profile_accent(StyleProfile profile, Rgb accent) {
       return accent;
   }
   return accent;
+}
+
+Hsl to_hsl(Rgb color) {
+  const float high = std::max({color.r, color.g, color.b});
+  const float low = std::min({color.r, color.g, color.b});
+  const float delta = high - low;
+  Hsl result{0.0F, 0.0F, (high + low) * 0.5F};
+  if (delta <= 0.00001F) return result;
+  result.s = delta / (1.0F - std::abs(2.0F * result.l - 1.0F));
+  if (high == color.r)
+    result.h = 60.0F * std::fmod((color.g - color.b) / delta, 6.0F);
+  else if (high == color.g)
+    result.h = 60.0F * ((color.b - color.r) / delta + 2.0F);
+  else
+    result.h = 60.0F * ((color.r - color.g) / delta + 4.0F);
+  if (result.h < 0.0F) result.h += 360.0F;
+  return result;
+}
+
+Rgb from_hsl(Hsl color) {
+  const float chroma = (1.0F - std::abs(2.0F * color.l - 1.0F)) * color.s;
+  const float section = color.h / 60.0F;
+  const float secondary = chroma *
+      (1.0F - std::abs(std::fmod(section, 2.0F) - 1.0F));
+  Rgb result{};
+  if (section < 1.0F) result = {chroma, secondary, 0.0F};
+  else if (section < 2.0F) result = {secondary, chroma, 0.0F};
+  else if (section < 3.0F) result = {0.0F, chroma, secondary};
+  else if (section < 4.0F) result = {0.0F, secondary, chroma};
+  else if (section < 5.0F) result = {secondary, 0.0F, chroma};
+  else result = {chroma, 0.0F, secondary};
+  const float offset = color.l - chroma * 0.5F;
+  return {result.r + offset, result.g + offset, result.b + offset};
+}
+
+float linear_channel(float value) {
+  return value <= 0.04045F ? value / 12.92F
+                           : std::pow((value + 0.055F) / 1.055F, 2.4F);
+}
+
+float luminance(Rgb color) {
+  return 0.2126F * linear_channel(color.r) +
+         0.7152F * linear_channel(color.g) +
+         0.0722F * linear_channel(color.b);
+}
+
+float contrast(Rgb a, Rgb b) {
+  const float high = std::max(luminance(a), luminance(b));
+  const float low = std::min(luminance(a), luminance(b));
+  return (high + 0.05F) / (low + 0.05F);
+}
+
+Rgb from_triplet(const std::array<float, 3>& color) {
+  return {color[0], color[1], color[2]};
+}
+
+std::array<float, 3> to_triplet(Rgb color) {
+  return {color.r, color.g, color.b};
+}
+
+Rgb adjust_accent(Rgb source, std::size_t index, bool dark) {
+  Hsl hsl = to_hsl(source);
+  static constexpr std::array<float, wallpaper_palette_limit> offsets{
+      0.0F, 0.10F, -0.10F, 0.18F, -0.18F};
+  if (hsl.s < 0.12F) {
+    static constexpr std::array<float, wallpaper_palette_limit> fallback_hues{
+        195.0F, 265.0F, 165.0F, 42.0F, 335.0F};
+    hsl.h = fallback_hues[index];
+    hsl.s = 0.58F;
+  }
+  const float base_lightness = dark ? 0.64F : 0.34F;
+  const float offset = dark ? offsets[index] : -offsets[index];
+  hsl.l = std::clamp(base_lightness + offset, 0.20F, 0.82F);
+  return from_hsl(hsl);
 }
 
 }  // namespace
@@ -110,14 +179,9 @@ std::string generated_theme_label(const ThemeSelection& selection) {
 
 lattice_ui_theme_v1 make_ui_theme(const ThemeSelection& selection) {
   const bool dark = selection.variant == ColorVariant::dark;
-  Rgb accent = selection.source == PaletteSource::nord
-                   ? Rgb{0.53F, 0.75F, 0.82F}
-               : selection.source == PaletteSource::wallpaper
-                   ? Rgb{selection.wallpaper_accent[0],
-                         selection.wallpaper_accent[1],
-                         selection.wallpaper_accent[2]}
-                   : Rgb{0.15F, 0.55F, 0.82F};
-  accent = profile_accent(selection.profile, accent);
+  const auto accent_palette = make_accent_palette(selection);
+  const Rgb accent = from_triplet(accent_palette[0]);
+  const Rgb secondary_accent = from_triplet(accent_palette[1]);
   const Rgb canvas = selection.source == PaletteSource::nord
                          ? (dark ? Rgb{0.18F, 0.20F, 0.25F}
                                  : Rgb{0.94F, 0.95F, 0.97F})
@@ -136,13 +200,16 @@ lattice_ui_theme_v1 make_ui_theme(const ThemeSelection& selection) {
   set_color(&theme, LATTICE_UI_COLOR_CANVAS, canvas);
   set_color(&theme, LATTICE_UI_COLOR_SURFACE, surface);
   set_color(&theme, LATTICE_UI_COLOR_SURFACE_VARIANT,
-            mix(surface, accent, 0.14F));
+            mix(surface, secondary_accent, 0.14F));
   set_color(&theme, LATTICE_UI_COLOR_TEXT_PRIMARY, text);
   set_color(&theme, LATTICE_UI_COLOR_TEXT_SECONDARY,
             dark ? mix(text, canvas, 0.32F) : mix(text, canvas, 0.42F));
   set_color(&theme, LATTICE_UI_COLOR_ACCENT, accent);
-  set_color(&theme, LATTICE_UI_COLOR_ON_ACCENT,
-            dark ? Rgb{0.08F, 0.10F, 0.12F} : Rgb{0.98F, 0.98F, 0.98F});
+  const Rgb black{0.04F, 0.05F, 0.06F};
+  const Rgb white{0.98F, 0.98F, 0.98F};
+  const Rgb on_accent = contrast(accent, black) >= contrast(accent, white)
+                            ? black : white;
+  set_color(&theme, LATTICE_UI_COLOR_ON_ACCENT, on_accent);
   set_color(&theme, LATTICE_UI_COLOR_FOCUS,
             mix(accent, dark ? Rgb{1.0F, 1.0F, 1.0F}
                              : Rgb{0.0F, 0.0F, 0.0F},
@@ -158,86 +225,32 @@ lattice_ui_theme_v1 make_ui_theme(const ThemeSelection& selection) {
   return theme;
 }
 
-WallpaperPalette extract_wallpaper_palette(
-    uint32_t width, uint32_t height, std::size_t row_stride,
-    std::span<const uint8_t> rgba) {
-  WallpaperPalette result;
-  if (width == 0 || height == 0 ||
-      row_stride < static_cast<std::size_t>(width) * 4 ||
-      static_cast<uint64_t>(height - 1) * row_stride +
-              static_cast<std::size_t>(width) * 4 >
-          rgba.size())
-    return result;
-
-  std::array<ColorBin, 4096> bins{};
-  std::array<unsigned char, EVP_MAX_MD_SIZE> digest{};
-  unsigned int digest_size = 0;
-  EVP_MD_CTX* hash_context = EVP_MD_CTX_new();
-  if (hash_context == nullptr ||
-      EVP_DigestInit_ex(hash_context, EVP_sha256(), nullptr) != 1) {
-    EVP_MD_CTX_free(hash_context);
-    return result;
+std::array<std::array<float, 3>, wallpaper_palette_limit>
+make_accent_palette(const ThemeSelection& selection) {
+  std::array<std::array<float, 3>, wallpaper_palette_limit> result{};
+  Rgb fallback = selection.source == PaletteSource::nord
+                     ? Rgb{0.53F, 0.75F, 0.82F}
+                     : Rgb{0.15F, 0.55F, 0.82F};
+  if (selection.source == PaletteSource::wallpaper &&
+      selection.wallpaper_palette_size > 0) {
+    const Rgb sampled = from_triplet(selection.wallpaper_palette[0].rgb);
+    if (to_hsl(sampled).s >= 0.12F) fallback = sampled;
   }
-  for (uint32_t y = 0; y < height; ++y) {
-    const auto row_offset = static_cast<std::size_t>(y) * row_stride;
-    if (EVP_DigestUpdate(hash_context, rgba.data() + row_offset,
-                         static_cast<std::size_t>(width) * 4) != 1) {
-      EVP_MD_CTX_free(hash_context);
-      return result;
+  const bool dark = selection.variant == ColorVariant::dark;
+  for (std::size_t index = 0; index < result.size(); ++index) {
+    Rgb source = fallback;
+    if (selection.source == PaletteSource::wallpaper &&
+        index < selection.wallpaper_palette_size) {
+      source = from_triplet(selection.wallpaper_palette[index].rgb);
+    } else if (index > 0) {
+      auto hsl = to_hsl(fallback);
+      hsl.h = std::fmod(hsl.h + 27.0F * static_cast<float>(index), 360.0F);
+      source = from_hsl(hsl);
     }
+    auto adjusted = adjust_accent(source, index, dark);
+    if (index == 0) adjusted = profile_accent(selection.profile, adjusted);
+    result[index] = to_triplet(adjusted);
   }
-  const bool hash_ok =
-      EVP_DigestFinal_ex(hash_context, digest.data(), &digest_size) == 1;
-  EVP_MD_CTX_free(hash_context);
-  if (!hash_ok) return result;
-
-  const uint64_t pixel_count = static_cast<uint64_t>(width) * height;
-  const uint32_t step = static_cast<uint32_t>(
-      std::max(1.0, std::ceil(std::sqrt(pixel_count / 250000.0))));
-  for (uint32_t y = 0; y < height; y += step) {
-    for (uint32_t x = 0; x < width; x += step) {
-      const auto offset = static_cast<std::size_t>(y) * row_stride +
-                          static_cast<std::size_t>(x) * 4;
-      const uint8_t alpha = rgba[offset + 3];
-      if (alpha == 0) continue;
-      const uint32_t red = rgba[offset];
-      const uint32_t green = rgba[offset + 1];
-      const uint32_t blue = rgba[offset + 2];
-      auto& bin = bins[((red >> 4) << 8) | ((green >> 4) << 4) | (blue >> 4)];
-      bin.count += alpha;
-      bin.red += static_cast<uint64_t>(red) * alpha;
-      bin.green += static_cast<uint64_t>(green) * alpha;
-      bin.blue += static_cast<uint64_t>(blue) * alpha;
-    }
-  }
-
-  const ColorBin* best = nullptr;
-  double best_score = -1.0;
-  for (const auto& bin : bins) {
-    if (bin.count == 0) continue;
-    const double red = static_cast<double>(bin.red) / bin.count / 255.0;
-    const double green = static_cast<double>(bin.green) / bin.count / 255.0;
-    const double blue = static_cast<double>(bin.blue) / bin.count / 255.0;
-    const double high = std::max({red, green, blue});
-    const double low = std::min({red, green, blue});
-    const double colorfulness = high == 0 ? 0 : (high - low) / high;
-    const double score = bin.count * (0.35 + colorfulness);
-    if (score > best_score) {
-      best = &bin;
-      best_score = score;
-    }
-  }
-
-  if (best != nullptr && best->count != 0) {
-    result.accent[0] = static_cast<float>(best->red) / best->count / 255.0F;
-    result.accent[1] = static_cast<float>(best->green) / best->count / 255.0F;
-    result.accent[2] = static_cast<float>(best->blue) / best->count / 255.0F;
-  }
-  std::ostringstream id;
-  id << std::hex << std::setfill('0');
-  for (unsigned int i = 0; i < digest_size; ++i)
-    id << std::setw(2) << static_cast<unsigned int>(digest[i]);
-  result.content_id = id.str();
   return result;
 }
 

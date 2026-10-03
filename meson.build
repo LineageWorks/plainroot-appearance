@@ -26,6 +26,7 @@ executable(
     'src/appearance_ui.cpp',
     'src/appearance_ui_selection.cpp',
     'src/theme_model.cpp',
+    'src/wallpaper_palette.cpp',
     'src/wallpaper_catalog.cpp',
     'src/wallpaper_loader.cpp',
   ],

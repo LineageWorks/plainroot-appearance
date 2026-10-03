@@ -1,6 +1,5 @@
 #include "appearance_ui.hpp"
 
-#include <algorithm>
 #include <string>
 
 namespace lattice::appearance {
@@ -93,11 +92,12 @@ void AppearanceUi::accept_wallpaper_preview(
   selection_.wallpaper_label = wallpapers_[index].label;
   if (selection_.source == PaletteSource::wallpaper) {
     selection_.wallpaper_content_id = palette.content_id;
-    std::copy(palette.accent.begin(), palette.accent.end(),
-              selection_.wallpaper_accent);
+    selection_.wallpaper_palette = palette.colors;
+    selection_.wallpaper_palette_size = palette.count;
     update_preview();
     const auto message =
-        "Palette sampled from " + wallpapers_[index].path.filename().string();
+        "Sampled " + std::to_string(palette.count) +
+        " distinct colors from " + wallpapers_[index].path.filename().string();
     set_wallpaper_status(index, message);
   } else {
     set_wallpaper_status(index,

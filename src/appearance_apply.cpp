@@ -42,6 +42,7 @@ bool write_theme_bundle(const ThemeSelection& selection,
                         std::filesystem::path* saved_path,
                         std::string* error) {
   const auto theme = make_ui_theme(selection);
+  const auto accent_palette = make_accent_palette(selection);
   const auto id = generated_theme_id(selection);
   const auto directory = data_directory() / "lattice-appearance" / "themes";
   std::error_code filesystem_error;
@@ -64,7 +65,7 @@ bool write_theme_bundle(const ThemeSelection& selection,
     if (error != nullptr) *error = "unable to create the generated theme file";
     return false;
   }
-  output << "{\n  \"schema_version\": 1,\n  \"id\": ";
+  output << "{\n  \"schema_version\": 2,\n  \"id\": ";
   write_json_string(output, id);
   output << ",\n  \"label\": ";
   write_json_string(output, generated_theme_label(selection));
@@ -84,7 +85,25 @@ bool write_theme_bundle(const ThemeSelection& selection,
            << theme.colors[role][3] << "]"
            << (role + 1 == color_names.size() ? "\n" : ",\n");
   }
-  output << "  },\n  \"metrics\": {\n"
+  output << "  },\n  \"source_palette\": [\n";
+  if (selection.source == PaletteSource::wallpaper) {
+    for (std::size_t index = 0; index < selection.wallpaper_palette_size;
+         ++index) {
+      const auto& swatch = selection.wallpaper_palette[index];
+      output << "    {\"rgb\": [" << swatch.rgb[0] << ", "
+             << swatch.rgb[1] << ", " << swatch.rgb[2]
+             << "], \"weight\": " << swatch.weight << "}"
+             << (index + 1 == selection.wallpaper_palette_size ? "\n" : ",\n");
+    }
+  }
+  output << "  ],\n  \"accent_palette\": [\n";
+  for (std::size_t index = 0; index < accent_palette.size(); ++index) {
+    const auto& color = accent_palette[index];
+    output << "    [" << color[0] << ", " << color[1] << ", "
+           << color[2] << "]"
+           << (index + 1 == accent_palette.size() ? "\n" : ",\n");
+  }
+  output << "  ],\n  \"metrics\": {\n"
          << "    \"font_size\": " << theme.font_size << ",\n"
          << "    \"line_height\": " << theme.line_height << ",\n"
          << "    \"spacing\": " << theme.spacing << ",\n"

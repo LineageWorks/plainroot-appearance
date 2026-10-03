@@ -7,7 +7,10 @@ will remain a separate choice.
 The initial vertical slice discovers PNG/JPEG wallpaper files in `~/Pictures`,
 `/usr/share/backgrounds`, and the optional
 `LATTICE_APPEARANCE_WALLPAPER_DIR` or `XDG_PICTURES_DIR`. Selecting one loads
-its preview on a worker thread and samples an accent palette. Nord and
+its preview on a worker thread and samples up to five perceptually distinct,
+visible colors. Generated accent colors preserve those hues while adapting
+their lightness for the selected light or dark variant. The theme manifest
+keeps both the sampled colors and the generated accent palette. Nord and
 Solarized remain built-in palette sources; Default, Retro, Modern, and Compact
 are style profiles. The selected source updates a live light/dark UI preview.
 One connected monitor is selected as the wallpaper apply target. The initial
