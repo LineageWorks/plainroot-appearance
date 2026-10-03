@@ -169,10 +169,14 @@ bool AppearanceUi::build(std::string* error) {
       return false;
     pictures_scroll_ =
         lattice_ui_scroll_area_create_v1(context_, 0.0F, 240.0F, 0.0F);
+    auto* pictures_content = lattice_ui_box_create_v1(
+        context_, LATTICE_UI_AXIS_VERTICAL, 0.0F, 0.0F);
     bindings_.push_back({this, ChoiceKind::pictures});
     pictures_list_ = lattice_ui_list_box_create_v1(
         context_, 4.0F, 0.0F, choice_changed, &bindings_.back());
-    if (!append(pictures_scroll_, pictures_list_, error)) return false;
+    if (!append(pictures_scroll_, pictures_content, error) ||
+        !append(pictures_content, pictures_list_, error))
+      return false;
     for (std::size_t index = 0; index < wallpapers_.size(); ++index) {
       const auto& label = wallpapers_[index].label;
       auto* option = lattice_ui_list_box_option_create_v1(
