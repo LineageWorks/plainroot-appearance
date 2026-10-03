@@ -164,7 +164,8 @@ bool AppearanceUi::build(std::string* error) {
   if (!outputs_.empty()) {
     bindings_.push_back({this, ChoiceKind::output});
     output_dropdown_ = lattice_ui_dropdown_create_v1(
-        context_, "Choose a target monitor", 24, 0.0F, choice_changed,
+        context_, "Choose a target monitor",
+        length("Choose a target monitor"), 0.0F, choice_changed,
         &bindings_.back());
     if (!append(output_section, output_dropdown_, error)) return false;
     for (std::size_t index = 0; index < outputs_.size(); ++index) {
