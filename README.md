@@ -1,9 +1,8 @@
 # lattice-appearance
 
-The LatticeDesktop appearance application is being reimplemented here on
-`lattice-toolkit` and `lattice-ui`, replacing the GTK4 ForgeDE `looknfeel`
-application. Generated themes are the primary workflow; installed themes will
-remain a separate choice.
+The LatticeDesktop appearance application is built on `lattice-toolkit` and
+`lattice-ui`. Generated themes are the primary workflow; installed themes
+will remain a separate choice.
 
 The initial vertical slice discovers PNG/JPEG wallpaper files in `~/Pictures`,
 `/usr/share/backgrounds`, and the optional
