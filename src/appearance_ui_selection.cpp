@@ -28,6 +28,11 @@ void AppearanceUi::choice_changed(void* user_data,
     if (lattice_ui_dropdown_get_value_v1(widget, &value, &has_value) ==
             LATTICE_UI_RESULT_OK && has_value != 0)
       owner.selection_.profile = static_cast<StyleProfile>(value);
+  } else if (binding->kind == ChoiceKind::output) {
+    if (lattice_ui_dropdown_get_value_v1(widget, &value, &has_value) ==
+            LATTICE_UI_RESULT_OK && has_value != 0 && value >= 0 &&
+        static_cast<std::size_t>(value) < owner.outputs_.size())
+      owner.selected_output_ = static_cast<std::size_t>(value);
   } else if (binding->kind == ChoiceKind::pictures) {
     if (lattice_ui_list_box_get_value_v1(widget, &value, &has_value) ==
             LATTICE_UI_RESULT_OK && has_value != 0 && value >= 0 &&
@@ -113,6 +118,14 @@ void AppearanceUi::update_preview() {
                                         static_cast<uint32_t>(label.size()));
     (void)lattice_ui_widget_set_text_v1(theme_id_, id.c_str(),
                                         static_cast<uint32_t>(id.size()));
+  }
+  if (output_summary_ != nullptr && selected_output_ < outputs_.size()) {
+    const auto& target = outputs_[selected_output_];
+    const std::string summary = target.is_default
+        ? "Generation target: " + target.label + " (default monitor)"
+        : "Generation target: " + target.label;
+    (void)lattice_ui_widget_set_text_v1(
+        output_summary_, summary.c_str(), static_cast<uint32_t>(summary.size()));
   }
 }
 

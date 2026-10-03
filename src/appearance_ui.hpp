@@ -14,6 +14,17 @@
 
 namespace lattice::appearance {
 
+struct DisplayTarget {
+  uint64_t output_id = 0;
+  int32_t x = 0;
+  int32_t y = 0;
+  uint32_t width = 0;
+  uint32_t height = 0;
+  uint32_t scale = 1;
+  bool is_default = false;
+  std::string label;
+};
+
 class AppearanceUi final {
  public:
   AppearanceUi() = default;
@@ -23,7 +34,7 @@ class AppearanceUi final {
 
   bool initialize(const std::string& font_path,
                   std::vector<WallpaperSource> wallpapers,
-                  std::string* error);
+                  std::vector<DisplayTarget> outputs, std::string* error);
   lattice_ui_context* context() const noexcept { return context_; }
   void set_wallpaper_request(
       std::function<void(std::size_t)> request) {
@@ -33,6 +44,10 @@ class AppearanceUi final {
   std::size_t selected_wallpaper() const noexcept {
     return selected_wallpaper_;
   }
+  const DisplayTarget* selected_output() const noexcept {
+    return selected_output_ < outputs_.size() ? &outputs_[selected_output_]
+                                               : nullptr;
+  }
   const WallpaperSource* wallpaper(std::size_t index) const noexcept;
   void accept_wallpaper_preview(std::size_t index,
                                lattice_render_image_id image_id,
@@ -41,7 +56,7 @@ class AppearanceUi final {
   void set_wallpaper_status(std::size_t index, const std::string& message);
 
  private:
-  enum class ChoiceKind { source, profile, variant, pictures };
+  enum class ChoiceKind { source, profile, output, variant, pictures };
   struct ChoiceBinding {
     AppearanceUi* owner;
     ChoiceKind kind;
@@ -57,11 +72,14 @@ class AppearanceUi final {
 
   std::vector<char> font_data_;
   std::vector<WallpaperSource> wallpapers_;
+  std::vector<DisplayTarget> outputs_;
   std::vector<ChoiceBinding> bindings_;
   std::function<void(std::size_t)> wallpaper_request_;
   lattice_ui_context* context_ = nullptr;
   lattice_ui_widget* source_dropdown_ = nullptr;
   lattice_ui_widget* profile_dropdown_ = nullptr;
+  lattice_ui_widget* output_dropdown_ = nullptr;
+  lattice_ui_widget* output_summary_ = nullptr;
   lattice_ui_widget* variants_ = nullptr;
   lattice_ui_widget* pictures_scroll_ = nullptr;
   lattice_ui_widget* pictures_list_ = nullptr;
@@ -70,6 +88,7 @@ class AppearanceUi final {
   lattice_ui_widget* theme_name_ = nullptr;
   lattice_ui_widget* theme_id_ = nullptr;
   std::size_t selected_wallpaper_ = 0;
+  std::size_t selected_output_ = 0;
   ThemeSelection selection_{};
 };
 

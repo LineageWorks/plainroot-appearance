@@ -24,8 +24,15 @@ AppearanceUi::~AppearanceUi() {
 
 bool AppearanceUi::initialize(const std::string& font_path,
                               std::vector<WallpaperSource> wallpapers,
+                              std::vector<DisplayTarget> outputs,
                               std::string* error) {
   wallpapers_ = std::move(wallpapers);
+  outputs_ = std::move(outputs);
+  for (std::size_t index = 0; index < outputs_.size(); ++index) {
+    if (!outputs_[index].is_default) continue;
+    selected_output_ = index;
+    break;
+  }
   std::ifstream font(font_path, std::ios::binary);
   if (!font) {
     if (error != nullptr) *error = "unable to open the UI font: " + font_path;
@@ -76,7 +83,7 @@ bool AppearanceUi::add_heading(lattice_ui_widget* parent, const char* title,
 }
 
 bool AppearanceUi::build(std::string* error) {
-  bindings_.reserve(4);
+  bindings_.reserve(5);
   auto* scroll = lattice_ui_scroll_area_create_v1(context_, 0.0F, 0.0F, 1.0F);
   auto* page = lattice_ui_padding_create_v1(context_, 24.0F, 22.0F,
                                              24.0F, 28.0F, 1.0F);
@@ -152,6 +159,35 @@ bool AppearanceUi::build(std::string* error) {
     return false;
   }
 
+  auto* output_section = make_section("Target monitor");
+  if (output_section == nullptr) return false;
+  if (!outputs_.empty()) {
+    bindings_.push_back({this, ChoiceKind::output});
+    output_dropdown_ = lattice_ui_dropdown_create_v1(
+        context_, "Choose a target monitor", 24, 0.0F, choice_changed,
+        &bindings_.back());
+    if (!append(output_section, output_dropdown_, error)) return false;
+    for (std::size_t index = 0; index < outputs_.size(); ++index) {
+      const auto& label = outputs_[index].label;
+      auto* option = lattice_ui_list_box_option_create_v1(
+          context_, label.c_str(), static_cast<uint32_t>(label.size()),
+          static_cast<int32_t>(index), 0.0F);
+      if (!append(output_dropdown_, option, error)) return false;
+    }
+    if (lattice_ui_dropdown_set_value_v1(
+            output_dropdown_, static_cast<int32_t>(selected_output_)) !=
+        LATTICE_UI_RESULT_OK) {
+      set_error(error, "unable to select the default target monitor");
+      return false;
+    }
+  } else {
+    const char* unavailable_text = "No monitor information is available.";
+    auto* unavailable = lattice_ui_label_create_v1(
+        context_, unavailable_text, length(unavailable_text),
+        LATTICE_UI_COLOR_TEXT_SECONDARY, 0.0F);
+    if (!append(output_section, unavailable, error)) return false;
+  }
+
   auto* variant_section = make_section("Color variant");
   if (variant_section == nullptr) return false;
   bindings_.push_back({this, ChoiceKind::variant});
@@ -182,8 +218,11 @@ bool AppearanceUi::build(std::string* error) {
       context_, "", 0, LATTICE_UI_COLOR_TEXT_PRIMARY, 0.0F);
   theme_id_ = lattice_ui_label_create_v1(
       context_, "", 0, LATTICE_UI_COLOR_TEXT_SECONDARY, 0.0F);
+  output_summary_ = lattice_ui_label_create_v1(
+      context_, "", 0, LATTICE_UI_COLOR_TEXT_SECONDARY, 0.0F);
   if (!append(generated, theme_name_, error) ||
-      !append(generated, theme_id_, error))
+      !append(generated, theme_id_, error) ||
+      !append(generated, output_summary_, error))
     return false;
 
   if (!wallpapers_.empty()) {

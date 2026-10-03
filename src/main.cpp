@@ -5,10 +5,12 @@
 #include <lattice/toolkit/toolkit.h>
 
 #include <array>
+#include <cstddef>
 #include <cstdio>
 #include <string>
 #include <string_view>
 #include <utility>
+#include <vector>
 
 namespace {
 
@@ -84,15 +86,6 @@ int main(int argc, char** argv) {
     log(LATTICE_LOG_LEVEL_DEBUG, "startup", "debug logging enabled");
 
   std::string error;
-  lattice::appearance::AppearanceUi ui;
-  auto wallpapers = lattice::appearance::discover_wallpapers();
-  log(LATTICE_LOG_LEVEL_DEBUG, "wallpaper",
-      "discovered " + std::to_string(wallpapers.size()) + " image files");
-  if (!ui.initialize(font_path, std::move(wallpapers), &error)) {
-    log(LATTICE_LOG_LEVEL_ERROR, "startup", error);
-    return 1;
-  }
-
   std::array<char, 512> message{};
   lattice_toolkit_application_options_v1 application_options{};
   application_options.struct_size = sizeof(application_options);
@@ -100,6 +93,71 @@ int main(int argc, char** argv) {
       &application_options, message.data(), message.size());
   if (application == nullptr) {
     log(LATTICE_LOG_LEVEL_ERROR, "application", message.data());
+    return 1;
+  }
+
+  std::vector<lattice::appearance::DisplayTarget> outputs;
+  const auto output_count =
+      lattice_toolkit_application_output_count_v1(application);
+  outputs.reserve(output_count);
+  for (std::size_t index = 0; index < output_count; ++index) {
+    lattice_toolkit_output_v1 output{};
+    output.struct_size = sizeof(output);
+    if (lattice_toolkit_application_get_output_v1(application, index,
+                                                   &output) !=
+        LATTICE_TOOLKIT_RESULT_OK) {
+      log(LATTICE_LOG_LEVEL_WARN, "display",
+          "skipping an output whose metadata could not be read");
+      continue;
+    }
+    lattice::appearance::DisplayTarget target{};
+    target.output_id = output.output_id;
+    target.x = output.x;
+    target.y = output.y;
+    target.width = output.width_logical;
+    target.height = output.height_logical;
+    target.scale = output.scale;
+    const char* output_name = output.name[0] != '\0'
+        ? output.name
+        : output.description[0] != '\0' ? output.description : nullptr;
+    target.label = output_name == nullptr
+        ? "Display " + std::to_string(index + 1)
+        : output_name;
+    if (target.width > 0 && target.height > 0)
+      target.label += " · " + std::to_string(target.width) + "×" +
+                      std::to_string(target.height);
+    outputs.push_back(std::move(target));
+  }
+  if (!outputs.empty()) {
+    std::size_t default_index = 0;
+    bool found_origin_output = false;
+    for (std::size_t index = 0; index < outputs.size(); ++index) {
+      if (outputs[index].x == 0 && outputs[index].y == 0) {
+        default_index = index;
+        found_origin_output = true;
+        break;
+      }
+    }
+    if (!found_origin_output)
+      log(LATTICE_LOG_LEVEL_WARN, "display",
+          "no output is positioned at the desktop origin; using the first reported output as default");
+    outputs[default_index].is_default = true;
+    outputs[default_index].label = "Default · " + outputs[default_index].label;
+    log(LATTICE_LOG_LEVEL_DEBUG, "display",
+        "selected default generation target " + outputs[default_index].label);
+  } else {
+    log(LATTICE_LOG_LEVEL_WARN, "display",
+        "no monitor outputs were reported by the Wayland compositor");
+  }
+
+  lattice::appearance::AppearanceUi ui;
+  auto wallpapers = lattice::appearance::discover_wallpapers();
+  log(LATTICE_LOG_LEVEL_DEBUG, "wallpaper",
+      "discovered " + std::to_string(wallpapers.size()) + " image files");
+  if (!ui.initialize(font_path, std::move(wallpapers), std::move(outputs),
+                     &error)) {
+    log(LATTICE_LOG_LEVEL_ERROR, "startup", error);
+    lattice_toolkit_application_destroy(application);
     return 1;
   }
   lattice::appearance::WallpaperLoader wallpaper_loader(application, &ui);
