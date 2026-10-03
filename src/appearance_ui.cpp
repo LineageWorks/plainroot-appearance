@@ -226,7 +226,7 @@ bool AppearanceUi::build(std::string* error) {
       apply_clicked, this);
   if (apply_button == nullptr ||
       lattice_ui_button_set_style_v1(
-          apply_button, LATTICE_UI_BUTTON_STYLE_RAISED) !=
+          apply_button, LATTICE_UI_BUTTON_STYLE_OUTLINED) !=
           LATTICE_UI_RESULT_OK) {
     set_error(error, "unable to create the apply-to-desktop button");
     return false;
