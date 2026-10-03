@@ -1,5 +1,6 @@
 #include "wallpaper_loader.hpp"
 
+#include <lattice/core/log.hpp>
 #include <lattice/image/image.hpp>
 
 #include <algorithm>
@@ -34,6 +35,9 @@ void WallpaperLoader::request(std::size_t index) {
   const auto* source = ui_ == nullptr ? nullptr : ui_->wallpaper(index);
   if (source == nullptr || application_ == nullptr || window_ == nullptr) return;
   ui_->set_wallpaper_status(index, "Loading wallpaper preview and palette…");
+  (void)lattice::core::logging::write(
+      LATTICE_LOG_LEVEL_DEBUG, "wallpaper",
+      "queued preview decode for " + source->path.string());
   try {
     if (!worker_.joinable())
       worker_ = std::thread(&WallpaperLoader::worker_loop, this);
@@ -68,13 +72,30 @@ void WallpaperLoader::worker_loop() {
       request = std::move(*pending_);
       pending_.reset();
     }
+    (void)lattice::core::logging::write(
+        LATTICE_LOG_LEVEL_DEBUG, "wallpaper",
+        "decoding image " + request.path);
     auto result = load(request);
     if (result == nullptr) continue;
+    if (!result->error.empty()) {
+      (void)lattice::core::logging::write(
+          LATTICE_LOG_LEVEL_WARN, "wallpaper",
+          "unable to decode " + request.path + ": " + result->error);
+    } else {
+      (void)lattice::core::logging::write(
+          LATTICE_LOG_LEVEL_DEBUG, "wallpaper",
+          "decoded " + request.path + " (" + std::to_string(result->width) +
+              "x" + std::to_string(result->height) + ")");
+    }
     auto* payload = result.release();
     if (lattice_toolkit_application_post_v1(application_, complete, payload,
                                              destroy_result) !=
-        LATTICE_TOOLKIT_RESULT_OK)
+        LATTICE_TOOLKIT_RESULT_OK) {
+      (void)lattice::core::logging::write(
+          LATTICE_LOG_LEVEL_ERROR, "wallpaper",
+          "unable to post the decoded image to the UI thread");
       delete payload;
+    }
   }
 }
 
@@ -177,6 +198,9 @@ void WallpaperLoader::apply(LoadedImage& result) {
       : lattice_toolkit_window_update_image_v1(
             window_, preview_image_, &image, error.data(), error.size());
   if (status != LATTICE_TOOLKIT_RESULT_OK) {
+    (void)lattice::core::logging::write(
+        LATTICE_LOG_LEVEL_ERROR, "wallpaper",
+        error[0] == '\0' ? "unable to upload wallpaper preview" : error.data());
     ui_->set_wallpaper_status(result.index,
                               error[0] == '\0' ? "Unable to upload wallpaper."
                                                 : error.data());

@@ -18,14 +18,19 @@ for the naming model and migration plan.
 
 ## Build from the project-family checkout
 
-Build `lattice-toolkit` and its dependencies first, then configure against the
-uninstalled Meson metadata:
+Build `lattice-core` and `lattice-toolkit` and their dependencies first, then
+configure against the uninstalled Meson metadata:
 
 ```sh
 meson setup builddir --prefix=/usr \
-  -Dpkg_config_path="$(realpath ../lattice-toolkit/builddir/meson-uninstalled),$(realpath ../lattice-ui/builddir/meson-uninstalled),$(realpath ../lattice-wayland/builddir/meson-uninstalled),$(realpath ../lattice-image/builddir/meson-uninstalled)"
+  -Dpkg_config_path="$(realpath ../lattice-toolkit/builddir/meson-uninstalled),$(realpath ../lattice-ui/builddir/meson-uninstalled),$(realpath ../lattice-wayland/builddir/meson-uninstalled),$(realpath ../lattice-image/builddir/meson-uninstalled),$(realpath ../lattice-core/builddir/meson-uninstalled)"
 meson compile -C builddir
 ```
 
-Run `./builddir/lattice-appearance`. An alternate font file can be passed as
-the first argument.
+Run `./builddir/lattice-appearance`. Pass `--debug` to include debug-level
+startup and wallpaper loading records. Pass an alternate font as a positional
+argument, for example:
+
+```sh
+./builddir/lattice-appearance --debug /path/to/font.ttf
+```
