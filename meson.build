@@ -10,7 +10,7 @@ project(
 )
 
 toolkit_dep = dependency('lattice-toolkit', version: '>= 0.2.0')
-ui_dep = dependency('lattice-ui', version: '>= 0.3.0')
+ui_dep = dependency('lattice-ui', version: '>= 0.5.0')
 image_dep = dependency('lattice-image', version: '>= 0.1.0')
 core_dep = dependency('lattice-core', version: '>= 0.1.0')
 settings_client_dep = dependency('lattice-settings-client', version: '>= 0.1.0')

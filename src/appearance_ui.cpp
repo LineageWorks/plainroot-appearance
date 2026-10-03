@@ -224,6 +224,13 @@ bool AppearanceUi::build(std::string* error) {
   auto* apply_button = lattice_ui_button_create_v1(
       context_, "Apply to desktop", length("Apply to desktop"), 0.0F,
       apply_clicked, this);
+  if (apply_button == nullptr ||
+      lattice_ui_button_set_style_v1(
+          apply_button, LATTICE_UI_BUTTON_STYLE_RAISED) !=
+          LATTICE_UI_RESULT_OK) {
+    set_error(error, "unable to create the apply-to-desktop button");
+    return false;
+  }
   apply_status_ = lattice_ui_label_create_v1(
       context_, "Settings are unchanged until you apply.",
       length("Settings are unchanged until you apply."),
