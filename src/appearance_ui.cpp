@@ -78,19 +78,35 @@ bool AppearanceUi::add_heading(lattice_ui_widget* parent, const char* title,
 bool AppearanceUi::build(std::string* error) {
   bindings_.reserve(4);
   auto* scroll = lattice_ui_scroll_area_create_v1(context_, 0.0F, 0.0F, 1.0F);
+  auto* page = lattice_ui_padding_create_v1(context_, 24.0F, 22.0F,
+                                             24.0F, 28.0F, 1.0F);
   auto* root = lattice_ui_box_create_v1(
-      context_, LATTICE_UI_AXIS_VERTICAL, 16.0F, 1.0F);
-  if (!append(scroll, root, error) ||
+      context_, LATTICE_UI_AXIS_VERTICAL, 20.0F, 1.0F);
+  if (!append(scroll, page, error) || !append(page, root, error) ||
       !add_heading(root, "Lattice Appearance",
-                   "Generate a theme from a palette and a style profile. "
-                   "Choose a variant to preview it live.", error))
+                   "Build a desktop theme from a palette, wallpaper, and style.",
+                   error))
     return false;
 
-  if (!add_heading(root, "Palette source", nullptr, error)) return false;
+  auto* settings = lattice_ui_grid_create_v1(context_, 2, 16.0F, 14.0F, 0.0F);
+  if (!append(root, settings, error)) return false;
+  auto make_section = [&](const char* title) -> lattice_ui_widget* {
+    auto* padding = lattice_ui_padding_create_v1(
+        context_, 12.0F, 12.0F, 12.0F, 12.0F, 0.0F);
+    auto* content = lattice_ui_box_create_v1(
+        context_, LATTICE_UI_AXIS_VERTICAL, 8.0F, 0.0F);
+    if (!append(settings, padding, error) || !append(padding, content, error) ||
+        !add_heading(content, title, nullptr, error))
+      return nullptr;
+    return content;
+  };
+
+  auto* source_section = make_section("Palette source");
+  if (source_section == nullptr) return false;
   bindings_.push_back({this, ChoiceKind::source});
   sources_ = lattice_ui_list_box_create_v1(
       context_, 6.0F, 0.0F, choice_changed, &bindings_.back());
-  if (!append(root, sources_, error)) return false;
+  if (!append(source_section, sources_, error)) return false;
   for (const auto& [source, label] : {
            std::pair{PaletteSource::nord, "Nord"},
            std::pair{PaletteSource::solarized, "Solarized"}}) {
@@ -102,23 +118,22 @@ bool AppearanceUi::build(std::string* error) {
     auto* option = lattice_ui_list_box_option_create_v1(
         context_, "Wallpaper image", 15, 3, 0.0F);
     if (!append(sources_, option, error)) return false;
-  }
-  if (!wallpapers_.empty()) {
     selection_.source = PaletteSource::wallpaper;
     selection_.wallpaper_label = wallpapers_.front().label;
   }
-  const auto initial_source = static_cast<int32_t>(selection_.source);
-  if (lattice_ui_list_box_set_value_v1(sources_, initial_source) !=
+  if (lattice_ui_list_box_set_value_v1(
+          sources_, static_cast<int32_t>(selection_.source)) !=
       LATTICE_UI_RESULT_OK) {
     set_error(error, "unable to select the initial palette source");
     return false;
   }
 
-  if (!add_heading(root, "Style profile", nullptr, error)) return false;
+  auto* profile_section = make_section("Style profile");
+  if (profile_section == nullptr) return false;
   bindings_.push_back({this, ChoiceKind::profile});
   profiles_ = lattice_ui_list_box_create_v1(
       context_, 6.0F, 0.0F, choice_changed, &bindings_.back());
-  if (!append(root, profiles_, error)) return false;
+  if (!append(profile_section, profiles_, error)) return false;
   for (const auto& [profile, label] : {
            std::pair{StyleProfile::default_style, "Default"},
            std::pair{StyleProfile::retro, "Retro"},
@@ -135,11 +150,12 @@ bool AppearanceUi::build(std::string* error) {
     return false;
   }
 
-  if (!add_heading(root, "Color variant", nullptr, error)) return false;
+  auto* variant_section = make_section("Color variant");
+  if (variant_section == nullptr) return false;
   bindings_.push_back({this, ChoiceKind::variant});
   variants_ = lattice_ui_radio_group_create_v1(
       context_, 8.0F, 0.0F, choice_changed, &bindings_.back());
-  if (!append(root, variants_, error)) return false;
+  if (!append(variant_section, variants_, error)) return false;
   for (const auto& [variant, label] : {
            std::pair{ColorVariant::light, "Light"},
            std::pair{ColorVariant::dark, "Dark"}}) {
@@ -154,6 +170,20 @@ bool AppearanceUi::build(std::string* error) {
     return false;
   }
 
+  auto* generated = lattice_ui_box_create_v1(
+      context_, LATTICE_UI_AXIS_VERTICAL, 6.0F, 0.0F);
+  if (!append(root, generated, error) ||
+      !add_heading(generated, "Generated theme",
+                   "The preview updates as you change these choices.", error))
+    return false;
+  theme_name_ = lattice_ui_label_create_v1(
+      context_, "", 0, LATTICE_UI_COLOR_TEXT_PRIMARY, 0.0F);
+  theme_id_ = lattice_ui_label_create_v1(
+      context_, "", 0, LATTICE_UI_COLOR_TEXT_SECONDARY, 0.0F);
+  if (!append(generated, theme_name_, error) ||
+      !append(generated, theme_id_, error))
+    return false;
+
   if (!wallpapers_.empty()) {
     if (!add_heading(root, "Wallpaper preview", nullptr, error)) return false;
     const char* status = "Loading wallpaper palette…";
@@ -162,13 +192,17 @@ bool AppearanceUi::build(std::string* error) {
     wallpaper_preview_ = lattice_ui_image_create_v1(
         context_, 0, 1, 1, 480.0F, 240.0F, LATTICE_UI_IMAGE_FIT_CONTAIN,
         "Selected wallpaper preview", 26, 0.0F);
-    if (!append(root, wallpaper_status_, error) ||
-        !append(root, wallpaper_preview_, error) ||
+    auto* centered_preview = lattice_ui_alignment_create_v1(
+        context_, LATTICE_UI_ALIGN_CENTER, LATTICE_UI_ALIGN_START, 0.0F);
+    if (!append(centered_preview, wallpaper_preview_, error) ||
+        !append(root, centered_preview, error) ||
+        !append(root, wallpaper_status_, error) ||
         !add_heading(root, "Pictures", "Choose an image to sample its palette.",
                      error))
       return false;
-    pictures_scroll_ =
-        lattice_ui_scroll_area_create_v1(context_, 0.0F, 240.0F, 0.0F);
+
+    pictures_scroll_ = lattice_ui_scroll_area_create_v1(
+        context_, 0.0F, 210.0F, 0.0F);
     auto* pictures_content = lattice_ui_box_create_v1(
         context_, LATTICE_UI_AXIS_VERTICAL, 0.0F, 0.0F);
     bindings_.push_back({this, ChoiceKind::pictures});
@@ -199,22 +233,12 @@ bool AppearanceUi::build(std::string* error) {
     if (!append(root, empty_label, error)) return false;
   }
 
-  if (!add_heading(root, "Generated theme preview",
-                   "The semantic UI colors update with your selection.",
-                   error))
-    return false;
-  theme_name_ = lattice_ui_label_create_v1(
-      context_, "", 0, LATTICE_UI_COLOR_TEXT_PRIMARY, 0.0F);
-  theme_id_ = lattice_ui_label_create_v1(
-      context_, "", 0, LATTICE_UI_COLOR_TEXT_SECONDARY, 0.0F);
-  if (!append(root, theme_name_, error) || !append(root, theme_id_, error) ||
-      lattice_ui_context_set_root_v1(context_, scroll) !=
-          LATTICE_UI_RESULT_OK) {
+  if (lattice_ui_context_set_root_v1(context_, scroll) !=
+      LATTICE_UI_RESULT_OK) {
     set_error(error, "unable to set the appearance screen content");
     return false;
   }
   update_preview();
   return true;
 }
-
 }  // namespace lattice::appearance
