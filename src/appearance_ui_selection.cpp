@@ -16,13 +16,10 @@ void AppearanceUi::choice_changed(void* user_data,
             LATTICE_UI_RESULT_OK && has_value != 0) {
       if (value == 1 || value == 2) {
         owner.selection_.source = static_cast<PaletteSource>(value);
-      } else if (value >= 3 &&
-                 static_cast<std::size_t>(value - 3) < owner.wallpapers_.size()) {
-        owner.selected_wallpaper_ = static_cast<std::size_t>(value - 3);
+      } else if (value == 3 && !owner.wallpapers_.empty()) {
         owner.selection_.source = PaletteSource::wallpaper;
         owner.selection_.wallpaper_label =
             owner.wallpapers_[owner.selected_wallpaper_].label;
-        owner.selection_.wallpaper_content_id.clear();
         if (owner.wallpaper_request_)
           owner.wallpaper_request_(owner.selected_wallpaper_);
       }
@@ -31,6 +28,24 @@ void AppearanceUi::choice_changed(void* user_data,
     if (lattice_ui_list_box_get_value_v1(widget, &value, &has_value) ==
             LATTICE_UI_RESULT_OK && has_value != 0)
       owner.selection_.profile = static_cast<StyleProfile>(value);
+  } else if (binding->kind == ChoiceKind::pictures) {
+    if (lattice_ui_list_box_get_value_v1(widget, &value, &has_value) ==
+            LATTICE_UI_RESULT_OK && has_value != 0 && value >= 0 &&
+        static_cast<std::size_t>(value) < owner.wallpapers_.size()) {
+      owner.selected_wallpaper_ = static_cast<std::size_t>(value);
+      owner.selection_.source = PaletteSource::wallpaper;
+      owner.selection_.wallpaper_label =
+          owner.wallpapers_[owner.selected_wallpaper_].label;
+      owner.selection_.wallpaper_content_id.clear();
+      int32_t active_source = 0;
+      uint32_t has_active_source = 0;
+      (void)lattice_ui_list_box_get_value_v1(owner.sources_, &active_source,
+                                             &has_active_source);
+      (void)lattice_ui_list_box_set_value_v1(owner.sources_, 3);
+      if (has_active_source != 0 && active_source == 3 &&
+          owner.wallpaper_request_)
+        owner.wallpaper_request_(owner.selected_wallpaper_);
+    }
   } else if (lattice_ui_radio_group_get_value_v1(widget, &value,
                                                   &has_value) ==
                  LATTICE_UI_RESULT_OK && has_value != 0) {
@@ -47,6 +62,7 @@ void AppearanceUi::request_selected_wallpaper() {
   if (!wallpapers_.empty() && wallpaper_request_) {
     selection_.source = PaletteSource::wallpaper;
     selection_.wallpaper_label = wallpapers_[selected_wallpaper_].label;
+    (void)lattice_ui_list_box_set_value_v1(sources_, 3);
     update_preview();
     wallpaper_request_(selected_wallpaper_);
   }

@@ -86,9 +86,7 @@ bool AppearanceUi::build(std::string* error) {
                    "Choose a variant to preview it live.", error))
     return false;
 
-  if (!add_heading(root, "Palette source",
-                   "Built-in palettes and discovered wallpapers.", error))
-    return false;
+  if (!add_heading(root, "Palette source", nullptr, error)) return false;
   bindings_.push_back({this, ChoiceKind::source});
   sources_ = lattice_ui_list_box_create_v1(
       context_, 6.0F, 0.0F, choice_changed, &bindings_.back());
@@ -100,41 +98,20 @@ bool AppearanceUi::build(std::string* error) {
         context_, label, length(label), static_cast<int32_t>(source), 0.0F);
     if (!append(sources_, option, error)) return false;
   }
-  for (std::size_t index = 0; index < wallpapers_.size(); ++index) {
-    const auto& label = wallpapers_[index].label;
+  if (!wallpapers_.empty()) {
     auto* option = lattice_ui_list_box_option_create_v1(
-        context_, label.c_str(), static_cast<uint32_t>(label.size()),
-        static_cast<int32_t>(index + 3), 0.0F);
+        context_, "Wallpaper image", 15, 3, 0.0F);
     if (!append(sources_, option, error)) return false;
   }
-  const int32_t initial_source = wallpapers_.empty() ? 1 : 3;
   if (!wallpapers_.empty()) {
     selection_.source = PaletteSource::wallpaper;
     selection_.wallpaper_label = wallpapers_.front().label;
   }
+  const auto initial_source = static_cast<int32_t>(selection_.source);
   if (lattice_ui_list_box_set_value_v1(sources_, initial_source) !=
       LATTICE_UI_RESULT_OK) {
     set_error(error, "unable to select the initial palette source");
     return false;
-  }
-
-  if (wallpapers_.empty()) {
-    const char* empty_message =
-        "No PNG or JPEG wallpapers found in Pictures or /usr/share/backgrounds.";
-    auto* empty_label = lattice_ui_label_create_v1(
-        context_, empty_message, length(empty_message),
-        LATTICE_UI_COLOR_TEXT_SECONDARY, 0.0F);
-    if (!append(root, empty_label, error)) return false;
-  } else {
-    const char* status = "Loading wallpaper palette…";
-    wallpaper_status_ = lattice_ui_label_create_v1(
-        context_, status, length(status), LATTICE_UI_COLOR_TEXT_SECONDARY, 0.0F);
-    wallpaper_preview_ = lattice_ui_image_create_v1(
-        context_, 0, 1, 1, 480.0F, 240.0F, LATTICE_UI_IMAGE_FIT_CONTAIN,
-        "Selected wallpaper preview", 26, 0.0F);
-    if (!append(root, wallpaper_status_, error) ||
-        !append(root, wallpaper_preview_, error))
-      return false;
   }
 
   if (!add_heading(root, "Style profile", nullptr, error)) return false;
@@ -175,6 +152,47 @@ bool AppearanceUi::build(std::string* error) {
       LATTICE_UI_RESULT_OK) {
     set_error(error, "unable to select the initial color variant");
     return false;
+  }
+
+  if (!wallpapers_.empty()) {
+    if (!add_heading(root, "Wallpaper preview", nullptr, error)) return false;
+    const char* status = "Loading wallpaper palette…";
+    wallpaper_status_ = lattice_ui_label_create_v1(
+        context_, status, length(status), LATTICE_UI_COLOR_TEXT_SECONDARY, 0.0F);
+    wallpaper_preview_ = lattice_ui_image_create_v1(
+        context_, 0, 1, 1, 480.0F, 240.0F, LATTICE_UI_IMAGE_FIT_CONTAIN,
+        "Selected wallpaper preview", 26, 0.0F);
+    if (!append(root, wallpaper_status_, error) ||
+        !append(root, wallpaper_preview_, error) ||
+        !add_heading(root, "Pictures", "Choose an image to sample its palette.",
+                     error))
+      return false;
+    pictures_scroll_ =
+        lattice_ui_scroll_area_create_v1(context_, 0.0F, 240.0F, 0.0F);
+    bindings_.push_back({this, ChoiceKind::pictures});
+    pictures_list_ = lattice_ui_list_box_create_v1(
+        context_, 4.0F, 0.0F, choice_changed, &bindings_.back());
+    if (!append(pictures_scroll_, pictures_list_, error)) return false;
+    for (std::size_t index = 0; index < wallpapers_.size(); ++index) {
+      const auto& label = wallpapers_[index].label;
+      auto* option = lattice_ui_list_box_option_create_v1(
+          context_, label.c_str(), static_cast<uint32_t>(label.size()),
+          static_cast<int32_t>(index), 0.0F);
+      if (!append(pictures_list_, option, error)) return false;
+    }
+    if (lattice_ui_list_box_set_value_v1(pictures_list_, 0) !=
+            LATTICE_UI_RESULT_OK ||
+        !append(root, pictures_scroll_, error)) {
+      set_error(error, "unable to create the scrollable wallpaper list");
+      return false;
+    }
+  } else {
+    const char* empty_message =
+        "No PNG or JPEG wallpapers found in Pictures or /usr/share/backgrounds.";
+    auto* empty_label = lattice_ui_label_create_v1(
+        context_, empty_message, length(empty_message),
+        LATTICE_UI_COLOR_TEXT_SECONDARY, 0.0F);
+    if (!append(root, empty_label, error)) return false;
   }
 
   if (!add_heading(root, "Generated theme preview",

@@ -41,7 +41,7 @@ class AppearanceUi final {
   void set_wallpaper_status(std::size_t index, const std::string& message);
 
  private:
-  enum class ChoiceKind { source, profile, variant };
+  enum class ChoiceKind { source, profile, variant, pictures };
   struct ChoiceBinding {
     AppearanceUi* owner;
     ChoiceKind kind;
@@ -63,6 +63,8 @@ class AppearanceUi final {
   lattice_ui_widget* sources_ = nullptr;
   lattice_ui_widget* profiles_ = nullptr;
   lattice_ui_widget* variants_ = nullptr;
+  lattice_ui_widget* pictures_scroll_ = nullptr;
+  lattice_ui_widget* pictures_list_ = nullptr;
   lattice_ui_widget* wallpaper_preview_ = nullptr;
   lattice_ui_widget* wallpaper_status_ = nullptr;
   lattice_ui_widget* theme_name_ = nullptr;
