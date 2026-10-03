@@ -21,14 +21,17 @@ of its selected output.
 Changing the preview has no desktop side effects. **Apply to desktop** writes
 the generated semantic theme manifest under
 `$XDG_DATA_HOME/lattice-appearance/themes/` (or
-`~/.local/share/lattice-appearance/themes/`), selects its stable theme ID and
-light/dark mode in `lattice-settingsd`, and, for wallpaper-derived themes,
-assigns the source image to the selected monitor. Palette-only themes leave
-the wallpaper unchanged. `lattice-wallpaperd` applies wallpaper assignments
-live; its Lua output configuration remains the fallback when no Appearance
-assignment exists. This slice persists the active theme ID and generated
-semantic bundle; wiring toolkit applications to load the selected bundle is a
-follow-up integration step.
+`~/.local/share/lattice-appearance/themes/`), exports GTK 3 and GTK 4 CSS under
+`$XDG_DATA_HOME/themes/` (or `~/.local/share/themes/`), and selects the
+generated GTK theme, stable Lattice theme ID, and light/dark mode through
+`lattice-settingsd`. GTK applications that honor user GTK themes can consume
+the generated CSS; applications that enforce their own styling may continue
+to follow only the light/dark preference. For wallpaper-derived themes,
+Appearance also assigns the source image to the selected monitor. Palette-only
+themes leave the wallpaper unchanged. `lattice-wallpaperd` applies wallpaper
+assignments live; its Lua output configuration remains the fallback when no
+Appearance assignment exists. Wiring toolkit applications to load the
+selected Lattice theme bundle is a follow-up integration step.
 See [`lattice-appearance-roadmap.md`](../lattice-docs/lattice-appearance-roadmap.md)
 for the naming model and migration plan.
 

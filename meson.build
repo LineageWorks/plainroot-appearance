@@ -22,6 +22,7 @@ executable(
   [
     'src/main.cpp',
     'src/appearance_apply.cpp',
+    'src/gtk_theme_exporter.cpp',
     'src/appearance_ui.cpp',
     'src/appearance_ui_selection.cpp',
     'src/theme_model.cpp',

@@ -1,4 +1,5 @@
 #include "appearance_apply.hpp"
+#include "gtk_theme_exporter.hpp"
 
 #include <lattice/settings/client.h>
 
@@ -130,6 +131,13 @@ bool apply_appearance(const ThemeSelection& selection,
 
   std::filesystem::path bundle_path;
   if (!write_theme_bundle(selection, &bundle_path, message)) return false;
+  std::string gtk_theme_name;
+  if (!export_gtk_theme(selection, &gtk_theme_name, message)) {
+    if (message != nullptr)
+      *message = "theme bundle saved, but GTK theme generation failed: " +
+                 *message;
+    return false;
+  }
 
   std::array<char, 512> error{};
   lattice_settings_client* client =
@@ -154,6 +162,17 @@ bool apply_appearance(const ThemeSelection& selection,
                  std::string(error.data());
     return false;
   }
+  error.fill('\0');
+  result = lattice_settings_client_set_gtk_theme_v1(
+      client, gtk_theme_name.c_str(), error.data(), error.size());
+  if (result != LATTICE_SETTINGS_RESULT_OK) {
+    destroy_client();
+    if (message != nullptr)
+      *message = "theme selected, but GTK theme selection failed: " +
+                 std::string(error.data());
+    return false;
+  }
+  error.fill('\0');
   const char* color_scheme = selection.variant == ColorVariant::dark
       ? "prefer-dark" : "prefer-light";
   result = lattice_settings_client_set_color_scheme_v1(
@@ -180,7 +199,8 @@ bool apply_appearance(const ThemeSelection& selection,
   }
   destroy_client();
   if (message != nullptr) {
-    *message = "Saved and selected " + generated_theme_label(selection);
+    *message = "Saved and selected " + generated_theme_label(selection) +
+               "; generated GTK theme " + gtk_theme_name;
     if (selection.source == PaletteSource::wallpaper)
       *message += "; wallpaper will update on " + target.label;
   }
