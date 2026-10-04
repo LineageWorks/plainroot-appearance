@@ -83,7 +83,7 @@ bool AppearanceUi::add_heading(lattice_ui_widget* parent, const char* title,
 }
 
 bool AppearanceUi::build(std::string* error) {
-  bindings_.reserve(5);
+  bindings_.reserve(6);
   auto* scroll = lattice_ui_scroll_area_create_v1(context_, 0.0F, 0.0F, 1.0F);
   auto* page = lattice_ui_padding_create_v1(context_, 24.0F, 22.0F,
                                              24.0F, 28.0F, 1.0F);
@@ -136,6 +136,34 @@ bool AppearanceUi::build(std::string* error) {
     return false;
   }
 
+  bindings_.push_back({this, ChoiceKind::palette_strategy});
+  palette_strategy_dropdown_ = lattice_ui_dropdown_create_v1(
+      context_, "Choose a palette generation strategy",
+      length("Choose a palette generation strategy"), 0.0F,
+      choice_changed, &bindings_.back());
+  if (!append(source_section, palette_strategy_dropdown_, error)) return false;
+  for (const auto& [strategy, label] : {
+           std::pair{PaletteStrategy::balanced, "Balanced"},
+           std::pair{PaletteStrategy::dominant, "Dominant colors"},
+           std::pair{PaletteStrategy::vivid, "Vivid colors"}}) {
+    auto* option = lattice_ui_list_box_option_create_v1(
+        context_, label, length(label), static_cast<int32_t>(strategy), 0.0F);
+    if (!append(palette_strategy_dropdown_, option, error)) return false;
+  }
+  if (lattice_ui_dropdown_set_value_v1(
+          palette_strategy_dropdown_,
+          static_cast<int32_t>(selection_.palette_strategy)) !=
+      LATTICE_UI_RESULT_OK) {
+    set_error(error, "unable to select the initial palette strategy");
+    return false;
+  }
+  auto* strategy_help = lattice_ui_label_create_v1(
+      context_,
+      "Controls how colors are ranked when sampling wallpaper images.",
+      length("Controls how colors are ranked when sampling wallpaper images."),
+      LATTICE_UI_COLOR_TEXT_SECONDARY, 0.0F);
+  if (!append(source_section, strategy_help, error)) return false;
+
   auto* profile_section = make_section("Style profile");
   if (profile_section == nullptr) return false;
   bindings_.push_back({this, ChoiceKind::profile});
@@ -181,6 +209,18 @@ bool AppearanceUi::build(std::string* error) {
       set_error(error, "unable to select the default target monitor");
       return false;
     }
+    auto* default_output_button = lattice_ui_button_create_v1(
+        context_, "Set selected monitor as default",
+        length("Set selected monitor as default"), 0.0F,
+        default_output_clicked, this);
+    default_output_status_ = lattice_ui_label_create_v1(
+        context_, "The default monitor is saved for future sessions.",
+        length("The default monitor is saved for future sessions."),
+        LATTICE_UI_COLOR_TEXT_SECONDARY, 0.0F);
+    if (default_output_button == nullptr || default_output_status_ == nullptr ||
+        !append(output_section, default_output_button, error) ||
+        !append(output_section, default_output_status_, error))
+      return false;
   } else {
     const char* unavailable_text = "No monitor information is available.";
     auto* unavailable = lattice_ui_label_create_v1(

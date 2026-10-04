@@ -29,6 +29,7 @@ class WallpaperLoader final {
   struct Request {
     std::size_t index;
     std::string path;
+    PaletteStrategy strategy;
   };
   static void complete(void* user_data);
   static void destroy_result(void* user_data);

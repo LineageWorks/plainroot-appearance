@@ -159,9 +159,28 @@ std::string_view profile_name(StyleProfile profile) noexcept {
   return "Unknown";
 }
 
+std::string_view palette_strategy_id(PaletteStrategy strategy) noexcept {
+  switch (strategy) {
+    case PaletteStrategy::balanced: return "balanced";
+    case PaletteStrategy::dominant: return "dominant";
+    case PaletteStrategy::vivid: return "vivid";
+  }
+  return "balanced";
+}
+
+std::string_view palette_strategy_name(PaletteStrategy strategy) noexcept {
+  switch (strategy) {
+    case PaletteStrategy::balanced: return "Balanced";
+    case PaletteStrategy::dominant: return "Dominant colors";
+    case PaletteStrategy::vivid: return "Vivid colors";
+  }
+  return "Balanced";
+}
+
 std::string generated_theme_id(const ThemeSelection& selection) {
   if (selection.source == PaletteSource::wallpaper)
     return "generated:wallpaper:" + selection.wallpaper_content_id + ":" +
+           std::string(palette_strategy_id(selection.palette_strategy)) + ":" +
            std::string(profile_id(selection.profile));
   return "generated:palette:" + std::string(source_id(selection.source)) +
          ":" + std::string(profile_id(selection.profile));
@@ -173,6 +192,10 @@ std::string generated_theme_label(const ThemeSelection& selection) {
                           ? selection.wallpaper_label
                           : std::string(source_name(selection.source));
   return source + " · " +
+         (selection.source == PaletteSource::wallpaper
+              ? std::string(palette_strategy_name(selection.palette_strategy)) +
+                    " · "
+              : std::string()) +
          std::string(profile_name(selection.profile)) + " · " +
          (selection.variant == ColorVariant::dark ? "Dark" : "Light");
 }

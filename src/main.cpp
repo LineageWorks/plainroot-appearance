@@ -3,6 +3,7 @@
 #include "wallpaper_loader.hpp"
 
 #include <lattice/core/log.hpp>
+#include <lattice/settings/client.h>
 #include <lattice/toolkit/toolkit.h>
 
 #include <array>
@@ -97,6 +98,22 @@ int main(int argc, char** argv) {
     return 1;
   }
 
+  auto* settings_client = lattice_settings_client_create_v1(
+      message.data(), message.size());
+  std::array<char, 256> preferred_output{};
+  bool has_preferred_output = false;
+  const auto default_output_result = settings_client == nullptr
+      ? LATTICE_SETTINGS_RESULT_BUS_ERROR
+      : lattice_settings_client_get_default_output_v1(
+            settings_client, preferred_output.data(), preferred_output.size(),
+            message.data(), message.size());
+  if (default_output_result == LATTICE_SETTINGS_RESULT_OK) {
+    has_preferred_output = preferred_output[0] != '\0';
+  } else {
+    log(LATTICE_LOG_LEVEL_WARN, "settings",
+        "unable to read the saved default monitor; using the compositor output fallback");
+  }
+
   std::vector<lattice::appearance::DisplayTarget> outputs;
   const auto output_count =
       lattice_toolkit_application_output_count_v1(application);
@@ -132,19 +149,33 @@ int main(int argc, char** argv) {
   }
   if (!outputs.empty()) {
     std::size_t default_index = 0;
-    bool found_origin_output = false;
-    for (std::size_t index = 0; index < outputs.size(); ++index) {
-      if (outputs[index].x == 0 && outputs[index].y == 0) {
-        default_index = index;
-        found_origin_output = true;
-        break;
+    bool found_saved_output = false;
+    if (has_preferred_output) {
+      for (std::size_t index = 0; index < outputs.size(); ++index) {
+        if (outputs[index].stable_name == preferred_output.data()) {
+          default_index = index;
+          found_saved_output = true;
+          break;
+        }
       }
     }
-    if (!found_origin_output)
-      log(LATTICE_LOG_LEVEL_WARN, "display",
-          "no output is positioned at the desktop origin; using the first reported output as default");
+    if (!found_saved_output) {
+      bool found_origin_output = false;
+      for (std::size_t index = 0; index < outputs.size(); ++index) {
+        if (outputs[index].x == 0 && outputs[index].y == 0) {
+          default_index = index;
+          found_origin_output = true;
+          break;
+        }
+      }
+      if (!found_origin_output)
+        log(LATTICE_LOG_LEVEL_WARN, "display",
+            "no output is positioned at the desktop origin; using the first reported output as default");
+      if (has_preferred_output)
+        log(LATTICE_LOG_LEVEL_WARN, "display",
+            "saved default monitor is disconnected; using the compositor output fallback");
+    }
     outputs[default_index].is_default = true;
-    outputs[default_index].label = "Default · " + outputs[default_index].label;
     log(LATTICE_LOG_LEVEL_DEBUG, "display",
         "selected default generation target " + outputs[default_index].label);
   } else {
@@ -160,6 +191,7 @@ int main(int argc, char** argv) {
                      &error)) {
     log(LATTICE_LOG_LEVEL_ERROR, "startup", error);
     lattice_toolkit_application_destroy(application);
+    lattice_settings_client_destroy(settings_client);
     return 1;
   }
   lattice::appearance::WallpaperLoader wallpaper_loader(application, &ui);
@@ -185,6 +217,30 @@ int main(int argc, char** argv) {
     log(applied ? LATTICE_LOG_LEVEL_INFO : LATTICE_LOG_LEVEL_ERROR,
         "apply", status);
   });
+  ui.set_default_output_request([&ui, settings_client] {
+    const auto* target = ui.selected_output();
+    if (target == nullptr || target->stable_name.empty()) {
+      ui.set_default_output_status(
+          "The selected monitor has no stable output name.");
+      return;
+    }
+    std::array<char, 512> error{};
+    const auto result = settings_client == nullptr
+        ? LATTICE_SETTINGS_RESULT_BUS_ERROR
+        : lattice_settings_client_set_default_output_v1(
+              settings_client, target->stable_name.c_str(), error.data(),
+              error.size());
+    if (result != LATTICE_SETTINGS_RESULT_OK) {
+      const std::string detail = error[0] == '\0'
+          ? "settings service is unavailable"
+          : error.data();
+      ui.set_default_output_status("Unable to save default monitor: " + detail);
+      return;
+    }
+    const auto name = target->stable_name;
+    ui.mark_default_output(name);
+    ui.set_default_output_status("Default monitor saved: " + target->label);
+  });
   ui.set_wallpaper_request([&wallpaper_loader](std::size_t index) {
     wallpaper_loader.request(index);
   });
@@ -209,6 +265,7 @@ int main(int argc, char** argv) {
           message.data(), message.size()) != LATTICE_TOOLKIT_RESULT_OK) {
     log(LATTICE_LOG_LEVEL_ERROR, "window", message.data());
     lattice_toolkit_application_destroy(application);
+    lattice_settings_client_destroy(settings_client);
     return 1;
   }
   if (lattice_toolkit_window_set_ready_callback_v1(
@@ -217,6 +274,7 @@ int main(int argc, char** argv) {
         "unable to register the window ready callback");
     lattice_toolkit_window_destroy(window);
     lattice_toolkit_application_destroy(application);
+    lattice_settings_client_destroy(settings_client);
     return 1;
   }
 
@@ -229,5 +287,6 @@ int main(int argc, char** argv) {
     log(LATTICE_LOG_LEVEL_INFO, "application", "application stopped");
   lattice_toolkit_window_destroy(window);
   lattice_toolkit_application_destroy(application);
+  lattice_settings_client_destroy(settings_client);
   return result == LATTICE_TOOLKIT_RESULT_OK ? 0 : 1;
 }

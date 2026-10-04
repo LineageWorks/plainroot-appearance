@@ -67,7 +67,7 @@ bool write_theme_bundle(const ThemeSelection& selection,
     if (error != nullptr) *error = "unable to create the generated theme file";
     return false;
   }
-  output << "{\n  \"schema_version\": 2,\n  \"id\": ";
+  output << "{\n  \"schema_version\": 3,\n  \"id\": ";
   write_json_string(output, id);
   output << ",\n  \"label\": ";
   write_json_string(output, generated_theme_label(selection));
@@ -75,6 +75,10 @@ bool write_theme_bundle(const ThemeSelection& selection,
   write_json_string(output, source_id(selection.source));
   output << ",\n  \"profile\": ";
   write_json_string(output, profile_id(selection.profile));
+  output << ",\n  \"palette_strategy\": ";
+  write_json_string(output, selection.source == PaletteSource::wallpaper
+                                ? palette_strategy_id(selection.palette_strategy)
+                                : std::string_view("none"));
   output << ",\n  \"variant\": ";
   write_json_string(output, selection.variant == ColorVariant::dark
                                 ? "dark" : "light");

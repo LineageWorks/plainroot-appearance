@@ -106,8 +106,10 @@ bool digest_image(uint32_t width, uint32_t height, std::size_t row_stride,
 
 WallpaperPalette extract_wallpaper_palette(uint32_t width, uint32_t height,
                                             std::size_t row_stride,
-                                            std::span<const uint8_t> rgba) {
+                                            std::span<const uint8_t> rgba,
+                                            PaletteStrategy strategy) {
   WallpaperPalette result;
+  result.strategy = strategy;
   if (width == 0 || height == 0 ||
       row_stride < static_cast<std::size_t>(width) * 4 ||
       static_cast<std::uint64_t>(height - 1) * row_stride +
@@ -160,8 +162,21 @@ WallpaperPalette extract_wallpaper_palette(uint32_t width, uint32_t height,
     for (const auto& neighbor : candidates)
       if (distance(candidate.lab, neighbor.lab) < minimum_distance)
         neighborhood_weight += neighbor.color.weight;
-    candidate.score = neighborhood_weight *
-                      (0.82F + 0.18F * saturation(candidate.color.rgb));
+    const float colorfulness = saturation(candidate.color.rgb);
+    switch (strategy) {
+      case PaletteStrategy::dominant:
+        candidate.score = neighborhood_weight;
+        break;
+      case PaletteStrategy::vivid:
+        candidate.score = neighborhood_weight *
+                          (0.15F + 0.85F * colorfulness * colorfulness);
+        break;
+      case PaletteStrategy::balanced:
+      default:
+        candidate.score = neighborhood_weight *
+                          (0.82F + 0.18F * colorfulness);
+        break;
+    }
   }
   while (!candidates.empty() && result.count < result.colors.size()) {
     const auto strongest = std::max_element(

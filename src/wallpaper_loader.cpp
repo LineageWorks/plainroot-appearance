@@ -44,7 +44,8 @@ void WallpaperLoader::request(std::size_t index) {
     {
       std::lock_guard lock(mutex_);
       if (stopping_) return;
-      pending_ = Request{index, source->path.string()};
+      pending_ = Request{index, source->path.string(),
+                         ui_->selection().palette_strategy};
     }
     ready_.notify_one();
   } catch (...) {
@@ -112,7 +113,7 @@ std::unique_ptr<WallpaperLoader::LoadedImage> WallpaperLoader::load(
       return result;
     result->palette = extract_wallpaper_palette(
         image.width(), image.height(), image.row_stride(),
-        {image.rgba(), image.byte_count()});
+        {image.rgba(), image.byte_count()}, request.strategy);
     const uint32_t source_width = image.width();
     const uint32_t source_height = image.height();
     const double scale =

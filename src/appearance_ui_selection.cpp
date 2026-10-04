@@ -9,6 +9,13 @@ void AppearanceUi::apply_clicked(void* user_data, lattice_ui_widget*) {
   if (owner != nullptr && owner->apply_request_) owner->apply_request_();
 }
 
+void AppearanceUi::default_output_clicked(void* user_data,
+                                           lattice_ui_widget*) {
+  auto* owner = static_cast<AppearanceUi*>(user_data);
+  if (owner != nullptr && owner->default_output_request_)
+    owner->default_output_request_();
+}
+
 void AppearanceUi::choice_changed(void* user_data,
                                   lattice_ui_widget* widget) {
   auto* binding = static_cast<ChoiceBinding*>(user_data);
@@ -32,6 +39,14 @@ void AppearanceUi::choice_changed(void* user_data,
     if (lattice_ui_dropdown_get_value_v1(widget, &value, &has_value) ==
             LATTICE_UI_RESULT_OK && has_value != 0)
       owner.selection_.profile = static_cast<StyleProfile>(value);
+  } else if (binding->kind == ChoiceKind::palette_strategy) {
+    if (lattice_ui_dropdown_get_value_v1(widget, &value, &has_value) ==
+            LATTICE_UI_RESULT_OK && has_value != 0) {
+      owner.selection_.palette_strategy = static_cast<PaletteStrategy>(value);
+      if (owner.selection_.source == PaletteSource::wallpaper &&
+          owner.wallpaper_request_)
+        owner.wallpaper_request_(owner.selected_wallpaper_);
+    }
   } else if (binding->kind == ChoiceKind::output) {
     if (lattice_ui_dropdown_get_value_v1(widget, &value, &has_value) ==
             LATTICE_UI_RESULT_OK && has_value != 0 && value >= 0 &&
@@ -89,6 +104,7 @@ void AppearanceUi::accept_wallpaper_preview(
     return;
   (void)lattice_ui_image_set_resource_v1(wallpaper_preview_, image_id, width,
                                          height);
+  if (palette.strategy != selection_.palette_strategy) return;
   selection_.wallpaper_label = wallpapers_[index].label;
   if (selection_.source == PaletteSource::wallpaper) {
     selection_.wallpaper_content_id = palette.content_id;
@@ -117,6 +133,19 @@ void AppearanceUi::set_apply_status(const std::string& message) {
   if (apply_status_ == nullptr) return;
   (void)lattice_ui_widget_set_text_v1(
       apply_status_, message.c_str(), static_cast<uint32_t>(message.size()));
+}
+
+void AppearanceUi::mark_default_output(const std::string& stable_name) {
+  for (auto& output : outputs_)
+    output.is_default = output.stable_name == stable_name;
+  update_preview();
+}
+
+void AppearanceUi::set_default_output_status(const std::string& message) {
+  if (default_output_status_ == nullptr) return;
+  (void)lattice_ui_widget_set_text_v1(
+      default_output_status_, message.c_str(),
+      static_cast<uint32_t>(message.size()));
 }
 
 void AppearanceUi::update_preview() {
