@@ -185,8 +185,36 @@ int main(int argc, char** argv) {
 
   lattice::appearance::AppearanceUi ui;
   auto wallpapers = lattice::appearance::discover_wallpapers();
+  if (settings_client != nullptr) {
+    for (const auto& output : outputs) {
+      if (output.stable_name.empty()) continue;
+      std::array<char, 4096> assigned_wallpaper{};
+      std::array<char, 512> settings_error{};
+      const auto result = lattice_settings_client_get_wallpaper_for_output_v1(
+          settings_client, output.stable_name.c_str(), assigned_wallpaper.data(),
+          assigned_wallpaper.size(), settings_error.data(),
+          settings_error.size());
+      if (result != LATTICE_SETTINGS_RESULT_OK) {
+        if (output.is_default)
+          log(LATTICE_LOG_LEVEL_WARN, "wallpaper",
+              "unable to read the default monitor wallpaper assignment");
+        continue;
+      }
+      if (assigned_wallpaper[0] == '\0') continue;
+      if (lattice::appearance::include_assigned_wallpaper(
+              &wallpapers, assigned_wallpaper.data(), output.is_default)) {
+        log(LATTICE_LOG_LEVEL_INFO, "wallpaper",
+            std::string(output.is_default ? "using the default monitor's assigned wallpaper: "
+                                          : "added an assigned monitor wallpaper: ") +
+                assigned_wallpaper.data());
+      } else if (output.is_default) {
+        log(LATTICE_LOG_LEVEL_WARN, "wallpaper",
+            "the default monitor wallpaper is unavailable or has an unsupported image format");
+      }
+    }
+  }
   log(LATTICE_LOG_LEVEL_DEBUG, "wallpaper",
-      "discovered " + std::to_string(wallpapers.size()) + " image files");
+      "available " + std::to_string(wallpapers.size()) + " wallpaper images");
   if (!ui.initialize(font_path, std::move(wallpapers), std::move(outputs),
                      &error)) {
     log(LATTICE_LOG_LEVEL_ERROR, "startup", error);
@@ -239,7 +267,29 @@ int main(int argc, char** argv) {
     }
     const auto name = target->stable_name;
     ui.mark_default_output(name);
-    ui.set_default_output_status("Default monitor saved: " + target->label);
+    std::array<char, 4096> assigned_wallpaper{};
+    std::array<char, 512> wallpaper_error{};
+    const auto wallpaper_result =
+        lattice_settings_client_get_wallpaper_for_output_v1(
+            settings_client, name.c_str(), assigned_wallpaper.data(),
+            assigned_wallpaper.size(), wallpaper_error.data(),
+            wallpaper_error.size());
+    if (wallpaper_result == LATTICE_SETTINGS_RESULT_OK &&
+        assigned_wallpaper[0] != '\0') {
+      if (ui.select_wallpaper_path(assigned_wallpaper.data())) {
+        ui.set_default_output_status("Default monitor and palette source saved: " +
+                                     target->label);
+      } else {
+        ui.set_default_output_status(
+            "Default monitor saved, but its assigned wallpaper could not be loaded.");
+      }
+    } else if (wallpaper_result == LATTICE_SETTINGS_RESULT_OK) {
+      ui.set_default_output_status(
+          "Default monitor saved; it has no assigned wallpaper. Choose a palette image.");
+    } else {
+      ui.set_default_output_status(
+          "Default monitor saved, but its wallpaper assignment could not be read.");
+    }
   });
   ui.set_wallpaper_request([&wallpaper_loader](std::size_t index) {
     wallpaper_loader.request(index);

@@ -2,6 +2,7 @@
 
 #include <filesystem>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace lattice::appearance {
@@ -12,5 +13,7 @@ struct WallpaperSource {
 };
 
 std::vector<WallpaperSource> discover_wallpapers();
+bool include_assigned_wallpaper(std::vector<WallpaperSource>* wallpapers,
+                               std::string_view path, bool primary);
 
 }  // namespace lattice::appearance

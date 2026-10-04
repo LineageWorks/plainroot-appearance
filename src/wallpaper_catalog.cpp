@@ -4,6 +4,7 @@
 #include <cctype>
 #include <cstdlib>
 #include <set>
+#include <utility>
 
 namespace lattice::appearance {
 namespace {
@@ -71,6 +72,39 @@ std::vector<WallpaperSource> discover_wallpapers() {
     return first.label < second.label;
   });
   return sources;
+}
+
+bool include_assigned_wallpaper(std::vector<WallpaperSource>* wallpapers,
+                                std::string_view assigned_path,
+                                bool primary) {
+  if (wallpapers == nullptr || assigned_path.empty()) return false;
+  const std::filesystem::path path(assigned_path);
+  if (!supported_image(path)) return false;
+  std::error_code error;
+  if (!std::filesystem::is_regular_file(path, error) || error) return false;
+
+  const auto normalized = path.lexically_normal();
+  const auto found = std::find_if(
+      wallpapers->begin(), wallpapers->end(), [&](const WallpaperSource& item) {
+        return item.path.lexically_normal() == normalized;
+      });
+  if (found != wallpapers->end()) {
+    if (!found->label.starts_with("Assigned monitor wallpaper · "))
+      found->label = "Assigned monitor wallpaper · " + found->label;
+    if (!primary) return true;
+    WallpaperSource source = *found;
+    wallpapers->erase(found);
+    wallpapers->insert(wallpapers->begin(), std::move(source));
+    return true;
+  }
+  WallpaperSource source{normalized,
+                         "Assigned monitor wallpaper · " +
+                             display_label(normalized)};
+  if (primary)
+    wallpapers->insert(wallpapers->begin(), std::move(source));
+  else
+    wallpapers->push_back(std::move(source));
+  return true;
 }
 
 }  // namespace lattice::appearance

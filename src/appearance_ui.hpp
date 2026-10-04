@@ -42,6 +42,7 @@ class AppearanceUi final {
     wallpaper_request_ = std::move(request);
   }
   void request_selected_wallpaper();
+  bool select_wallpaper_path(const std::string& path);
   std::size_t selected_wallpaper() const noexcept {
     return selected_wallpaper_;
   }

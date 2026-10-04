@@ -23,12 +23,15 @@ uses the saved default output from `lattice-settingsd` when it is connected.
 Otherwise, it falls back to the output at logical `(0, 0)`, then the first
 output reported by the compositor. Choose a monitor in the target dropdown
 and select **Set selected monitor as default** to save it across sessions.
+Appearance uses that output's saved wallpaper assignment as the initial
+palette image, including files outside the usual wallpaper folders. Other
+connected outputs' assigned images are also added to the picker. If the
+default output has no assigned wallpaper, choose an image from the catalog.
 Wayland does not provide a standard primary-output flag, so the fallback is a
 startup convention. The available output list is a startup snapshot and does
 not yet refresh after monitor hotplug. Generated theme identity remains
-independent of its selected output. The default monitor is also the planned
-primary wallpaper palette source; future multi-monitor sampling will keep it
-as the strongest influence.
+independent of its selected output. Future multi-monitor palette sampling
+will keep the default monitor as its strongest influence.
 
 Changing the preview has no desktop side effects. **Apply to desktop** writes
 the generated semantic theme manifest under

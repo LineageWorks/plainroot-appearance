@@ -1,5 +1,6 @@
 #include "appearance_ui.hpp"
 
+#include <filesystem>
 #include <string>
 
 namespace lattice::appearance {
@@ -95,6 +96,25 @@ void AppearanceUi::request_selected_wallpaper() {
     if (has_active_source != 0 && active_source == 3)
       wallpaper_request_(selected_wallpaper_);
   }
+}
+
+bool AppearanceUi::select_wallpaper_path(const std::string& path) {
+  const auto target = std::filesystem::path(path).lexically_normal();
+  for (std::size_t index = 0; index < wallpapers_.size(); ++index) {
+    if (wallpapers_[index].path.lexically_normal() != target) continue;
+    selected_wallpaper_ = index;
+    selection_.source = PaletteSource::wallpaper;
+    selection_.wallpaper_label = wallpapers_[index].label;
+    selection_.wallpaper_content_id.clear();
+    selection_.wallpaper_palette_size = 0;
+    (void)lattice_ui_dropdown_set_value_v1(source_dropdown_, 3);
+    (void)lattice_ui_list_box_set_value_v1(
+        pictures_list_, static_cast<int32_t>(index));
+    update_preview();
+    request_selected_wallpaper();
+    return true;
+  }
+  return false;
 }
 
 void AppearanceUi::accept_wallpaper_preview(
