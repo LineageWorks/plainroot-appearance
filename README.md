@@ -40,10 +40,15 @@ Apply also writes an opt-in Bash prompt script (`<theme-name>.bash`) and a Vim
 colorscheme (`<theme-name>.vim`) alongside the theme manifest in
 `$XDG_DATA_HOME/lattice-appearance/themes/` (or
 `~/.local/share/lattice-appearance/themes/`). Bash has no shared theme-loading
-convention, so `~/bashrc.d/lattice.sh` loads the generated script for a plain
+convention, so `~/.bashrc.d/lattice.sh` loads the generated script for a plain
 Bash prompt. When Starship is active, Apply also writes a Starship palette
 configuration that preserves the current Starship options; the Bash loader
-selects it through `STARSHIP_CONFIG`. Load the Vim colorscheme with
+selects it through `STARSHIP_CONFIG`. Apply writes WezTerm colors to
+`$XDG_CONFIG_HOME/wezterm/lattice-appearance-colors.lua` (or
+`~/.config/wezterm/lattice-appearance-colors.lua`). Add
+`config.colors = require 'lattice-appearance-colors'` to `.wezterm.lua`; the
+module reload is watched by WezTerm, so applying another theme updates open
+windows automatically. Load the Vim colorscheme with
 `:source /path/to/<theme-name>.vim`, or copy it into a Vim `colors/` runtime
 directory to select it by name. User shell, Starship, and Vim configuration
 files remain unchanged.
