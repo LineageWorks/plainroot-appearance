@@ -1,5 +1,6 @@
 #include "appearance_apply.hpp"
 #include "gtk_theme_exporter.hpp"
+#include "terminal_theme_exporter.hpp"
 
 #include <lattice/settings/client.h>
 
@@ -157,6 +158,12 @@ bool apply_appearance(const ThemeSelection& selection,
                  *message;
     return false;
   }
+  if (!export_terminal_themes(selection, message)) {
+    if (message != nullptr)
+      *message = "GTK theme saved, but terminal theme generation failed: " +
+                 *message;
+    return false;
+  }
 
   std::array<char, 512> error{};
   lattice_settings_client* client =
@@ -219,7 +226,8 @@ bool apply_appearance(const ThemeSelection& selection,
   destroy_client();
   if (message != nullptr) {
     *message = "Saved and selected " + generated_theme_label(selection) +
-               "; generated GTK theme " + gtk_theme_name;
+               "; generated GTK theme " + gtk_theme_name +
+               " plus Bash and Vim themes";
     if (selection.source == PaletteSource::wallpaper)
       *message += "; wallpaper will update on " + target.label;
   }

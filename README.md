@@ -35,6 +35,15 @@ themes leave the wallpaper unchanged. `lattice-wallpaperd` applies wallpaper
 assignments live; its Lua output configuration remains the fallback when no
 Appearance assignment exists. Wiring toolkit applications to load the
 selected Lattice theme bundle is a follow-up integration step.
+
+Apply also writes an opt-in Bash prompt script (`<theme-name>.bash`) and a Vim
+colorscheme (`<theme-name>.vim`) alongside the theme manifest in
+`$XDG_DATA_HOME/lattice-appearance/themes/` (or
+`~/.local/share/lattice-appearance/themes/`). Bash has no shared theme-loading
+convention, so source the generated script from `~/.bashrc`. Load the Vim
+colorscheme with `:source /path/to/<theme-name>.vim`, or copy it into a Vim
+`colors/` runtime directory to select it by name. Neither user's shell nor Vim
+configuration is edited automatically.
 See [`lattice-appearance-roadmap.md`](../lattice-docs/lattice-appearance-roadmap.md)
 for the naming model and migration plan.
 
