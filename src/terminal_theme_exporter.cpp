@@ -25,6 +25,13 @@ std::filesystem::path data_directory() {
          "share";
 }
 
+std::filesystem::path config_directory() {
+  const char* xdg_config = std::getenv("XDG_CONFIG_HOME");
+  if (xdg_config != nullptr && *xdg_config != '\0') return xdg_config;
+  const char* home = std::getenv("HOME");
+  return std::filesystem::path(home == nullptr ? "." : home) / ".config";
+}
+
 Rgb color(const lattice_ui_theme_v1& theme, std::size_t role) {
   return {theme.colors[role][0], theme.colors[role][1],
           theme.colors[role][2]};
@@ -81,6 +88,80 @@ std::string theme_filename_stem(const ThemeSelection& selection) {
     result.push_back(std::isalnum(byte) ? static_cast<char>(std::tolower(byte))
                                         : '_');
   return result;
+}
+
+std::string starship_config(const ThemeSelection& selection,
+                            const lattice_ui_theme_v1& theme,
+                            std::string_view palette_name,
+                            std::string* error) {
+  auto base_path = config_directory() / "starship.toml";
+  if (const char* configured_path =
+          std::getenv("LATTICE_STARSHIP_BASE_CONFIG");
+      configured_path != nullptr && *configured_path != '\0')
+    base_path = configured_path;
+
+  std::ostringstream output;
+  std::ifstream base(base_path, std::ios::binary);
+  if (base) {
+    bool in_root = true;
+    bool palette_written = false;
+    std::string line;
+    while (std::getline(base, line)) {
+      const auto first = line.find_first_not_of(" \t");
+      const std::string_view trimmed = first == std::string::npos
+          ? std::string_view{} : std::string_view(line).substr(first);
+      if (in_root && !trimmed.empty() && trimmed.front() == '[' &&
+          trimmed.find(']') != std::string_view::npos) {
+        if (!palette_written) {
+          output << "palette = '" << palette_name << "'\n";
+          palette_written = true;
+        }
+        in_root = false;
+      }
+      if (in_root) {
+        const auto equal = trimmed.find('=');
+        if (equal != std::string_view::npos) {
+          const auto key = trimmed.substr(0, equal);
+          const auto key_end = key.find_last_not_of(" \t");
+          if (key_end != std::string_view::npos &&
+              key.substr(0, key_end + 1) == "palette") {
+            if (!palette_written) {
+              output << "palette = '" << palette_name << "'\n";
+              palette_written = true;
+            }
+            continue;
+          }
+        }
+      }
+      output << line << '\n';
+    }
+    if (base.bad()) {
+      if (error != nullptr)
+        *error = "unable to read Starship configuration " + base_path.string();
+      return {};
+    }
+    if (!palette_written) output << "palette = '" << palette_name << "'\n";
+  } else {
+    std::error_code filesystem_error;
+    if (std::filesystem::exists(base_path, filesystem_error) || filesystem_error) {
+      if (error != nullptr)
+        *error = "unable to read Starship configuration " + base_path.string();
+      return {};
+    }
+    output << "palette = '" << palette_name << "'\n";
+  }
+
+  const auto accents = make_accent_palette(selection);
+  output << "\n[palettes." << palette_name << "]\n"
+         << "black = '" << hex(color(theme, LATTICE_UI_COLOR_CANVAS)) << "'\n"
+         << "white = '" << hex(color(theme, LATTICE_UI_COLOR_TEXT_PRIMARY)) << "'\n"
+         << "red = '" << hex(color(theme, LATTICE_UI_COLOR_DANGER)) << "'\n"
+         << "green = '" << hex(accents[0]) << "'\n"
+         << "yellow = '" << hex(accents[1]) << "'\n"
+         << "blue = '" << hex(color(theme, LATTICE_UI_COLOR_ACCENT)) << "'\n"
+         << "purple = '" << hex(accents[3]) << "'\n"
+         << "cyan = '" << hex(accents[4]) << "'\n";
+  return output.str();
 }
 
 std::string bash_prompt(const lattice_ui_theme_v1& theme) {
@@ -207,8 +288,12 @@ bool export_terminal_themes(const ThemeSelection& selection,
   const auto stem = theme_filename_stem(selection);
   const auto bash_file = directory / (stem + ".bash");
   const auto vim_file = directory / (stem + ".vim");
+  const auto starship_file = directory / (stem + ".starship.toml");
   const auto theme = make_ui_theme(selection);
-  if (!write_file(bash_file, bash_prompt(theme), error) ||
+  const auto starship = starship_config(selection, theme, stem, error);
+  if (starship.empty()) return false;
+  if (!write_file(starship_file, starship, error) ||
+      !write_file(bash_file, bash_prompt(theme), error) ||
       !write_file(vim_file, vim_colorscheme(theme, selection, stem), error))
     return false;
   return true;
