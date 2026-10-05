@@ -85,3 +85,7 @@ argument, for example:
 ```sh
 ./builddir/lattice-appearance --debug /path/to/font.ttf
 ```
+
+## License
+
+Copyright © 2026 Alexei Nasra. This project is licensed under the GNU General Public License, version 3 or any later version. See [LICENSE](LICENSE).
