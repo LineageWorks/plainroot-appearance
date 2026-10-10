@@ -1,6 +1,6 @@
 #pragma once
 
-#include <lattice/ui/ui.h>
+#include <lattice/ui/theme.h>
 
 #include <cstdint>
 #include <cstddef>
@@ -57,7 +57,7 @@ std::string_view palette_strategy_id(PaletteStrategy strategy) noexcept;
 std::string_view palette_strategy_name(PaletteStrategy strategy) noexcept;
 std::string generated_theme_id(const ThemeSelection& selection);
 std::string generated_theme_label(const ThemeSelection& selection);
-lattice_ui_theme_v1 make_ui_theme(const ThemeSelection& selection);
+lattice_ui_theme_v3 make_ui_theme(const ThemeSelection& selection);
 std::array<std::array<float, 3>, wallpaper_palette_limit>
 make_accent_palette(const ThemeSelection& selection);
 std::string_view material_scheme_variant_id() noexcept;

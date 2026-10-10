@@ -1,0 +1,160 @@
+#include "appearance_ui.hpp"
+
+#include "theme_contrast.hpp"
+
+#include <algorithm>
+#include <iomanip>
+#include <sstream>
+
+namespace lattice::appearance {
+namespace {
+
+constexpr uint32_t kPairs[][2] = {
+    {LATTICE_UI_COLOR_PRIMARY_CONTAINER_V3,
+     LATTICE_UI_COLOR_ON_PRIMARY_CONTAINER_V3},
+    {LATTICE_UI_COLOR_PRIMARY_V3, LATTICE_UI_COLOR_ON_PRIMARY_V3},
+    {LATTICE_UI_COLOR_SECONDARY_V3, LATTICE_UI_COLOR_ON_SECONDARY_V3},
+    {LATTICE_UI_COLOR_TERTIARY_V3, LATTICE_UI_COLOR_ON_TERTIARY_V3},
+    {LATTICE_UI_COLOR_ERROR_V3, LATTICE_UI_COLOR_ON_ERROR_V3},
+    {LATTICE_UI_COLOR_SURFACE_V3, LATTICE_UI_COLOR_ON_SURFACE_V3},
+    {LATTICE_UI_COLOR_SURFACE_VARIANT_V3,
+     LATTICE_UI_COLOR_ON_SURFACE_VARIANT_V3},
+};
+
+constexpr const char* kPairNames[] = {
+    "Primary container",
+    "Primary",
+    "Secondary",
+    "Tertiary",
+    "Error",
+    "Surface",
+    "Surface variant",
+};
+
+void copy_color(const lattice_ui_theme_v3& theme, uint32_t role,
+                std::array<float, 4>* output) {
+  std::copy_n(theme.colors[role], output->size(), output->begin());
+}
+
+bool emit_rectangle(lattice_render_command_list_v2* commands,
+                    const lattice_ui_rect_v1& bounds,
+                    const std::array<float, 4>& color) {
+  lattice_render_command_v2 command{};
+  command.struct_size = sizeof(command);
+  command.base.struct_size = sizeof(command.base);
+  command.base.type = LATTICE_RENDER_COMMAND_RECTANGLE;
+  std::copy(color.begin(), color.end(), command.base.color);
+  command.base.x = bounds.x;
+  command.base.y = bounds.y;
+  command.base.width = bounds.width;
+  command.base.height = bounds.height;
+  command.base.corner_radius = 3.0F;
+  command.base.has_clip = 1;
+  command.base.clip_x = bounds.x;
+  command.base.clip_y = bounds.y;
+  command.base.clip_width = bounds.width;
+  command.base.clip_height = bounds.height;
+  return lattice_render_command_list_v2_emit(commands, &command) != 0;
+}
+
+bool emit_sample(lattice_render_command_list_v2* commands, float x, float y,
+                 float width, float height,
+                 const std::array<float, 4>& background,
+                 const std::array<float, 4>& foreground,
+                 const lattice_ui_rect_v1& bounds) {
+  lattice_ui_rect_v1 tile{sizeof(tile), x, y, width, height};
+  const float mark_width = std::min(12.0F, width - 6.0F);
+  const float mark_height = std::min(3.0F, height - 6.0F);
+  lattice_ui_rect_v1 mark{sizeof(mark), x + (width - mark_width) * 0.5F,
+                          y + (height - mark_height) * 0.5F,
+                          mark_width, mark_height};
+  const float left = std::max(tile.x, bounds.x);
+  const float top = std::max(tile.y, bounds.y);
+  const float right = std::min(tile.x + tile.width,
+                               bounds.x + bounds.width);
+  const float bottom = std::min(tile.y + tile.height,
+                                bounds.y + bounds.height);
+  if (right <= left || bottom <= top) return true;
+  tile = {sizeof(tile), left, top, right - left, bottom - top};
+  return emit_rectangle(commands, tile, background) &&
+      (mark.x < right && mark.y < bottom && mark.x + mark.width > left &&
+       mark.y + mark.height > top
+           ? emit_rectangle(commands, mark, foreground) : true);
+}
+
+}  // namespace
+
+bool AppearanceUi::build_contrast_previews(lattice_ui_widget* parent,
+                                           std::string* error) {
+  if (!add_heading(parent, "Color role contrast",
+                   "Light and dark palettes use Material 3 roles. Ratios show WCAG text contrast.",
+                   error))
+    return false;
+  for (std::size_t index = 0; index < contrast_previews_.size(); ++index) {
+    auto& preview = contrast_previews_[index];
+    preview.background_role = kPairs[index][0];
+    preview.foreground_role = kPairs[index][1];
+    preview.label = lattice_ui_label_create_v1(
+        context_, "", 0, LATTICE_UI_COLOR_TEXT_PRIMARY, 0.0F);
+    if (preview.label == nullptr ||
+        lattice_ui_widget_set_render_callback_v1(
+            preview.label, render_contrast_preview, &preview) !=
+            LATTICE_UI_RESULT_OK ||
+        !append(parent, preview.label, error))
+      return false;
+  }
+  return true;
+}
+
+void AppearanceUi::update_contrast_previews() {
+  auto light_selection = selection_;
+  light_selection.variant = ColorVariant::light;
+  auto dark_selection = selection_;
+  dark_selection.variant = ColorVariant::dark;
+  const auto light = make_ui_theme(light_selection);
+  const auto dark = make_ui_theme(dark_selection);
+
+  for (std::size_t index = 0; index < contrast_previews_.size(); ++index) {
+    auto& preview = contrast_previews_[index];
+    copy_color(light, preview.background_role, &preview.light_background);
+    copy_color(light, preview.foreground_role, &preview.light_foreground);
+    copy_color(dark, preview.background_role, &preview.dark_background);
+    copy_color(dark, preview.foreground_role, &preview.dark_foreground);
+    if (preview.label == nullptr) continue;
+    const double light_ratio = wcag_contrast_ratio(
+        preview.light_foreground.data(), preview.light_background.data());
+    const double dark_ratio = wcag_contrast_ratio(
+        preview.dark_foreground.data(), preview.dark_background.data());
+    std::ostringstream text;
+    text << kPairNames[index] << "  Light " << std::fixed
+         << std::setprecision(1) << light_ratio << ":1  ·  Dark "
+         << dark_ratio << ":1";
+    const auto value = text.str();
+    (void)lattice_ui_widget_set_text_v1(
+        preview.label, value.c_str(), static_cast<uint32_t>(value.size()));
+  }
+}
+
+int AppearanceUi::render_contrast_preview(
+    void* user_data, const lattice_ui_rect_v1* bounds,
+    const lattice_ui_theme_v1*, lattice_render_command_list_v2* commands) {
+  if (user_data == nullptr || bounds == nullptr || commands == nullptr)
+    return 0;
+  const auto& preview = *static_cast<const ContrastPreview*>(user_data);
+  constexpr float tile_width = 30.0F;
+  constexpr float tile_height = 18.0F;
+  constexpr float gap = 4.0F;
+  constexpr float right_padding = 2.0F;
+  const float start_x = bounds->x + bounds->width -
+      tile_width * 2.0F - gap - right_padding;
+  const float y = bounds->y + std::max(0.0F, (bounds->height - tile_height) * 0.5F);
+  const lattice_ui_rect_v1 clip{sizeof(clip), bounds->x, bounds->y,
+                                bounds->width, bounds->height};
+  return emit_sample(commands, start_x, y, tile_width, tile_height,
+                     preview.light_background, preview.light_foreground, clip) &&
+      emit_sample(commands, start_x + tile_width + gap, y, tile_width,
+                  tile_height, preview.dark_background,
+                  preview.dark_foreground, clip);
+}
+
+}  // namespace lattice::appearance

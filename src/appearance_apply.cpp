@@ -12,6 +12,7 @@
 #include <iomanip>
 #include <sstream>
 #include <string_view>
+#include <utility>
 #include <unistd.h>
 
 namespace lattice::appearance {
@@ -62,12 +63,63 @@ bool write_theme_bundle(const ThemeSelection& selection,
   static constexpr std::array<std::string_view, 9> color_names{
       "canvas", "surface", "surface_variant", "text_primary",
       "text_secondary", "accent", "on_accent", "focus", "danger"};
+  static constexpr std::array<std::pair<std::string_view, uint32_t>,
+                                LATTICE_UI_MATERIAL_COLOR_ROLE_COUNT_V3>
+      material_roles{{
+          {"primary", LATTICE_UI_COLOR_PRIMARY_V3},
+          {"on_primary", LATTICE_UI_COLOR_ON_PRIMARY_V3},
+          {"primary_container", LATTICE_UI_COLOR_PRIMARY_CONTAINER_V3},
+          {"on_primary_container", LATTICE_UI_COLOR_ON_PRIMARY_CONTAINER_V3},
+          {"secondary", LATTICE_UI_COLOR_SECONDARY_V3},
+          {"on_secondary", LATTICE_UI_COLOR_ON_SECONDARY_V3},
+          {"secondary_container", LATTICE_UI_COLOR_SECONDARY_CONTAINER_V3},
+          {"on_secondary_container", LATTICE_UI_COLOR_ON_SECONDARY_CONTAINER_V3},
+          {"tertiary", LATTICE_UI_COLOR_TERTIARY_V3},
+          {"on_tertiary", LATTICE_UI_COLOR_ON_TERTIARY_V3},
+          {"tertiary_container", LATTICE_UI_COLOR_TERTIARY_CONTAINER_V3},
+          {"on_tertiary_container", LATTICE_UI_COLOR_ON_TERTIARY_CONTAINER_V3},
+          {"error", LATTICE_UI_COLOR_ERROR_V3},
+          {"on_error", LATTICE_UI_COLOR_ON_ERROR_V3},
+          {"error_container", LATTICE_UI_COLOR_ERROR_CONTAINER_V3},
+          {"on_error_container", LATTICE_UI_COLOR_ON_ERROR_CONTAINER_V3},
+          {"surface", LATTICE_UI_COLOR_SURFACE_V3},
+          {"on_surface", LATTICE_UI_COLOR_ON_SURFACE_V3},
+          {"surface_variant", LATTICE_UI_COLOR_SURFACE_VARIANT_V3},
+          {"on_surface_variant", LATTICE_UI_COLOR_ON_SURFACE_VARIANT_V3},
+          {"surface_dim", LATTICE_UI_COLOR_SURFACE_DIM_V3},
+          {"surface_bright", LATTICE_UI_COLOR_SURFACE_BRIGHT_V3},
+          {"surface_container_lowest", LATTICE_UI_COLOR_SURFACE_CONTAINER_LOWEST_V3},
+          {"surface_container_low", LATTICE_UI_COLOR_SURFACE_CONTAINER_LOW_V3},
+          {"surface_container", LATTICE_UI_COLOR_SURFACE_CONTAINER_V3},
+          {"surface_container_high", LATTICE_UI_COLOR_SURFACE_CONTAINER_HIGH_V3},
+          {"surface_container_highest", LATTICE_UI_COLOR_SURFACE_CONTAINER_HIGHEST_V3},
+          {"outline", LATTICE_UI_COLOR_OUTLINE_V3},
+          {"outline_variant", LATTICE_UI_COLOR_OUTLINE_VARIANT_V3},
+          {"inverse_surface", LATTICE_UI_COLOR_INVERSE_SURFACE_V3},
+          {"inverse_on_surface", LATTICE_UI_COLOR_INVERSE_ON_SURFACE_V3},
+          {"inverse_primary", LATTICE_UI_COLOR_INVERSE_PRIMARY_V3},
+          {"shadow", LATTICE_UI_COLOR_SHADOW_V3},
+          {"scrim", LATTICE_UI_COLOR_SCRIM_V3},
+          {"surface_tint", LATTICE_UI_COLOR_SURFACE_TINT_V3},
+          {"primary_fixed", LATTICE_UI_COLOR_PRIMARY_FIXED_V3},
+          {"primary_fixed_dim", LATTICE_UI_COLOR_PRIMARY_FIXED_DIM_V3},
+          {"on_primary_fixed", LATTICE_UI_COLOR_ON_PRIMARY_FIXED_V3},
+          {"on_primary_fixed_variant", LATTICE_UI_COLOR_ON_PRIMARY_FIXED_VARIANT_V3},
+          {"secondary_fixed", LATTICE_UI_COLOR_SECONDARY_FIXED_V3},
+          {"secondary_fixed_dim", LATTICE_UI_COLOR_SECONDARY_FIXED_DIM_V3},
+          {"on_secondary_fixed", LATTICE_UI_COLOR_ON_SECONDARY_FIXED_V3},
+          {"on_secondary_fixed_variant", LATTICE_UI_COLOR_ON_SECONDARY_FIXED_VARIANT_V3},
+          {"tertiary_fixed", LATTICE_UI_COLOR_TERTIARY_FIXED_V3},
+          {"tertiary_fixed_dim", LATTICE_UI_COLOR_TERTIARY_FIXED_DIM_V3},
+          {"on_tertiary_fixed", LATTICE_UI_COLOR_ON_TERTIARY_FIXED_V3},
+          {"on_tertiary_fixed_variant", LATTICE_UI_COLOR_ON_TERTIARY_FIXED_VARIANT_V3},
+      }};
   std::ofstream output(temporary, std::ios::binary | std::ios::trunc);
   if (!output) {
     if (error != nullptr) *error = "unable to create the generated theme file";
     return false;
   }
-  output << "{\n  \"schema_version\": 3,\n  \"id\": ";
+  output << "{\n  \"schema_version\": 4,\n  \"id\": ";
   write_json_string(output, id);
   output << ",\n  \"label\": ";
   write_json_string(output, generated_theme_label(selection));
@@ -96,6 +148,15 @@ bool write_theme_bundle(const ThemeSelection& selection,
            << theme.colors[role][3] << "]"
            << (role + 1 == color_names.size() ? "\n" : ",\n");
   }
+  output << "  },\n  \"material_roles\": {\n";
+  for (std::size_t index = 0; index < material_roles.size(); ++index) {
+    const auto [name, role] = material_roles[index];
+    output << "    \"" << name << "\": ["
+           << theme.colors[role][0] << ", " << theme.colors[role][1]
+           << ", " << theme.colors[role][2] << ", "
+           << theme.colors[role][3] << "]"
+           << (index + 1 == material_roles.size() ? "\n" : ",\n");
+  }
   output << "  },\n  \"source_palette\": [\n";
   if (selection.source == PaletteSource::wallpaper) {
     for (std::size_t index = 0; index < selection.wallpaper_palette_size;
@@ -115,12 +176,12 @@ bool write_theme_bundle(const ThemeSelection& selection,
            << (index + 1 == accent_palette.size() ? "\n" : ",\n");
   }
   output << "  ],\n  \"metrics\": {\n"
-         << "    \"font_size\": " << theme.font_size << ",\n"
-         << "    \"line_height\": " << theme.line_height << ",\n"
-         << "    \"spacing\": " << theme.spacing << ",\n"
-         << "    \"control_radius\": " << theme.control_radius << ",\n"
-         << "    \"focus_width\": " << theme.focus_width << ",\n"
-         << "    \"motion_scale\": " << theme.motion_scale << "\n"
+         << "    \"font_size\": " << theme.base.base.font_size << ",\n"
+         << "    \"line_height\": " << theme.base.base.line_height << ",\n"
+         << "    \"spacing\": " << theme.base.base.spacing << ",\n"
+         << "    \"control_radius\": " << theme.base.base.control_radius << ",\n"
+         << "    \"focus_width\": " << theme.base.base.focus_width << ",\n"
+         << "    \"motion_scale\": " << theme.base.base.motion_scale << "\n"
          << "  }\n}\n";
   output.close();
   if (!output) {

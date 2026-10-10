@@ -45,15 +45,25 @@ bool AppearanceUi::initialize(const std::string& font_path,
     return false;
   }
 
-  auto theme = make_ui_theme(selection_);
-  lattice_ui_context_options_v1 options{};
-  options.struct_size = sizeof(options);
-  options.theme = &theme;
-  options.font_data = font_data_.data();
-  options.font_data_size = font_data_.size();
-  options.text_direction = LATTICE_UI_TEXT_LTR;
-  options.language = "en-US";
-  context_ = lattice_ui_context_create_v1(&options);
+  const auto theme = make_ui_theme(selection_);
+  lattice_ui_context_options_v1 options_v1{};
+  options_v1.struct_size = sizeof(options_v1);
+  options_v1.font_data = font_data_.data();
+  options_v1.font_data_size = font_data_.size();
+  options_v1.text_direction = LATTICE_UI_TEXT_LTR;
+  options_v1.language = "en-US";
+  lattice_ui_context_options_v2 options_v2{};
+  options_v2.struct_size = sizeof(options_v2);
+  options_v2.base = options_v1;
+  lattice_ui_context_options_v3 options_v3{};
+  options_v3.struct_size = sizeof(options_v3);
+  options_v3.base = options_v2;
+  options_v3.theme = &theme.base;
+  lattice_ui_context_options_v4 options_v4{};
+  options_v4.struct_size = sizeof(options_v4);
+  options_v4.base = options_v3;
+  options_v4.theme = &theme;
+  context_ = lattice_ui_context_create_v4(&options_v4);
   if (context_ == nullptr) {
     set_error(error, "unable to create the appearance UI context");
     return false;
@@ -277,8 +287,10 @@ bool AppearanceUi::build(std::string* error) {
       LATTICE_UI_COLOR_TEXT_SECONDARY, 0.0F);
   if (!append(generated, theme_name_, error) ||
       !append(generated, theme_id_, error) ||
-      !append(generated, output_summary_, error) ||
-      !append(generated, apply_button, error) ||
+      !append(generated, output_summary_, error))
+    return false;
+  if (!build_contrast_previews(generated, error)) return false;
+  if (!append(generated, apply_button, error) ||
       !append(generated, apply_status_, error))
     return false;
 

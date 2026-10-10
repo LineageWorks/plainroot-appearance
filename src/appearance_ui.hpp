@@ -5,6 +5,7 @@
 
 #include <lattice/ui/widgets.h>
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <functional>
@@ -80,8 +81,21 @@ class AppearanceUi final {
     AppearanceUi* owner;
     ChoiceKind kind;
   };
+  struct ContrastPreview {
+    uint32_t background_role = 0;
+    uint32_t foreground_role = 0;
+    lattice_ui_widget* label = nullptr;
+    std::array<float, 4> light_background{};
+    std::array<float, 4> light_foreground{};
+    std::array<float, 4> dark_background{};
+    std::array<float, 4> dark_foreground{};
+  };
 
   static void choice_changed(void* user_data, lattice_ui_widget* widget);
+  static int render_contrast_preview(void* user_data,
+                                     const lattice_ui_rect_v1* bounds,
+                                     const lattice_ui_theme_v1* theme,
+                                     lattice_render_command_list_v2* commands);
   static void apply_clicked(void* user_data, lattice_ui_widget* button);
   static void default_output_clicked(void* user_data,
                                      lattice_ui_widget* button);
@@ -90,7 +104,9 @@ class AppearanceUi final {
               std::string* error);
   bool add_heading(lattice_ui_widget* parent, const char* title,
                    const char* description, std::string* error);
+  bool build_contrast_previews(lattice_ui_widget* parent, std::string* error);
   void update_preview();
+  void update_contrast_previews();
 
   std::vector<char> font_data_;
   std::vector<WallpaperSource> wallpapers_;
@@ -114,6 +130,7 @@ class AppearanceUi final {
   lattice_ui_widget* wallpaper_status_ = nullptr;
   lattice_ui_widget* theme_name_ = nullptr;
   lattice_ui_widget* theme_id_ = nullptr;
+  std::array<ContrastPreview, 7> contrast_previews_{};
   std::size_t selected_wallpaper_ = 0;
   std::size_t selected_output_ = 0;
   ThemeSelection selection_{};

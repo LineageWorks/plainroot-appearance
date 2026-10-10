@@ -170,7 +170,7 @@ void AppearanceUi::set_default_output_status(const std::string& message) {
 
 void AppearanceUi::update_preview() {
   const auto theme = make_ui_theme(selection_);
-  (void)lattice_ui_context_set_theme_v1(context_, &theme);
+  (void)lattice_ui_context_set_theme_v3(context_, &theme);
   const auto label = generated_theme_label(selection_);
   const auto id = "Theme ID: " + generated_theme_id(selection_);
   if (theme_name_ != nullptr && theme_id_ != nullptr) {
@@ -191,6 +191,7 @@ void AppearanceUi::update_preview() {
     (void)lattice_ui_widget_set_text_v1(
         output_summary_, summary.c_str(), static_cast<uint32_t>(summary.size()));
   }
+  update_contrast_previews();
 }
 
 }  // namespace lattice::appearance

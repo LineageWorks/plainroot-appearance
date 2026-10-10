@@ -8,11 +8,14 @@ The initial vertical slice discovers PNG/JPEG wallpaper files in `~/Pictures`,
 `/usr/share/backgrounds`, and the optional
 `LATTICE_APPEARANCE_WALLPAPER_DIR` or `XDG_PICTURES_DIR`. Selecting one loads
 its preview on a worker thread and samples up to five perceptually distinct,
-visible colors. Generated accent colors preserve those hues while adapting
-their lightness for the selected light or dark variant. The theme manifest
-keeps both the sampled colors and the generated accent palette. Nord and
+visible colors. Material 3 Tonal Spot turns the seed into semantic roles for
+primary, secondary, tertiary, error, and surfaces in light and dark variants.
+The generated theme preview shows paired role colors and their WCAG contrast
+ratios. The version 4 manifest keeps the complete Material role set, sampled
+colors, and the previous accent palette field for compatibility. Nord and
 Solarized remain built-in palette sources; Default, Retro, Modern, and Compact
-are style profiles. The selected source updates a live light/dark UI preview.
+are style profiles. The selected source updates the UI theme and light/dark
+contrast preview.
 For wallpaper sampling, choose a palette strategy: **Balanced** ranks common
 color neighborhoods with a slight saturation preference, **Dominant colors**
 prioritizes image coverage, and **Vivid colors** favors saturated regions.

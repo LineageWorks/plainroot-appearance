@@ -42,7 +42,7 @@ std::string color(const std::array<float, 3>& rgb) {
   return output.str();
 }
 
-std::string color(const lattice_ui_theme_v1& theme, std::size_t role) {
+std::string color(const lattice_ui_theme_v3& theme, std::size_t role) {
   const std::array<float, 3> rgb{theme.colors[role][0],
                                  theme.colors[role][1],
                                  theme.colors[role][2]};
@@ -78,17 +78,17 @@ bool write_file(const std::filesystem::path& path, std::string_view contents,
   return true;
 }
 
-std::string stylesheet(const lattice_ui_theme_v1& theme,
+std::string stylesheet(const lattice_ui_theme_v3& theme,
                        const ThemeSelection& selection) {
-  const auto canvas = color(theme, LATTICE_UI_COLOR_CANVAS);
-  const auto surface = color(theme, LATTICE_UI_COLOR_SURFACE);
-  const auto surface_variant = color(theme, LATTICE_UI_COLOR_SURFACE_VARIANT);
-  const auto text = color(theme, LATTICE_UI_COLOR_TEXT_PRIMARY);
-  const auto secondary = color(theme, LATTICE_UI_COLOR_TEXT_SECONDARY);
-  const auto accent = color(theme, LATTICE_UI_COLOR_ACCENT);
-  const auto on_accent = color(theme, LATTICE_UI_COLOR_ON_ACCENT);
-  const auto focus = color(theme, LATTICE_UI_COLOR_FOCUS);
-  const auto danger = color(theme, LATTICE_UI_COLOR_DANGER);
+  const auto canvas = color(theme, LATTICE_UI_COLOR_SURFACE_V3);
+  const auto surface = color(theme, LATTICE_UI_COLOR_SURFACE_CONTAINER_LOW_V3);
+  const auto surface_variant = color(theme, LATTICE_UI_COLOR_SURFACE_VARIANT_V3);
+  const auto text = color(theme, LATTICE_UI_COLOR_ON_SURFACE_V3);
+  const auto secondary = color(theme, LATTICE_UI_COLOR_ON_SURFACE_VARIANT_V3);
+  const auto accent = color(theme, LATTICE_UI_COLOR_PRIMARY_V3);
+  const auto on_accent = color(theme, LATTICE_UI_COLOR_ON_PRIMARY_V3);
+  const auto focus = color(theme, LATTICE_UI_COLOR_PRIMARY_V3);
+  const auto danger = color(theme, LATTICE_UI_COLOR_ERROR_V3);
   const auto palette = make_accent_palette(selection);
 
   std::ostringstream css;
@@ -122,7 +122,7 @@ std::string stylesheet(const lattice_ui_theme_v1& theme,
   css << "\n"
       << "window { background-color: @theme_bg_color; color: @theme_fg_color; }\n"
       << "button { color: @theme_text_color; border-color: @borders; border-radius: "
-      << theme.control_radius << "px; }\n"
+      << theme.base.base.control_radius << "px; }\n"
       << "button:hover, button:checked { background-color: @theme_selected_bg_color; "
          "color: @theme_selected_fg_color; }\n"
       << "entry, textview { background-color: @theme_base_color; "

@@ -1,7 +1,7 @@
 project(
   'lattice-appearance',
   'cpp',
-  version: '0.1.0',
+  version: '0.2.0',
   license: 'GPL-3.0-or-later',
   license_files: ['LICENSE'],
   meson_version: '>= 1.3.0',
@@ -12,7 +12,7 @@ project(
 )
 
 toolkit_dep = dependency('lattice-toolkit', version: '>= 0.2.0')
-ui_dep = dependency('lattice-ui', version: '>= 0.5.0')
+ui_dep = dependency('lattice-ui', version: '>= 0.6.0')
 image_dep = dependency('lattice-image', version: '>= 0.1.0')
 core_dep = dependency('lattice-core', version: '>= 0.1.0')
 settings_client_dep = dependency('lattice-settings-client', version: '>= 0.1.0')
@@ -80,8 +80,10 @@ executable(
     'src/wezterm_theme_exporter.cpp',
     'src/appearance_ui.cpp',
     'src/appearance_ui_selection.cpp',
+    'src/appearance_ui_contrast.cpp',
     'src/theme_model.cpp',
     'src/material_theme_generator.cpp',
+    'src/theme_contrast.cpp',
     'src/wallpaper_palette.cpp',
     'src/wallpaper_catalog.cpp',
     'src/wallpaper_loader.cpp',
