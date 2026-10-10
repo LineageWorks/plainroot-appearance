@@ -83,12 +83,12 @@ bool AppearanceUi::append(lattice_ui_widget* parent, lattice_ui_widget* child,
 bool AppearanceUi::add_heading(lattice_ui_widget* parent, const char* title,
                                const char* description, std::string* error) {
   auto* label = lattice_ui_label_create_v1(
-      context_, title, length(title), LATTICE_UI_COLOR_TEXT_PRIMARY, 0.0F);
+      context_, title, length(title), LATTICE_UI_COLOR_ON_SURFACE_V3, 0.0F);
   if (!append(parent, label, error)) return false;
   if (description == nullptr || *description == '\0') return true;
   auto* detail = lattice_ui_label_create_v1(
       context_, description, length(description),
-      LATTICE_UI_COLOR_TEXT_SECONDARY, 0.0F);
+      LATTICE_UI_COLOR_ON_SURFACE_VARIANT_V3, 0.0F);
   return append(parent, detail, error);
 }
 
@@ -171,7 +171,7 @@ bool AppearanceUi::build(std::string* error) {
       context_,
       "Controls how colors are ranked when sampling wallpaper images.",
       length("Controls how colors are ranked when sampling wallpaper images."),
-      LATTICE_UI_COLOR_TEXT_SECONDARY, 0.0F);
+      LATTICE_UI_COLOR_ON_SURFACE_VARIANT_V3, 0.0F);
   if (!append(source_section, strategy_help, error)) return false;
 
   auto* profile_section = make_section("Style profile");
@@ -226,7 +226,7 @@ bool AppearanceUi::build(std::string* error) {
     default_output_status_ = lattice_ui_label_create_v1(
         context_, "The default monitor is saved for future sessions.",
         length("The default monitor is saved for future sessions."),
-        LATTICE_UI_COLOR_TEXT_SECONDARY, 0.0F);
+        LATTICE_UI_COLOR_ON_SURFACE_VARIANT_V3, 0.0F);
     if (default_output_button == nullptr || default_output_status_ == nullptr ||
         !append(output_section, default_output_button, error) ||
         !append(output_section, default_output_status_, error))
@@ -235,7 +235,7 @@ bool AppearanceUi::build(std::string* error) {
     const char* unavailable_text = "No monitor information is available.";
     auto* unavailable = lattice_ui_label_create_v1(
         context_, unavailable_text, length(unavailable_text),
-        LATTICE_UI_COLOR_TEXT_SECONDARY, 0.0F);
+        LATTICE_UI_COLOR_ON_SURFACE_VARIANT_V3, 0.0F);
     if (!append(output_section, unavailable, error)) return false;
   }
 
@@ -266,11 +266,11 @@ bool AppearanceUi::build(std::string* error) {
                    "The preview updates as you change these choices.", error))
     return false;
   theme_name_ = lattice_ui_label_create_v1(
-      context_, "", 0, LATTICE_UI_COLOR_TEXT_PRIMARY, 0.0F);
+      context_, "", 0, LATTICE_UI_COLOR_ON_SURFACE_V3, 0.0F);
   theme_id_ = lattice_ui_label_create_v1(
-      context_, "", 0, LATTICE_UI_COLOR_TEXT_SECONDARY, 0.0F);
+      context_, "", 0, LATTICE_UI_COLOR_ON_SURFACE_VARIANT_V3, 0.0F);
   output_summary_ = lattice_ui_label_create_v1(
-      context_, "", 0, LATTICE_UI_COLOR_TEXT_SECONDARY, 0.0F);
+      context_, "", 0, LATTICE_UI_COLOR_ON_SURFACE_VARIANT_V3, 0.0F);
   auto* apply_button = lattice_ui_button_create_v1(
       context_, "Apply to desktop", length("Apply to desktop"), 0.0F,
       apply_clicked, this);
@@ -284,7 +284,7 @@ bool AppearanceUi::build(std::string* error) {
   apply_status_ = lattice_ui_label_create_v1(
       context_, "Settings are unchanged until you apply.",
       length("Settings are unchanged until you apply."),
-      LATTICE_UI_COLOR_TEXT_SECONDARY, 0.0F);
+      LATTICE_UI_COLOR_ON_SURFACE_VARIANT_V3, 0.0F);
   if (!append(generated, theme_name_, error) ||
       !append(generated, theme_id_, error) ||
       !append(generated, output_summary_, error))
@@ -298,7 +298,7 @@ bool AppearanceUi::build(std::string* error) {
     if (!add_heading(root, "Wallpaper preview", nullptr, error)) return false;
     const char* status = "Loading wallpaper palette…";
     wallpaper_status_ = lattice_ui_label_create_v1(
-        context_, status, length(status), LATTICE_UI_COLOR_TEXT_SECONDARY, 0.0F);
+        context_, status, length(status), LATTICE_UI_COLOR_ON_SURFACE_VARIANT_V3, 0.0F);
     wallpaper_preview_ = lattice_ui_image_create_v1(
         context_, 0, 1, 1, 480.0F, 240.0F, LATTICE_UI_IMAGE_FIT_CONTAIN,
         "Selected wallpaper preview", 26, 0.0F);
@@ -339,7 +339,7 @@ bool AppearanceUi::build(std::string* error) {
         "No PNG or JPEG wallpapers found in Pictures or /usr/share/backgrounds.";
     auto* empty_label = lattice_ui_label_create_v1(
         context_, empty_message, length(empty_message),
-        LATTICE_UI_COLOR_TEXT_SECONDARY, 0.0F);
+        LATTICE_UI_COLOR_ON_SURFACE_VARIANT_V3, 0.0F);
     if (!append(root, empty_label, error)) return false;
   }
 

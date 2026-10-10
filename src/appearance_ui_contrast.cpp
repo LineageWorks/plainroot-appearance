@@ -95,7 +95,7 @@ bool AppearanceUi::build_contrast_previews(lattice_ui_widget* parent,
     preview.background_role = kPairs[index][0];
     preview.foreground_role = kPairs[index][1];
     preview.label = lattice_ui_label_create_v1(
-        context_, "", 0, LATTICE_UI_COLOR_TEXT_PRIMARY, 0.0F);
+        context_, "", 0, LATTICE_UI_COLOR_ON_SURFACE_V3, 0.0F);
     if (preview.label == nullptr ||
         lattice_ui_widget_set_render_callback_v1(
             preview.label, render_contrast_preview, &preview) !=
