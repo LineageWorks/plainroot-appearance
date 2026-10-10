@@ -1,0 +1,6 @@
+option(
+  'material_color_utilities_source_dir',
+  type: 'string',
+  value: '',
+  description: 'Path to the Material Color Utilities source checkout',
+)

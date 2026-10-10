@@ -18,6 +18,57 @@ core_dep = dependency('lattice-core', version: '>= 0.1.0')
 settings_client_dep = dependency('lattice-settings-client', version: '>= 0.1.0')
 threads_dep = dependency('threads')
 openssl_dep = dependency('openssl', version: '>= 3.0')
+absl_strings_dep = dependency('absl_strings')
+
+fs = import('fs')
+mcu_source_option = get_option('material_color_utilities_source_dir')
+if mcu_source_option == ''
+  mcu_source_dir = join_paths(meson.project_source_root(), '..', 'third_party',
+                              'material-color-utilities')
+elif fs.is_absolute(mcu_source_option)
+  mcu_source_dir = mcu_source_option
+else
+  mcu_source_dir = join_paths(meson.project_source_root(), mcu_source_option)
+endif
+if not fs.is_dir(mcu_source_dir / 'cpp') or not fs.exists(mcu_source_dir / 'LICENSE')
+  error('Material Color Utilities source not found at ' + mcu_source_dir +
+        '; initialize third_party/material-color-utilities or set ' +
+        '-Dmaterial_color_utilities_source_dir=/path/to/source')
+endif
+
+mcu_include_arg = '-I' + mcu_source_dir
+mcu_library = static_library(
+  'material-color-utilities-scheme',
+  [
+    mcu_source_dir / 'cpp/cam/cam.cc',
+    mcu_source_dir / 'cpp/cam/hct.cc',
+    mcu_source_dir / 'cpp/cam/hct_solver.cc',
+    mcu_source_dir / 'cpp/cam/viewing_conditions.cc',
+    mcu_source_dir / 'cpp/contrast/contrast.cc',
+    mcu_source_dir / 'cpp/dislike/dislike.cc',
+    mcu_source_dir / 'cpp/dynamiccolor/dynamic_color.cc',
+    mcu_source_dir / 'cpp/dynamiccolor/dynamic_scheme.cc',
+    mcu_source_dir / 'cpp/dynamiccolor/material_dynamic_colors.cc',
+    mcu_source_dir / 'cpp/palettes/tones.cc',
+    mcu_source_dir / 'cpp/scheme/scheme_tonal_spot.cc',
+    mcu_source_dir / 'cpp/utils/utils.cc',
+  ],
+  cpp_args: [mcu_include_arg],
+  dependencies: [absl_strings_dep],
+  override_options: ['warning_level=0'],
+  install: false,
+)
+mcu_dep = declare_dependency(
+  link_with: mcu_library,
+  compile_args: [mcu_include_arg],
+  dependencies: [absl_strings_dep],
+)
+
+install_data(
+  mcu_source_dir / 'LICENSE',
+  install_dir: join_paths(get_option('datadir'), 'licenses',
+                          'lattice-appearance', 'material-color-utilities'),
+)
 
 executable(
   'lattice-appearance',
@@ -30,12 +81,13 @@ executable(
     'src/appearance_ui.cpp',
     'src/appearance_ui_selection.cpp',
     'src/theme_model.cpp',
+    'src/material_theme_generator.cpp',
     'src/wallpaper_palette.cpp',
     'src/wallpaper_catalog.cpp',
     'src/wallpaper_loader.cpp',
   ],
   include_directories: include_directories('src'),
   dependencies: [toolkit_dep, ui_dep, image_dep, core_dep,
-                 settings_client_dep, threads_dep, openssl_dep],
+                 settings_client_dep, threads_dep, openssl_dep, mcu_dep],
   install: true,
 )

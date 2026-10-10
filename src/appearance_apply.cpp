@@ -82,7 +82,12 @@ bool write_theme_bundle(const ThemeSelection& selection,
   output << ",\n  \"variant\": ";
   write_json_string(output, selection.variant == ColorVariant::dark
                                 ? "dark" : "light");
-  output << ",\n  \"colors\": {\n";
+  output << ",\n  \"color_scheme\": \"material_3\",\n"
+         << "  \"color_scheme_variant\": \""
+         << material_scheme_variant_id() << "\",\n"
+         << "  \"contrast_level\": "
+         << material_scheme_contrast_level() << ",\n"
+         << "  \"colors\": {\n";
   output << std::fixed << std::setprecision(6);
   for (std::size_t role = 0; role < color_names.size(); ++role) {
     output << "    \"" << color_names[role] << "\": ["

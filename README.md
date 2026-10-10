@@ -74,9 +74,16 @@ configure against the uninstalled Meson metadata:
 
 ```sh
 meson setup builddir --prefix=/usr \
+  -Dmaterial_color_utilities_source_dir="$(realpath ../third_party/material-color-utilities)" \
   -Dpkg_config_path="$(realpath ../lattice-toolkit/builddir/meson-uninstalled),$(realpath ../lattice-ui/builddir/meson-uninstalled),$(realpath ../lattice-wayland/builddir/meson-uninstalled),$(realpath ../lattice-image/builddir/meson-uninstalled),$(realpath ../lattice-core/builddir/meson-uninstalled),$(realpath ../lattice-settings-client/builddir/meson-uninstalled)"
 meson compile -C builddir
 ```
+
+Appearance generates Material 3 Tonal Spot schemes through the pinned
+Material Color Utilities C++ source. Wallpaper palette extraction remains
+local to Appearance and supplies the seed color. The build requires the
+Abseil strings development package used by upstream Material Color Utilities,
+and installed applications need its runtime libraries.
 
 Run `./builddir/lattice-appearance`. Pass `--debug` to include debug-level
 startup and wallpaper loading records. Pass an alternate font as a positional

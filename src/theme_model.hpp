@@ -60,6 +60,8 @@ std::string generated_theme_label(const ThemeSelection& selection);
 lattice_ui_theme_v1 make_ui_theme(const ThemeSelection& selection);
 std::array<std::array<float, 3>, wallpaper_palette_limit>
 make_accent_palette(const ThemeSelection& selection);
+std::string_view material_scheme_variant_id() noexcept;
+double material_scheme_contrast_level() noexcept;
 WallpaperPalette extract_wallpaper_palette(uint32_t width, uint32_t height,
                                             std::size_t row_stride,
                                             std::span<const uint8_t> rgba,
