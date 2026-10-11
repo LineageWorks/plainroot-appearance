@@ -180,14 +180,9 @@ void AppearanceUi::update_preview() {
                                         static_cast<uint32_t>(id.size()));
   }
   if (output_summary_ != nullptr && selected_output_ < outputs_.size()) {
-    const auto& target = outputs_[selected_output_];
-    const std::string summary =
-        (target.is_default ? "Wallpaper target: " + target.label +
-                                " (default monitor). "
-                          : "Wallpaper target: " + target.label + ". ") +
-        (selection_.source == PaletteSource::wallpaper
-             ? "Apply will set the selected image there."
-             : "Apply will leave its wallpaper unchanged.");
+    const std::string summary = selection_.source == PaletteSource::wallpaper
+        ? "Apply changes the wallpaper."
+        : "Apply keeps the wallpaper.";
     (void)plainroot_ui_widget_set_text_v1(
         output_summary_, summary.c_str(), static_cast<uint32_t>(summary.size()));
   }

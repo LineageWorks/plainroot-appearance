@@ -227,7 +227,7 @@ int main(int argc, char** argv) {
     const auto* selected_target = ui.selected_output();
     if (selected_target == nullptr &&
         ui.selection().source == plainroot::appearance::PaletteSource::wallpaper) {
-      ui.set_apply_status("No monitor is available as an apply target.");
+      ui.set_apply_status("No monitor is available.");
       return;
     }
     const plainroot::appearance::DisplayTarget no_target{};
@@ -241,7 +241,10 @@ int main(int argc, char** argv) {
     std::string status;
     const bool applied = plainroot::appearance::apply_appearance(
         ui.selection(), target, wallpaper_path, &status);
-    ui.set_apply_status(status);
+    const char* apply_summary = applied
+        ? "Appearance applied."
+        : "Apply failed; see the log.";
+    ui.set_apply_status(apply_summary);
     log(applied ? PLAINROOT_LOG_LEVEL_INFO : PLAINROOT_LOG_LEVEL_ERROR,
         "apply", status);
   });
