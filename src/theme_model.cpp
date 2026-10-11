@@ -1,6 +1,6 @@
 #include "theme_model.hpp"
 
-namespace lattice::appearance {
+namespace plainroot::appearance {
 std::string_view source_id(PaletteSource source) noexcept {
   switch (source) {
     case PaletteSource::nord: return "nord";
@@ -80,4 +80,4 @@ std::string generated_theme_label(const ThemeSelection& selection) {
          (selection.variant == ColorVariant::dark ? "Dark" : "Light");
 }
 
-}  // namespace lattice::appearance
+}  // namespace plainroot::appearance

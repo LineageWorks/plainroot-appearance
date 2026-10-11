@@ -3,7 +3,7 @@
 #include "terminal_theme_exporter.hpp"
 #include "wezterm_theme_exporter.hpp"
 
-#include <lattice/settings/client.h>
+#include <plainroot/settings/client.h>
 
 #include <array>
 #include <cstdlib>
@@ -15,7 +15,7 @@
 #include <utility>
 #include <unistd.h>
 
-namespace lattice::appearance {
+namespace plainroot::appearance {
 namespace {
 
 void write_json_string(std::ostream& output, std::string_view value) {
@@ -47,7 +47,7 @@ bool write_theme_bundle(const ThemeSelection& selection,
   const auto theme = make_ui_theme(selection);
   const auto accent_palette = make_accent_palette(selection);
   const auto id = generated_theme_id(selection);
-  const auto directory = data_directory() / "lattice-appearance" / "themes";
+  const auto directory = data_directory() / "plainroot" / "appearance" / "themes";
   std::error_code filesystem_error;
   std::filesystem::create_directories(directory, filesystem_error);
   if (filesystem_error) {
@@ -64,55 +64,55 @@ bool write_theme_bundle(const ThemeSelection& selection,
       "canvas", "surface", "surface_variant", "text_primary",
       "text_secondary", "accent", "on_accent", "focus", "danger"};
   static constexpr std::array<std::pair<std::string_view, uint32_t>,
-                                LATTICE_UI_MATERIAL_COLOR_ROLE_COUNT_V3>
+                                PLAINROOT_UI_MATERIAL_COLOR_ROLE_COUNT_V3>
       material_roles{{
-          {"primary", LATTICE_UI_COLOR_PRIMARY_V3},
-          {"on_primary", LATTICE_UI_COLOR_ON_PRIMARY_V3},
-          {"primary_container", LATTICE_UI_COLOR_PRIMARY_CONTAINER_V3},
-          {"on_primary_container", LATTICE_UI_COLOR_ON_PRIMARY_CONTAINER_V3},
-          {"secondary", LATTICE_UI_COLOR_SECONDARY_V3},
-          {"on_secondary", LATTICE_UI_COLOR_ON_SECONDARY_V3},
-          {"secondary_container", LATTICE_UI_COLOR_SECONDARY_CONTAINER_V3},
-          {"on_secondary_container", LATTICE_UI_COLOR_ON_SECONDARY_CONTAINER_V3},
-          {"tertiary", LATTICE_UI_COLOR_TERTIARY_V3},
-          {"on_tertiary", LATTICE_UI_COLOR_ON_TERTIARY_V3},
-          {"tertiary_container", LATTICE_UI_COLOR_TERTIARY_CONTAINER_V3},
-          {"on_tertiary_container", LATTICE_UI_COLOR_ON_TERTIARY_CONTAINER_V3},
-          {"error", LATTICE_UI_COLOR_ERROR_V3},
-          {"on_error", LATTICE_UI_COLOR_ON_ERROR_V3},
-          {"error_container", LATTICE_UI_COLOR_ERROR_CONTAINER_V3},
-          {"on_error_container", LATTICE_UI_COLOR_ON_ERROR_CONTAINER_V3},
-          {"surface", LATTICE_UI_COLOR_SURFACE_V3},
-          {"on_surface", LATTICE_UI_COLOR_ON_SURFACE_V3},
-          {"surface_variant", LATTICE_UI_COLOR_SURFACE_VARIANT_V3},
-          {"on_surface_variant", LATTICE_UI_COLOR_ON_SURFACE_VARIANT_V3},
-          {"surface_dim", LATTICE_UI_COLOR_SURFACE_DIM_V3},
-          {"surface_bright", LATTICE_UI_COLOR_SURFACE_BRIGHT_V3},
-          {"surface_container_lowest", LATTICE_UI_COLOR_SURFACE_CONTAINER_LOWEST_V3},
-          {"surface_container_low", LATTICE_UI_COLOR_SURFACE_CONTAINER_LOW_V3},
-          {"surface_container", LATTICE_UI_COLOR_SURFACE_CONTAINER_V3},
-          {"surface_container_high", LATTICE_UI_COLOR_SURFACE_CONTAINER_HIGH_V3},
-          {"surface_container_highest", LATTICE_UI_COLOR_SURFACE_CONTAINER_HIGHEST_V3},
-          {"outline", LATTICE_UI_COLOR_OUTLINE_V3},
-          {"outline_variant", LATTICE_UI_COLOR_OUTLINE_VARIANT_V3},
-          {"inverse_surface", LATTICE_UI_COLOR_INVERSE_SURFACE_V3},
-          {"inverse_on_surface", LATTICE_UI_COLOR_INVERSE_ON_SURFACE_V3},
-          {"inverse_primary", LATTICE_UI_COLOR_INVERSE_PRIMARY_V3},
-          {"shadow", LATTICE_UI_COLOR_SHADOW_V3},
-          {"scrim", LATTICE_UI_COLOR_SCRIM_V3},
-          {"surface_tint", LATTICE_UI_COLOR_SURFACE_TINT_V3},
-          {"primary_fixed", LATTICE_UI_COLOR_PRIMARY_FIXED_V3},
-          {"primary_fixed_dim", LATTICE_UI_COLOR_PRIMARY_FIXED_DIM_V3},
-          {"on_primary_fixed", LATTICE_UI_COLOR_ON_PRIMARY_FIXED_V3},
-          {"on_primary_fixed_variant", LATTICE_UI_COLOR_ON_PRIMARY_FIXED_VARIANT_V3},
-          {"secondary_fixed", LATTICE_UI_COLOR_SECONDARY_FIXED_V3},
-          {"secondary_fixed_dim", LATTICE_UI_COLOR_SECONDARY_FIXED_DIM_V3},
-          {"on_secondary_fixed", LATTICE_UI_COLOR_ON_SECONDARY_FIXED_V3},
-          {"on_secondary_fixed_variant", LATTICE_UI_COLOR_ON_SECONDARY_FIXED_VARIANT_V3},
-          {"tertiary_fixed", LATTICE_UI_COLOR_TERTIARY_FIXED_V3},
-          {"tertiary_fixed_dim", LATTICE_UI_COLOR_TERTIARY_FIXED_DIM_V3},
-          {"on_tertiary_fixed", LATTICE_UI_COLOR_ON_TERTIARY_FIXED_V3},
-          {"on_tertiary_fixed_variant", LATTICE_UI_COLOR_ON_TERTIARY_FIXED_VARIANT_V3},
+          {"primary", PLAINROOT_UI_COLOR_PRIMARY_V3},
+          {"on_primary", PLAINROOT_UI_COLOR_ON_PRIMARY_V3},
+          {"primary_container", PLAINROOT_UI_COLOR_PRIMARY_CONTAINER_V3},
+          {"on_primary_container", PLAINROOT_UI_COLOR_ON_PRIMARY_CONTAINER_V3},
+          {"secondary", PLAINROOT_UI_COLOR_SECONDARY_V3},
+          {"on_secondary", PLAINROOT_UI_COLOR_ON_SECONDARY_V3},
+          {"secondary_container", PLAINROOT_UI_COLOR_SECONDARY_CONTAINER_V3},
+          {"on_secondary_container", PLAINROOT_UI_COLOR_ON_SECONDARY_CONTAINER_V3},
+          {"tertiary", PLAINROOT_UI_COLOR_TERTIARY_V3},
+          {"on_tertiary", PLAINROOT_UI_COLOR_ON_TERTIARY_V3},
+          {"tertiary_container", PLAINROOT_UI_COLOR_TERTIARY_CONTAINER_V3},
+          {"on_tertiary_container", PLAINROOT_UI_COLOR_ON_TERTIARY_CONTAINER_V3},
+          {"error", PLAINROOT_UI_COLOR_ERROR_V3},
+          {"on_error", PLAINROOT_UI_COLOR_ON_ERROR_V3},
+          {"error_container", PLAINROOT_UI_COLOR_ERROR_CONTAINER_V3},
+          {"on_error_container", PLAINROOT_UI_COLOR_ON_ERROR_CONTAINER_V3},
+          {"surface", PLAINROOT_UI_COLOR_SURFACE_V3},
+          {"on_surface", PLAINROOT_UI_COLOR_ON_SURFACE_V3},
+          {"surface_variant", PLAINROOT_UI_COLOR_SURFACE_VARIANT_V3},
+          {"on_surface_variant", PLAINROOT_UI_COLOR_ON_SURFACE_VARIANT_V3},
+          {"surface_dim", PLAINROOT_UI_COLOR_SURFACE_DIM_V3},
+          {"surface_bright", PLAINROOT_UI_COLOR_SURFACE_BRIGHT_V3},
+          {"surface_container_lowest", PLAINROOT_UI_COLOR_SURFACE_CONTAINER_LOWEST_V3},
+          {"surface_container_low", PLAINROOT_UI_COLOR_SURFACE_CONTAINER_LOW_V3},
+          {"surface_container", PLAINROOT_UI_COLOR_SURFACE_CONTAINER_V3},
+          {"surface_container_high", PLAINROOT_UI_COLOR_SURFACE_CONTAINER_HIGH_V3},
+          {"surface_container_highest", PLAINROOT_UI_COLOR_SURFACE_CONTAINER_HIGHEST_V3},
+          {"outline", PLAINROOT_UI_COLOR_OUTLINE_V3},
+          {"outline_variant", PLAINROOT_UI_COLOR_OUTLINE_VARIANT_V3},
+          {"inverse_surface", PLAINROOT_UI_COLOR_INVERSE_SURFACE_V3},
+          {"inverse_on_surface", PLAINROOT_UI_COLOR_INVERSE_ON_SURFACE_V3},
+          {"inverse_primary", PLAINROOT_UI_COLOR_INVERSE_PRIMARY_V3},
+          {"shadow", PLAINROOT_UI_COLOR_SHADOW_V3},
+          {"scrim", PLAINROOT_UI_COLOR_SCRIM_V3},
+          {"surface_tint", PLAINROOT_UI_COLOR_SURFACE_TINT_V3},
+          {"primary_fixed", PLAINROOT_UI_COLOR_PRIMARY_FIXED_V3},
+          {"primary_fixed_dim", PLAINROOT_UI_COLOR_PRIMARY_FIXED_DIM_V3},
+          {"on_primary_fixed", PLAINROOT_UI_COLOR_ON_PRIMARY_FIXED_V3},
+          {"on_primary_fixed_variant", PLAINROOT_UI_COLOR_ON_PRIMARY_FIXED_VARIANT_V3},
+          {"secondary_fixed", PLAINROOT_UI_COLOR_SECONDARY_FIXED_V3},
+          {"secondary_fixed_dim", PLAINROOT_UI_COLOR_SECONDARY_FIXED_DIM_V3},
+          {"on_secondary_fixed", PLAINROOT_UI_COLOR_ON_SECONDARY_FIXED_V3},
+          {"on_secondary_fixed_variant", PLAINROOT_UI_COLOR_ON_SECONDARY_FIXED_VARIANT_V3},
+          {"tertiary_fixed", PLAINROOT_UI_COLOR_TERTIARY_FIXED_V3},
+          {"tertiary_fixed_dim", PLAINROOT_UI_COLOR_TERTIARY_FIXED_DIM_V3},
+          {"on_tertiary_fixed", PLAINROOT_UI_COLOR_ON_TERTIARY_FIXED_V3},
+          {"on_tertiary_fixed_variant", PLAINROOT_UI_COLOR_ON_TERTIARY_FIXED_VARIANT_V3},
       }};
   std::ofstream output(temporary, std::ios::binary | std::ios::trunc);
   if (!output) {
@@ -243,8 +243,8 @@ bool apply_appearance(const ThemeSelection& selection,
   }
 
   std::array<char, 512> error{};
-  lattice_settings_client* client =
-      lattice_settings_client_create_v1(error.data(), error.size());
+  plainroot_settings_client* client =
+      plainroot_settings_client_create_v1(error.data(), error.size());
   if (client == nullptr) {
     if (message != nullptr)
       *message = "theme saved, but settings service is unavailable: " +
@@ -253,12 +253,12 @@ bool apply_appearance(const ThemeSelection& selection,
   }
   error.fill('\0');
   const auto destroy_client = [&client] {
-    lattice_settings_client_destroy(client);
+    plainroot_settings_client_destroy(client);
   };
 
-  auto result = lattice_settings_client_set_active_theme_v1(
+  auto result = plainroot_settings_client_set_active_theme_v1(
       client, generated_theme_id(selection).c_str(), error.data(), error.size());
-  if (result != LATTICE_SETTINGS_RESULT_OK) {
+  if (result != PLAINROOT_SETTINGS_RESULT_OK) {
     destroy_client();
     if (message != nullptr)
       *message = "theme saved, but its active selection failed: " +
@@ -266,9 +266,9 @@ bool apply_appearance(const ThemeSelection& selection,
     return false;
   }
   error.fill('\0');
-  result = lattice_settings_client_set_gtk_theme_v1(
+  result = plainroot_settings_client_set_gtk_theme_v1(
       client, gtk_theme_name.c_str(), error.data(), error.size());
-  if (result != LATTICE_SETTINGS_RESULT_OK) {
+  if (result != PLAINROOT_SETTINGS_RESULT_OK) {
     destroy_client();
     if (message != nullptr)
       *message = "theme selected, but GTK theme selection failed: " +
@@ -278,9 +278,9 @@ bool apply_appearance(const ThemeSelection& selection,
   error.fill('\0');
   const char* color_scheme = selection.variant == ColorVariant::dark
       ? "prefer-dark" : "prefer-light";
-  result = lattice_settings_client_set_color_scheme_v1(
+  result = plainroot_settings_client_set_color_scheme_v1(
       client, color_scheme, error.data(), error.size());
-  if (result != LATTICE_SETTINGS_RESULT_OK) {
+  if (result != PLAINROOT_SETTINGS_RESULT_OK) {
     destroy_client();
     if (message != nullptr)
       *message = "theme selected, but color mode update failed: " +
@@ -289,10 +289,10 @@ bool apply_appearance(const ThemeSelection& selection,
   }
   if (selection.source == PaletteSource::wallpaper) {
     error.fill('\0');
-    result = lattice_settings_client_set_wallpaper_for_output_v1(
+    result = plainroot_settings_client_set_wallpaper_for_output_v1(
         client, target.stable_name.c_str(),
         std::string(wallpaper_path).c_str(), error.data(), error.size());
-    if (result != LATTICE_SETTINGS_RESULT_OK) {
+    if (result != PLAINROOT_SETTINGS_RESULT_OK) {
       destroy_client();
       if (message != nullptr)
         *message = "theme selected, but wallpaper assignment failed: " +
@@ -312,4 +312,4 @@ bool apply_appearance(const ThemeSelection& selection,
   return true;
 }
 
-}  // namespace lattice::appearance
+}  // namespace plainroot::appearance

@@ -2,9 +2,9 @@
 #include "appearance_apply.hpp"
 #include "wallpaper_loader.hpp"
 
-#include <lattice/core/log.hpp>
-#include <lattice/settings/client.h>
-#include <lattice/toolkit/toolkit.h>
+#include <plainroot/core/log.hpp>
+#include <plainroot/settings/client.h>
+#include <plainroot/toolkit/toolkit.h>
 
 #include <array>
 #include <cstddef>
@@ -17,18 +17,18 @@
 namespace {
 
 struct RunState {
-  lattice::appearance::AppearanceUi* ui;
-  lattice::appearance::WallpaperLoader* loader;
+  plainroot::appearance::AppearanceUi* ui;
+  plainroot::appearance::WallpaperLoader* loader;
 };
 
 class LoggingLifetime final {
  public:
-  ~LoggingLifetime() { lattice::core::logging::shutdown(); }
+  ~LoggingLifetime() { plainroot::core::logging::shutdown(); }
 };
 
-void log(lattice_log_level_v1 level, std::string_view component,
+void log(plainroot_log_level_v1 level, std::string_view component,
          std::string_view message) {
-  (void)lattice::core::logging::write(level, component, message);
+  (void)plainroot::core::logging::write(level, component, message);
 }
 
 enum class ArgumentResult { ok, help, invalid };
@@ -41,11 +41,11 @@ ArgumentResult parse_arguments(int argc, char** argv, bool* debug,
     if (argument == "--debug") {
       *debug = true;
     } else if (argument == "--help" || argument == "-h") {
-      std::puts("Usage: lattice-appearance [--debug] [FONT_PATH]");
+      std::puts("Usage: plainroot-appearance [--debug] [FONT_PATH]");
       return ArgumentResult::help;
     } else if (argument.starts_with("--") || has_font_path) {
       std::fprintf(stderr,
-                   "Usage: lattice-appearance [--debug] [FONT_PATH]\n");
+                   "Usage: plainroot-appearance [--debug] [FONT_PATH]\n");
       return ArgumentResult::invalid;
     } else {
       *font_path = argument;
@@ -55,10 +55,10 @@ ArgumentResult parse_arguments(int argc, char** argv, bool* debug,
   return ArgumentResult::ok;
 }
 
-void window_ready(void* user_data, lattice_toolkit_window* window) {
+void window_ready(void* user_data, plainroot_toolkit_window* window) {
   auto& state = *static_cast<RunState*>(user_data);
   state.loader->set_window(window);
-  log(LATTICE_LOG_LEVEL_DEBUG, "window",
+  log(PLAINROOT_LOG_LEVEL_DEBUG, "window",
       "window is ready; requesting the initial wallpaper preview");
   state.ui->request_selected_wallpaper();
 }
@@ -74,61 +74,61 @@ int main(int argc, char** argv) {
 
   std::string logging_error;
   const auto minimum_level =
-      debug ? LATTICE_LOG_LEVEL_DEBUG : LATTICE_LOG_LEVEL_INFO;
-  if (lattice::core::logging::configure(
-          {"lattice-appearance", minimum_level}, &logging_error) !=
-      LATTICE_LOG_RESULT_OK) {
-    std::fprintf(stderr, "lattice-appearance: unable to configure logging: %s\n",
+      debug ? PLAINROOT_LOG_LEVEL_DEBUG : PLAINROOT_LOG_LEVEL_INFO;
+  if (plainroot::core::logging::configure(
+          {"plainroot-appearance", minimum_level}, &logging_error) !=
+      PLAINROOT_LOG_RESULT_OK) {
+    std::fprintf(stderr, "plainroot-appearance: unable to configure logging: %s\n",
                  logging_error.c_str());
     return 1;
   }
   LoggingLifetime logging_lifetime;
-  log(LATTICE_LOG_LEVEL_INFO, "startup", "starting appearance application");
+  log(PLAINROOT_LOG_LEVEL_INFO, "startup", "starting appearance application");
   if (debug)
-    log(LATTICE_LOG_LEVEL_DEBUG, "startup", "debug logging enabled");
+    log(PLAINROOT_LOG_LEVEL_DEBUG, "startup", "debug logging enabled");
 
   std::string error;
   std::array<char, 512> message{};
-  lattice_toolkit_application_options_v1 application_options{};
+  plainroot_toolkit_application_options_v1 application_options{};
   application_options.struct_size = sizeof(application_options);
-  auto* application = lattice_toolkit_application_create_v1(
+  auto* application = plainroot_toolkit_application_create_v1(
       &application_options, message.data(), message.size());
   if (application == nullptr) {
-    log(LATTICE_LOG_LEVEL_ERROR, "application", message.data());
+    log(PLAINROOT_LOG_LEVEL_ERROR, "application", message.data());
     return 1;
   }
 
-  auto* settings_client = lattice_settings_client_create_v1(
+  auto* settings_client = plainroot_settings_client_create_v1(
       message.data(), message.size());
   std::array<char, 256> preferred_output{};
   bool has_preferred_output = false;
   const auto default_output_result = settings_client == nullptr
-      ? LATTICE_SETTINGS_RESULT_BUS_ERROR
-      : lattice_settings_client_get_default_output_v1(
+      ? PLAINROOT_SETTINGS_RESULT_BUS_ERROR
+      : plainroot_settings_client_get_default_output_v1(
             settings_client, preferred_output.data(), preferred_output.size(),
             message.data(), message.size());
-  if (default_output_result == LATTICE_SETTINGS_RESULT_OK) {
+  if (default_output_result == PLAINROOT_SETTINGS_RESULT_OK) {
     has_preferred_output = preferred_output[0] != '\0';
   } else {
-    log(LATTICE_LOG_LEVEL_WARN, "settings",
+    log(PLAINROOT_LOG_LEVEL_WARN, "settings",
         "unable to read the saved default monitor; using the compositor output fallback");
   }
 
-  std::vector<lattice::appearance::DisplayTarget> outputs;
+  std::vector<plainroot::appearance::DisplayTarget> outputs;
   const auto output_count =
-      lattice_toolkit_application_output_count_v1(application);
+      plainroot_toolkit_application_output_count_v1(application);
   outputs.reserve(output_count);
   for (std::size_t index = 0; index < output_count; ++index) {
-    lattice_toolkit_output_v1 output{};
+    plainroot_toolkit_output_v1 output{};
     output.struct_size = sizeof(output);
-    if (lattice_toolkit_application_get_output_v1(application, index,
+    if (plainroot_toolkit_application_get_output_v1(application, index,
                                                    &output) !=
-        LATTICE_TOOLKIT_RESULT_OK) {
-      log(LATTICE_LOG_LEVEL_WARN, "display",
+        PLAINROOT_TOOLKIT_RESULT_OK) {
+      log(PLAINROOT_LOG_LEVEL_WARN, "display",
           "skipping an output whose metadata could not be read");
       continue;
     }
-    lattice::appearance::DisplayTarget target{};
+    plainroot::appearance::DisplayTarget target{};
     target.output_id = output.output_id;
     target.x = output.x;
     target.y = output.y;
@@ -169,80 +169,80 @@ int main(int argc, char** argv) {
         }
       }
       if (!found_origin_output)
-        log(LATTICE_LOG_LEVEL_WARN, "display",
+        log(PLAINROOT_LOG_LEVEL_WARN, "display",
             "no output is positioned at the desktop origin; using the first reported output as default");
       if (has_preferred_output)
-        log(LATTICE_LOG_LEVEL_WARN, "display",
+        log(PLAINROOT_LOG_LEVEL_WARN, "display",
             "saved default monitor is disconnected; using the compositor output fallback");
     }
     outputs[default_index].is_default = true;
-    log(LATTICE_LOG_LEVEL_DEBUG, "display",
+    log(PLAINROOT_LOG_LEVEL_DEBUG, "display",
         "selected default generation target " + outputs[default_index].label);
   } else {
-    log(LATTICE_LOG_LEVEL_WARN, "display",
+    log(PLAINROOT_LOG_LEVEL_WARN, "display",
         "no monitor outputs were reported by the Wayland compositor");
   }
 
-  lattice::appearance::AppearanceUi ui;
-  auto wallpapers = lattice::appearance::discover_wallpapers();
+  plainroot::appearance::AppearanceUi ui;
+  auto wallpapers = plainroot::appearance::discover_wallpapers();
   if (settings_client != nullptr) {
     for (const auto& output : outputs) {
       if (output.stable_name.empty()) continue;
       std::array<char, 4096> assigned_wallpaper{};
       std::array<char, 512> settings_error{};
-      const auto result = lattice_settings_client_get_wallpaper_for_output_v1(
+      const auto result = plainroot_settings_client_get_wallpaper_for_output_v1(
           settings_client, output.stable_name.c_str(), assigned_wallpaper.data(),
           assigned_wallpaper.size(), settings_error.data(),
           settings_error.size());
-      if (result != LATTICE_SETTINGS_RESULT_OK) {
+      if (result != PLAINROOT_SETTINGS_RESULT_OK) {
         if (output.is_default)
-          log(LATTICE_LOG_LEVEL_WARN, "wallpaper",
+          log(PLAINROOT_LOG_LEVEL_WARN, "wallpaper",
               "unable to read the default monitor wallpaper assignment");
         continue;
       }
       if (assigned_wallpaper[0] == '\0') continue;
-      if (lattice::appearance::include_assigned_wallpaper(
+      if (plainroot::appearance::include_assigned_wallpaper(
               &wallpapers, assigned_wallpaper.data(), output.is_default)) {
-        log(LATTICE_LOG_LEVEL_INFO, "wallpaper",
+        log(PLAINROOT_LOG_LEVEL_INFO, "wallpaper",
             std::string(output.is_default ? "using the default monitor's assigned wallpaper: "
                                           : "added an assigned monitor wallpaper: ") +
                 assigned_wallpaper.data());
       } else if (output.is_default) {
-        log(LATTICE_LOG_LEVEL_WARN, "wallpaper",
+        log(PLAINROOT_LOG_LEVEL_WARN, "wallpaper",
             "the default monitor wallpaper is unavailable or has an unsupported image format");
       }
     }
   }
-  log(LATTICE_LOG_LEVEL_DEBUG, "wallpaper",
+  log(PLAINROOT_LOG_LEVEL_DEBUG, "wallpaper",
       "available " + std::to_string(wallpapers.size()) + " wallpaper images");
   if (!ui.initialize(font_path, std::move(wallpapers), std::move(outputs),
                      &error)) {
-    log(LATTICE_LOG_LEVEL_ERROR, "startup", error);
-    lattice_toolkit_application_destroy(application);
-    lattice_settings_client_destroy(settings_client);
+    log(PLAINROOT_LOG_LEVEL_ERROR, "startup", error);
+    plainroot_toolkit_application_destroy(application);
+    plainroot_settings_client_destroy(settings_client);
     return 1;
   }
-  lattice::appearance::WallpaperLoader wallpaper_loader(application, &ui);
+  plainroot::appearance::WallpaperLoader wallpaper_loader(application, &ui);
   ui.set_apply_request([&ui] {
     const auto* selected_target = ui.selected_output();
     if (selected_target == nullptr &&
-        ui.selection().source == lattice::appearance::PaletteSource::wallpaper) {
+        ui.selection().source == plainroot::appearance::PaletteSource::wallpaper) {
       ui.set_apply_status("No monitor is available as an apply target.");
       return;
     }
-    const lattice::appearance::DisplayTarget no_target{};
+    const plainroot::appearance::DisplayTarget no_target{};
     const auto& target = selected_target == nullptr ? no_target
                                                      : *selected_target;
     std::string wallpaper_path;
-    if (ui.selection().source == lattice::appearance::PaletteSource::wallpaper) {
+    if (ui.selection().source == plainroot::appearance::PaletteSource::wallpaper) {
       const auto* wallpaper = ui.wallpaper(ui.selected_wallpaper());
       if (wallpaper != nullptr) wallpaper_path = wallpaper->path.string();
     }
     std::string status;
-    const bool applied = lattice::appearance::apply_appearance(
+    const bool applied = plainroot::appearance::apply_appearance(
         ui.selection(), target, wallpaper_path, &status);
     ui.set_apply_status(status);
-    log(applied ? LATTICE_LOG_LEVEL_INFO : LATTICE_LOG_LEVEL_ERROR,
+    log(applied ? PLAINROOT_LOG_LEVEL_INFO : PLAINROOT_LOG_LEVEL_ERROR,
         "apply", status);
   });
   ui.set_default_output_request([&ui, settings_client] {
@@ -254,11 +254,11 @@ int main(int argc, char** argv) {
     }
     std::array<char, 512> error{};
     const auto result = settings_client == nullptr
-        ? LATTICE_SETTINGS_RESULT_BUS_ERROR
-        : lattice_settings_client_set_default_output_v1(
+        ? PLAINROOT_SETTINGS_RESULT_BUS_ERROR
+        : plainroot_settings_client_set_default_output_v1(
               settings_client, target->stable_name.c_str(), error.data(),
               error.size());
-    if (result != LATTICE_SETTINGS_RESULT_OK) {
+    if (result != PLAINROOT_SETTINGS_RESULT_OK) {
       const std::string detail = error[0] == '\0'
           ? "settings service is unavailable"
           : error.data();
@@ -270,11 +270,11 @@ int main(int argc, char** argv) {
     std::array<char, 4096> assigned_wallpaper{};
     std::array<char, 512> wallpaper_error{};
     const auto wallpaper_result =
-        lattice_settings_client_get_wallpaper_for_output_v1(
+        plainroot_settings_client_get_wallpaper_for_output_v1(
             settings_client, name.c_str(), assigned_wallpaper.data(),
             assigned_wallpaper.size(), wallpaper_error.data(),
             wallpaper_error.size());
-    if (wallpaper_result == LATTICE_SETTINGS_RESULT_OK &&
+    if (wallpaper_result == PLAINROOT_SETTINGS_RESULT_OK &&
         assigned_wallpaper[0] != '\0') {
       if (ui.select_wallpaper_path(assigned_wallpaper.data())) {
         ui.set_default_output_status("Default monitor and palette source saved: " +
@@ -283,7 +283,7 @@ int main(int argc, char** argv) {
         ui.set_default_output_status(
             "Default monitor saved, but its assigned wallpaper could not be loaded.");
       }
-    } else if (wallpaper_result == LATTICE_SETTINGS_RESULT_OK) {
+    } else if (wallpaper_result == PLAINROOT_SETTINGS_RESULT_OK) {
       ui.set_default_output_status(
           "Default monitor saved; it has no assigned wallpaper. Choose a palette image.");
     } else {
@@ -296,10 +296,10 @@ int main(int argc, char** argv) {
   });
   RunState run_state{&ui, &wallpaper_loader};
 
-  lattice_toolkit_window_options_v1 window_options{};
+  plainroot_toolkit_window_options_v1 window_options{};
   window_options.struct_size = sizeof(window_options);
-  window_options.title = "Lattice Appearance";
-  window_options.app_id = "org.praxion.lattice.appearance";
+  window_options.title = "PlainrootDE Appearance";
+  window_options.app_id = "org.plainroot.plainroot.appearance";
   window_options.initial_width = 640;
   window_options.initial_height = 760;
   window_options.minimum_width = 420;
@@ -309,34 +309,34 @@ int main(int argc, char** argv) {
   window_options.clear_color[1] = 0.065F;
   window_options.clear_color[2] = 0.085F;
   window_options.clear_color[3] = 1.0F;
-  lattice_toolkit_window* window = nullptr;
-  if (lattice_toolkit_window_create_v1(
+  plainroot_toolkit_window* window = nullptr;
+  if (plainroot_toolkit_window_create_v1(
           application, &window_options, nullptr, nullptr, &window,
-          message.data(), message.size()) != LATTICE_TOOLKIT_RESULT_OK) {
-    log(LATTICE_LOG_LEVEL_ERROR, "window", message.data());
-    lattice_toolkit_application_destroy(application);
-    lattice_settings_client_destroy(settings_client);
+          message.data(), message.size()) != PLAINROOT_TOOLKIT_RESULT_OK) {
+    log(PLAINROOT_LOG_LEVEL_ERROR, "window", message.data());
+    plainroot_toolkit_application_destroy(application);
+    plainroot_settings_client_destroy(settings_client);
     return 1;
   }
-  if (lattice_toolkit_window_set_ready_callback_v1(
-          window, window_ready, &run_state) != LATTICE_TOOLKIT_RESULT_OK) {
-    log(LATTICE_LOG_LEVEL_ERROR, "window",
+  if (plainroot_toolkit_window_set_ready_callback_v1(
+          window, window_ready, &run_state) != PLAINROOT_TOOLKIT_RESULT_OK) {
+    log(PLAINROOT_LOG_LEVEL_ERROR, "window",
         "unable to register the window ready callback");
-    lattice_toolkit_window_destroy(window);
-    lattice_toolkit_application_destroy(application);
-    lattice_settings_client_destroy(settings_client);
+    plainroot_toolkit_window_destroy(window);
+    plainroot_toolkit_application_destroy(application);
+    plainroot_settings_client_destroy(settings_client);
     return 1;
   }
 
-  const auto result = lattice_toolkit_application_run_v1(
+  const auto result = plainroot_toolkit_application_run_v1(
       application, message.data(), message.size());
   wallpaper_loader.join();
-  if (result != LATTICE_TOOLKIT_RESULT_OK)
-    log(LATTICE_LOG_LEVEL_ERROR, "application", message.data());
+  if (result != PLAINROOT_TOOLKIT_RESULT_OK)
+    log(PLAINROOT_LOG_LEVEL_ERROR, "application", message.data());
   else
-    log(LATTICE_LOG_LEVEL_INFO, "application", "application stopped");
-  lattice_toolkit_window_destroy(window);
-  lattice_toolkit_application_destroy(application);
-  lattice_settings_client_destroy(settings_client);
-  return result == LATTICE_TOOLKIT_RESULT_OK ? 0 : 1;
+    log(PLAINROOT_LOG_LEVEL_INFO, "application", "application stopped");
+  plainroot_toolkit_window_destroy(window);
+  plainroot_toolkit_application_destroy(application);
+  plainroot_settings_client_destroy(settings_client);
+  return result == PLAINROOT_TOOLKIT_RESULT_OK ? 0 : 1;
 }

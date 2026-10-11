@@ -3,7 +3,7 @@
 #include "theme_model.hpp"
 #include "wallpaper_catalog.hpp"
 
-#include <lattice/ui/widgets.h>
+#include <plainroot/ui/widgets.h>
 
 #include <array>
 #include <cstddef>
@@ -13,7 +13,7 @@
 #include <utility>
 #include <vector>
 
-namespace lattice::appearance {
+namespace plainroot::appearance {
 
 struct DisplayTarget {
   uint64_t output_id = 0;
@@ -37,7 +37,7 @@ class AppearanceUi final {
   bool initialize(const std::string& font_path,
                   std::vector<WallpaperSource> wallpapers,
                   std::vector<DisplayTarget> outputs, std::string* error);
-  lattice_ui_context* context() const noexcept { return context_; }
+  plainroot_ui_context* context() const noexcept { return context_; }
   void set_wallpaper_request(
       std::function<void(std::size_t)> request) {
     wallpaper_request_ = std::move(request);
@@ -63,7 +63,7 @@ class AppearanceUi final {
   void set_apply_status(const std::string& message);
   const WallpaperSource* wallpaper(std::size_t index) const noexcept;
   void accept_wallpaper_preview(std::size_t index,
-                               lattice_render_image_id image_id,
+                               plainroot_render_image_id image_id,
                                uint32_t width, uint32_t height,
                                const WallpaperPalette& palette);
   void set_wallpaper_status(std::size_t index, const std::string& message);
@@ -84,27 +84,27 @@ class AppearanceUi final {
   struct ContrastPreview {
     uint32_t background_role = 0;
     uint32_t foreground_role = 0;
-    lattice_ui_widget* label = nullptr;
+    plainroot_ui_widget* label = nullptr;
     std::array<float, 4> light_background{};
     std::array<float, 4> light_foreground{};
     std::array<float, 4> dark_background{};
     std::array<float, 4> dark_foreground{};
   };
 
-  static void choice_changed(void* user_data, lattice_ui_widget* widget);
+  static void choice_changed(void* user_data, plainroot_ui_widget* widget);
   static int render_contrast_preview(void* user_data,
-                                     const lattice_ui_rect_v1* bounds,
-                                     const lattice_ui_theme_v1* theme,
-                                     lattice_render_command_list_v2* commands);
-  static void apply_clicked(void* user_data, lattice_ui_widget* button);
+                                     const plainroot_ui_rect_v1* bounds,
+                                     const plainroot_ui_theme_v1* theme,
+                                     plainroot_render_command_list_v2* commands);
+  static void apply_clicked(void* user_data, plainroot_ui_widget* button);
   static void default_output_clicked(void* user_data,
-                                     lattice_ui_widget* button);
+                                     plainroot_ui_widget* button);
   bool build(std::string* error);
-  bool append(lattice_ui_widget* parent, lattice_ui_widget* child,
+  bool append(plainroot_ui_widget* parent, plainroot_ui_widget* child,
               std::string* error);
-  bool add_heading(lattice_ui_widget* parent, const char* title,
+  bool add_heading(plainroot_ui_widget* parent, const char* title,
                    const char* description, std::string* error);
-  bool build_contrast_previews(lattice_ui_widget* parent, std::string* error);
+  bool build_contrast_previews(plainroot_ui_widget* parent, std::string* error);
   void update_preview();
   void update_contrast_previews();
 
@@ -115,25 +115,25 @@ class AppearanceUi final {
   std::function<void(std::size_t)> wallpaper_request_;
   std::function<void()> apply_request_;
   std::function<void()> default_output_request_;
-  lattice_ui_context* context_ = nullptr;
-  lattice_ui_widget* source_dropdown_ = nullptr;
-  lattice_ui_widget* profile_dropdown_ = nullptr;
-  lattice_ui_widget* palette_strategy_dropdown_ = nullptr;
-  lattice_ui_widget* output_dropdown_ = nullptr;
-  lattice_ui_widget* output_summary_ = nullptr;
-  lattice_ui_widget* default_output_status_ = nullptr;
-  lattice_ui_widget* apply_status_ = nullptr;
-  lattice_ui_widget* variants_ = nullptr;
-  lattice_ui_widget* pictures_scroll_ = nullptr;
-  lattice_ui_widget* pictures_list_ = nullptr;
-  lattice_ui_widget* wallpaper_preview_ = nullptr;
-  lattice_ui_widget* wallpaper_status_ = nullptr;
-  lattice_ui_widget* theme_name_ = nullptr;
-  lattice_ui_widget* theme_id_ = nullptr;
+  plainroot_ui_context* context_ = nullptr;
+  plainroot_ui_widget* source_dropdown_ = nullptr;
+  plainroot_ui_widget* profile_dropdown_ = nullptr;
+  plainroot_ui_widget* palette_strategy_dropdown_ = nullptr;
+  plainroot_ui_widget* output_dropdown_ = nullptr;
+  plainroot_ui_widget* output_summary_ = nullptr;
+  plainroot_ui_widget* default_output_status_ = nullptr;
+  plainroot_ui_widget* apply_status_ = nullptr;
+  plainroot_ui_widget* variants_ = nullptr;
+  plainroot_ui_widget* pictures_scroll_ = nullptr;
+  plainroot_ui_widget* pictures_list_ = nullptr;
+  plainroot_ui_widget* wallpaper_preview_ = nullptr;
+  plainroot_ui_widget* wallpaper_status_ = nullptr;
+  plainroot_ui_widget* theme_name_ = nullptr;
+  plainroot_ui_widget* theme_id_ = nullptr;
   std::array<ContrastPreview, 7> contrast_previews_{};
   std::size_t selected_wallpaper_ = 0;
   std::size_t selected_output_ = 0;
   ThemeSelection selection_{};
 };
 
-}  // namespace lattice::appearance
+}  // namespace plainroot::appearance

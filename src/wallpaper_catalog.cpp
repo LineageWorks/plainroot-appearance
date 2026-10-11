@@ -6,7 +6,7 @@
 #include <set>
 #include <utility>
 
-namespace lattice::appearance {
+namespace plainroot::appearance {
 namespace {
 
 constexpr std::size_t k_max_sources = 128;
@@ -27,7 +27,7 @@ std::vector<std::filesystem::path> search_roots() {
   if (const char* pictures = std::getenv("XDG_PICTURES_DIR");
       pictures != nullptr && *pictures != '\0')
     roots.emplace_back(pictures);
-  if (const char* custom = std::getenv("LATTICE_APPEARANCE_WALLPAPER_DIR");
+  if (const char* custom = std::getenv("PLAINROOT_APPEARANCE_WALLPAPER_DIR");
       custom != nullptr && *custom != '\0')
     roots.emplace_back(custom);
   roots.emplace_back("/usr/share/backgrounds");
@@ -107,4 +107,4 @@ bool include_assigned_wallpaper(std::vector<WallpaperSource>* wallpapers,
   return true;
 }
 
-}  // namespace lattice::appearance
+}  // namespace plainroot::appearance

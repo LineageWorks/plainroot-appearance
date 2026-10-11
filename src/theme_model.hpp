@@ -1,6 +1,6 @@
 #pragma once
 
-#include <lattice/ui/theme.h>
+#include <plainroot/ui/theme.h>
 
 #include <cstdint>
 #include <cstddef>
@@ -9,7 +9,7 @@
 #include <string>
 #include <string_view>
 
-namespace lattice::appearance {
+namespace plainroot::appearance {
 
 enum class PaletteSource : int32_t { nord = 1, solarized = 2, wallpaper = 3 };
 enum class StyleProfile : int32_t {
@@ -57,7 +57,7 @@ std::string_view palette_strategy_id(PaletteStrategy strategy) noexcept;
 std::string_view palette_strategy_name(PaletteStrategy strategy) noexcept;
 std::string generated_theme_id(const ThemeSelection& selection);
 std::string generated_theme_label(const ThemeSelection& selection);
-lattice_ui_theme_v3 make_ui_theme(const ThemeSelection& selection);
+plainroot_ui_theme_v3 make_ui_theme(const ThemeSelection& selection);
 std::array<std::array<float, 3>, wallpaper_palette_limit>
 make_accent_palette(const ThemeSelection& selection);
 std::string_view material_scheme_variant_id() noexcept;
@@ -67,4 +67,4 @@ WallpaperPalette extract_wallpaper_palette(uint32_t width, uint32_t height,
                                             std::span<const uint8_t> rgba,
                                             PaletteStrategy strategy);
 
-}  // namespace lattice::appearance
+}  // namespace plainroot::appearance

@@ -2,7 +2,7 @@
 
 #include "appearance_ui.hpp"
 
-#include <lattice/toolkit/toolkit.h>
+#include <plainroot/toolkit/toolkit.h>
 
 #include <cstddef>
 #include <condition_variable>
@@ -13,14 +13,14 @@
 #include <string>
 #include <vector>
 
-namespace lattice::appearance {
+namespace plainroot::appearance {
 
 class WallpaperLoader final {
  public:
-  WallpaperLoader(lattice_toolkit_application* application,
+  WallpaperLoader(plainroot_toolkit_application* application,
                   AppearanceUi* ui) noexcept;
   ~WallpaperLoader();
-  void set_window(lattice_toolkit_window* window) noexcept { window_ = window; }
+  void set_window(plainroot_toolkit_window* window) noexcept { window_ = window; }
   void request(std::size_t index);
   void join();
 
@@ -37,10 +37,10 @@ class WallpaperLoader final {
   std::unique_ptr<LoadedImage> load(const Request& request);
   void apply(LoadedImage& result);
 
-  lattice_toolkit_application* application_ = nullptr;
-  lattice_toolkit_window* window_ = nullptr;
+  plainroot_toolkit_application* application_ = nullptr;
+  plainroot_toolkit_window* window_ = nullptr;
   AppearanceUi* ui_ = nullptr;
-  lattice_render_image_id preview_image_ = 0;
+  plainroot_render_image_id preview_image_ = 0;
   std::mutex mutex_;
   std::condition_variable ready_;
   std::optional<Request> pending_;
@@ -48,4 +48,4 @@ class WallpaperLoader final {
   bool stopping_ = false;
 };
 
-}  // namespace lattice::appearance
+}  // namespace plainroot::appearance

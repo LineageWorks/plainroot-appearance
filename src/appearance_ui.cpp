@@ -5,7 +5,7 @@
 #include <string_view>
 #include <utility>
 
-namespace lattice::appearance {
+namespace plainroot::appearance {
 namespace {
 
 void set_error(std::string* error, std::string_view message) {
@@ -19,7 +19,7 @@ uint32_t length(const char* value) {
 }  // namespace
 
 AppearanceUi::~AppearanceUi() {
-  if (context_ != nullptr) lattice_ui_context_destroy(context_);
+  if (context_ != nullptr) plainroot_ui_context_destroy(context_);
 }
 
 bool AppearanceUi::initialize(const std::string& font_path,
@@ -46,24 +46,24 @@ bool AppearanceUi::initialize(const std::string& font_path,
   }
 
   const auto theme = make_ui_theme(selection_);
-  lattice_ui_context_options_v1 options_v1{};
+  plainroot_ui_context_options_v1 options_v1{};
   options_v1.struct_size = sizeof(options_v1);
   options_v1.font_data = font_data_.data();
   options_v1.font_data_size = font_data_.size();
-  options_v1.text_direction = LATTICE_UI_TEXT_LTR;
+  options_v1.text_direction = PLAINROOT_UI_TEXT_LTR;
   options_v1.language = "en-US";
-  lattice_ui_context_options_v2 options_v2{};
+  plainroot_ui_context_options_v2 options_v2{};
   options_v2.struct_size = sizeof(options_v2);
   options_v2.base = options_v1;
-  lattice_ui_context_options_v3 options_v3{};
+  plainroot_ui_context_options_v3 options_v3{};
   options_v3.struct_size = sizeof(options_v3);
   options_v3.base = options_v2;
   options_v3.theme = &theme.base;
-  lattice_ui_context_options_v4 options_v4{};
+  plainroot_ui_context_options_v4 options_v4{};
   options_v4.struct_size = sizeof(options_v4);
   options_v4.base = options_v3;
   options_v4.theme = &theme;
-  context_ = lattice_ui_context_create_v4(&options_v4);
+  context_ = plainroot_ui_context_create_v4(&options_v4);
   if (context_ == nullptr) {
     set_error(error, "unable to create the appearance UI context");
     return false;
@@ -71,47 +71,47 @@ bool AppearanceUi::initialize(const std::string& font_path,
   return build(error);
 }
 
-bool AppearanceUi::append(lattice_ui_widget* parent, lattice_ui_widget* child,
+bool AppearanceUi::append(plainroot_ui_widget* parent, plainroot_ui_widget* child,
                           std::string* error) {
   if (parent != nullptr && child != nullptr &&
-      lattice_ui_widget_add_child_v1(parent, child) == LATTICE_UI_RESULT_OK)
+      plainroot_ui_widget_add_child_v1(parent, child) == PLAINROOT_UI_RESULT_OK)
     return true;
   set_error(error, "unable to assemble the appearance controls");
   return false;
 }
 
-bool AppearanceUi::add_heading(lattice_ui_widget* parent, const char* title,
+bool AppearanceUi::add_heading(plainroot_ui_widget* parent, const char* title,
                                const char* description, std::string* error) {
-  auto* label = lattice_ui_label_create_v1(
-      context_, title, length(title), LATTICE_UI_COLOR_ON_SURFACE_V3, 0.0F);
+  auto* label = plainroot_ui_label_create_v1(
+      context_, title, length(title), PLAINROOT_UI_COLOR_ON_SURFACE_V3, 0.0F);
   if (!append(parent, label, error)) return false;
   if (description == nullptr || *description == '\0') return true;
-  auto* detail = lattice_ui_label_create_v1(
+  auto* detail = plainroot_ui_label_create_v1(
       context_, description, length(description),
-      LATTICE_UI_COLOR_ON_SURFACE_VARIANT_V3, 0.0F);
+      PLAINROOT_UI_COLOR_ON_SURFACE_VARIANT_V3, 0.0F);
   return append(parent, detail, error);
 }
 
 bool AppearanceUi::build(std::string* error) {
   bindings_.reserve(6);
-  auto* scroll = lattice_ui_scroll_area_create_v1(context_, 0.0F, 0.0F, 1.0F);
-  auto* page = lattice_ui_padding_create_v1(context_, 24.0F, 22.0F,
+  auto* scroll = plainroot_ui_scroll_area_create_v1(context_, 0.0F, 0.0F, 1.0F);
+  auto* page = plainroot_ui_padding_create_v1(context_, 24.0F, 22.0F,
                                              24.0F, 28.0F, 1.0F);
-  auto* root = lattice_ui_box_create_v1(
-      context_, LATTICE_UI_AXIS_VERTICAL, 20.0F, 1.0F);
+  auto* root = plainroot_ui_box_create_v1(
+      context_, PLAINROOT_UI_AXIS_VERTICAL, 20.0F, 1.0F);
   if (!append(scroll, page, error) || !append(page, root, error) ||
-      !add_heading(root, "Lattice Appearance",
+      !add_heading(root, "PlainrootDE Appearance",
                    "Build a desktop theme from a palette, wallpaper, and style.",
                    error))
     return false;
 
-  auto* settings = lattice_ui_grid_create_v1(context_, 2, 16.0F, 14.0F, 0.0F);
+  auto* settings = plainroot_ui_grid_create_v1(context_, 2, 16.0F, 14.0F, 0.0F);
   if (!append(root, settings, error)) return false;
-  auto make_section = [&](const char* title) -> lattice_ui_widget* {
-    auto* padding = lattice_ui_padding_create_v1(
+  auto make_section = [&](const char* title) -> plainroot_ui_widget* {
+    auto* padding = plainroot_ui_padding_create_v1(
         context_, 12.0F, 12.0F, 12.0F, 12.0F, 0.0F);
-    auto* content = lattice_ui_box_create_v1(
-        context_, LATTICE_UI_AXIS_VERTICAL, 8.0F, 0.0F);
+    auto* content = plainroot_ui_box_create_v1(
+        context_, PLAINROOT_UI_AXIS_VERTICAL, 8.0F, 0.0F);
     if (!append(settings, padding, error) || !append(padding, content, error) ||
         !add_heading(content, title, nullptr, error))
       return nullptr;
@@ -121,33 +121,33 @@ bool AppearanceUi::build(std::string* error) {
   auto* source_section = make_section("Palette source");
   if (source_section == nullptr) return false;
   bindings_.push_back({this, ChoiceKind::source});
-  source_dropdown_ = lattice_ui_dropdown_create_v1(
+  source_dropdown_ = plainroot_ui_dropdown_create_v1(
       context_, "Choose a palette source", 23, 0.0F, choice_changed,
       &bindings_.back());
   if (!append(source_section, source_dropdown_, error)) return false;
   for (const auto& [source, label] : {
            std::pair{PaletteSource::nord, "Nord"},
            std::pair{PaletteSource::solarized, "Solarized"}}) {
-    auto* option = lattice_ui_list_box_option_create_v1(
+    auto* option = plainroot_ui_list_box_option_create_v1(
         context_, label, length(label), static_cast<int32_t>(source), 0.0F);
     if (!append(source_dropdown_, option, error)) return false;
   }
   if (!wallpapers_.empty()) {
-    auto* option = lattice_ui_list_box_option_create_v1(
+    auto* option = plainroot_ui_list_box_option_create_v1(
         context_, "Wallpaper image", 15, 3, 0.0F);
     if (!append(source_dropdown_, option, error)) return false;
     selection_.source = PaletteSource::wallpaper;
     selection_.wallpaper_label = wallpapers_.front().label;
   }
-  if (lattice_ui_dropdown_set_value_v1(
+  if (plainroot_ui_dropdown_set_value_v1(
           source_dropdown_, static_cast<int32_t>(selection_.source)) !=
-      LATTICE_UI_RESULT_OK) {
+      PLAINROOT_UI_RESULT_OK) {
     set_error(error, "unable to select the initial palette source");
     return false;
   }
 
   bindings_.push_back({this, ChoiceKind::palette_strategy});
-  palette_strategy_dropdown_ = lattice_ui_dropdown_create_v1(
+  palette_strategy_dropdown_ = plainroot_ui_dropdown_create_v1(
       context_, "Choose a palette generation strategy",
       length("Choose a palette generation strategy"), 0.0F,
       choice_changed, &bindings_.back());
@@ -156,28 +156,28 @@ bool AppearanceUi::build(std::string* error) {
            std::pair{PaletteStrategy::balanced, "Balanced"},
            std::pair{PaletteStrategy::dominant, "Dominant colors"},
            std::pair{PaletteStrategy::vivid, "Vivid colors"}}) {
-    auto* option = lattice_ui_list_box_option_create_v1(
+    auto* option = plainroot_ui_list_box_option_create_v1(
         context_, label, length(label), static_cast<int32_t>(strategy), 0.0F);
     if (!append(palette_strategy_dropdown_, option, error)) return false;
   }
-  if (lattice_ui_dropdown_set_value_v1(
+  if (plainroot_ui_dropdown_set_value_v1(
           palette_strategy_dropdown_,
           static_cast<int32_t>(selection_.palette_strategy)) !=
-      LATTICE_UI_RESULT_OK) {
+      PLAINROOT_UI_RESULT_OK) {
     set_error(error, "unable to select the initial palette strategy");
     return false;
   }
-  auto* strategy_help = lattice_ui_label_create_v1(
+  auto* strategy_help = plainroot_ui_label_create_v1(
       context_,
       "Controls how colors are ranked when sampling wallpaper images.",
       length("Controls how colors are ranked when sampling wallpaper images."),
-      LATTICE_UI_COLOR_ON_SURFACE_VARIANT_V3, 0.0F);
+      PLAINROOT_UI_COLOR_ON_SURFACE_VARIANT_V3, 0.0F);
   if (!append(source_section, strategy_help, error)) return false;
 
   auto* profile_section = make_section("Style profile");
   if (profile_section == nullptr) return false;
   bindings_.push_back({this, ChoiceKind::profile});
-  profile_dropdown_ = lattice_ui_dropdown_create_v1(
+  profile_dropdown_ = plainroot_ui_dropdown_create_v1(
       context_, "Choose a style profile", 22, 0.0F, choice_changed,
       &bindings_.back());
   if (!append(profile_section, profile_dropdown_, error)) return false;
@@ -186,13 +186,13 @@ bool AppearanceUi::build(std::string* error) {
            std::pair{StyleProfile::retro, "Retro"},
            std::pair{StyleProfile::modern, "Modern"},
            std::pair{StyleProfile::compact, "Compact"}}) {
-    auto* option = lattice_ui_list_box_option_create_v1(
+    auto* option = plainroot_ui_list_box_option_create_v1(
         context_, label, length(label), static_cast<int32_t>(profile), 0.0F);
     if (!append(profile_dropdown_, option, error)) return false;
   }
-  if (lattice_ui_dropdown_set_value_v1(
+  if (plainroot_ui_dropdown_set_value_v1(
           profile_dropdown_, static_cast<int32_t>(selection_.profile)) !=
-      LATTICE_UI_RESULT_OK) {
+      PLAINROOT_UI_RESULT_OK) {
     set_error(error, "unable to select the initial style profile");
     return false;
   }
@@ -201,90 +201,90 @@ bool AppearanceUi::build(std::string* error) {
   if (output_section == nullptr) return false;
   if (!outputs_.empty()) {
     bindings_.push_back({this, ChoiceKind::output});
-    output_dropdown_ = lattice_ui_dropdown_create_v1(
+    output_dropdown_ = plainroot_ui_dropdown_create_v1(
         context_, "Choose a target monitor",
         length("Choose a target monitor"), 0.0F, choice_changed,
         &bindings_.back());
     if (!append(output_section, output_dropdown_, error)) return false;
     for (std::size_t index = 0; index < outputs_.size(); ++index) {
       const auto& label = outputs_[index].label;
-      auto* option = lattice_ui_list_box_option_create_v1(
+      auto* option = plainroot_ui_list_box_option_create_v1(
           context_, label.c_str(), static_cast<uint32_t>(label.size()),
           static_cast<int32_t>(index), 0.0F);
       if (!append(output_dropdown_, option, error)) return false;
     }
-    if (lattice_ui_dropdown_set_value_v1(
+    if (plainroot_ui_dropdown_set_value_v1(
             output_dropdown_, static_cast<int32_t>(selected_output_)) !=
-        LATTICE_UI_RESULT_OK) {
+        PLAINROOT_UI_RESULT_OK) {
       set_error(error, "unable to select the default target monitor");
       return false;
     }
-    auto* default_output_button = lattice_ui_button_create_v1(
+    auto* default_output_button = plainroot_ui_button_create_v1(
         context_, "Set selected monitor as default",
         length("Set selected monitor as default"), 0.0F,
         default_output_clicked, this);
-    default_output_status_ = lattice_ui_label_create_v1(
+    default_output_status_ = plainroot_ui_label_create_v1(
         context_, "The default monitor is saved for future sessions.",
         length("The default monitor is saved for future sessions."),
-        LATTICE_UI_COLOR_ON_SURFACE_VARIANT_V3, 0.0F);
+        PLAINROOT_UI_COLOR_ON_SURFACE_VARIANT_V3, 0.0F);
     if (default_output_button == nullptr || default_output_status_ == nullptr ||
         !append(output_section, default_output_button, error) ||
         !append(output_section, default_output_status_, error))
       return false;
   } else {
     const char* unavailable_text = "No monitor information is available.";
-    auto* unavailable = lattice_ui_label_create_v1(
+    auto* unavailable = plainroot_ui_label_create_v1(
         context_, unavailable_text, length(unavailable_text),
-        LATTICE_UI_COLOR_ON_SURFACE_VARIANT_V3, 0.0F);
+        PLAINROOT_UI_COLOR_ON_SURFACE_VARIANT_V3, 0.0F);
     if (!append(output_section, unavailable, error)) return false;
   }
 
   auto* variant_section = make_section("Color variant");
   if (variant_section == nullptr) return false;
   bindings_.push_back({this, ChoiceKind::variant});
-  variants_ = lattice_ui_radio_group_create_v1(
+  variants_ = plainroot_ui_radio_group_create_v1(
       context_, 8.0F, 0.0F, choice_changed, &bindings_.back());
   if (!append(variant_section, variants_, error)) return false;
   for (const auto& [variant, label] : {
            std::pair{ColorVariant::light, "Light"},
            std::pair{ColorVariant::dark, "Dark"}}) {
-    auto* option = lattice_ui_radio_button_create_v1(
+    auto* option = plainroot_ui_radio_button_create_v1(
         context_, label, length(label), static_cast<int32_t>(variant), 0.0F);
     if (!append(variants_, option, error)) return false;
   }
-  if (lattice_ui_radio_group_set_value_v1(
+  if (plainroot_ui_radio_group_set_value_v1(
           variants_, static_cast<int32_t>(selection_.variant)) !=
-      LATTICE_UI_RESULT_OK) {
+      PLAINROOT_UI_RESULT_OK) {
     set_error(error, "unable to select the initial color variant");
     return false;
   }
 
-  auto* generated = lattice_ui_box_create_v1(
-      context_, LATTICE_UI_AXIS_VERTICAL, 6.0F, 0.0F);
+  auto* generated = plainroot_ui_box_create_v1(
+      context_, PLAINROOT_UI_AXIS_VERTICAL, 6.0F, 0.0F);
   if (!append(root, generated, error) ||
       !add_heading(generated, "Generated theme",
                    "The preview updates as you change these choices.", error))
     return false;
-  theme_name_ = lattice_ui_label_create_v1(
-      context_, "", 0, LATTICE_UI_COLOR_ON_SURFACE_V3, 0.0F);
-  theme_id_ = lattice_ui_label_create_v1(
-      context_, "", 0, LATTICE_UI_COLOR_ON_SURFACE_VARIANT_V3, 0.0F);
-  output_summary_ = lattice_ui_label_create_v1(
-      context_, "", 0, LATTICE_UI_COLOR_ON_SURFACE_VARIANT_V3, 0.0F);
-  auto* apply_button = lattice_ui_button_create_v1(
+  theme_name_ = plainroot_ui_label_create_v1(
+      context_, "", 0, PLAINROOT_UI_COLOR_ON_SURFACE_V3, 0.0F);
+  theme_id_ = plainroot_ui_label_create_v1(
+      context_, "", 0, PLAINROOT_UI_COLOR_ON_SURFACE_VARIANT_V3, 0.0F);
+  output_summary_ = plainroot_ui_label_create_v1(
+      context_, "", 0, PLAINROOT_UI_COLOR_ON_SURFACE_VARIANT_V3, 0.0F);
+  auto* apply_button = plainroot_ui_button_create_v1(
       context_, "Apply to desktop", length("Apply to desktop"), 0.0F,
       apply_clicked, this);
   if (apply_button == nullptr ||
-      lattice_ui_button_set_style_v1(
-          apply_button, LATTICE_UI_BUTTON_STYLE_RAISED) !=
-          LATTICE_UI_RESULT_OK) {
+      plainroot_ui_button_set_style_v1(
+          apply_button, PLAINROOT_UI_BUTTON_STYLE_RAISED) !=
+          PLAINROOT_UI_RESULT_OK) {
     set_error(error, "unable to create the apply-to-desktop button");
     return false;
   }
-  apply_status_ = lattice_ui_label_create_v1(
+  apply_status_ = plainroot_ui_label_create_v1(
       context_, "Settings are unchanged until you apply.",
       length("Settings are unchanged until you apply."),
-      LATTICE_UI_COLOR_ON_SURFACE_VARIANT_V3, 0.0F);
+      PLAINROOT_UI_COLOR_ON_SURFACE_VARIANT_V3, 0.0F);
   if (!append(generated, theme_name_, error) ||
       !append(generated, theme_id_, error) ||
       !append(generated, output_summary_, error))
@@ -297,13 +297,13 @@ bool AppearanceUi::build(std::string* error) {
   if (!wallpapers_.empty()) {
     if (!add_heading(root, "Wallpaper preview", nullptr, error)) return false;
     const char* status = "Loading wallpaper palette…";
-    wallpaper_status_ = lattice_ui_label_create_v1(
-        context_, status, length(status), LATTICE_UI_COLOR_ON_SURFACE_VARIANT_V3, 0.0F);
-    wallpaper_preview_ = lattice_ui_image_create_v1(
-        context_, 0, 1, 1, 480.0F, 240.0F, LATTICE_UI_IMAGE_FIT_CONTAIN,
+    wallpaper_status_ = plainroot_ui_label_create_v1(
+        context_, status, length(status), PLAINROOT_UI_COLOR_ON_SURFACE_VARIANT_V3, 0.0F);
+    wallpaper_preview_ = plainroot_ui_image_create_v1(
+        context_, 0, 1, 1, 480.0F, 240.0F, PLAINROOT_UI_IMAGE_FIT_CONTAIN,
         "Selected wallpaper preview", 26, 0.0F);
-    auto* centered_preview = lattice_ui_alignment_create_v1(
-        context_, LATTICE_UI_ALIGN_CENTER, LATTICE_UI_ALIGN_START, 0.0F);
+    auto* centered_preview = plainroot_ui_alignment_create_v1(
+        context_, PLAINROOT_UI_ALIGN_CENTER, PLAINROOT_UI_ALIGN_START, 0.0F);
     if (!append(centered_preview, wallpaper_preview_, error) ||
         !append(root, centered_preview, error) ||
         !append(root, wallpaper_status_, error) ||
@@ -311,25 +311,25 @@ bool AppearanceUi::build(std::string* error) {
                      error))
       return false;
 
-    pictures_scroll_ = lattice_ui_scroll_area_create_v1(
+    pictures_scroll_ = plainroot_ui_scroll_area_create_v1(
         context_, 0.0F, 210.0F, 0.0F);
-    auto* pictures_content = lattice_ui_box_create_v1(
-        context_, LATTICE_UI_AXIS_VERTICAL, 0.0F, 0.0F);
+    auto* pictures_content = plainroot_ui_box_create_v1(
+        context_, PLAINROOT_UI_AXIS_VERTICAL, 0.0F, 0.0F);
     bindings_.push_back({this, ChoiceKind::pictures});
-    pictures_list_ = lattice_ui_list_box_create_v1(
+    pictures_list_ = plainroot_ui_list_box_create_v1(
         context_, 4.0F, 0.0F, choice_changed, &bindings_.back());
     if (!append(pictures_scroll_, pictures_content, error) ||
         !append(pictures_content, pictures_list_, error))
       return false;
     for (std::size_t index = 0; index < wallpapers_.size(); ++index) {
       const auto& label = wallpapers_[index].label;
-      auto* option = lattice_ui_list_box_option_create_v1(
+      auto* option = plainroot_ui_list_box_option_create_v1(
           context_, label.c_str(), static_cast<uint32_t>(label.size()),
           static_cast<int32_t>(index), 0.0F);
       if (!append(pictures_list_, option, error)) return false;
     }
-    if (lattice_ui_list_box_set_value_v1(pictures_list_, 0) !=
-            LATTICE_UI_RESULT_OK ||
+    if (plainroot_ui_list_box_set_value_v1(pictures_list_, 0) !=
+            PLAINROOT_UI_RESULT_OK ||
         !append(root, pictures_scroll_, error)) {
       set_error(error, "unable to create the scrollable wallpaper list");
       return false;
@@ -337,18 +337,18 @@ bool AppearanceUi::build(std::string* error) {
   } else {
     const char* empty_message =
         "No PNG or JPEG wallpapers found in Pictures or /usr/share/backgrounds.";
-    auto* empty_label = lattice_ui_label_create_v1(
+    auto* empty_label = plainroot_ui_label_create_v1(
         context_, empty_message, length(empty_message),
-        LATTICE_UI_COLOR_ON_SURFACE_VARIANT_V3, 0.0F);
+        PLAINROOT_UI_COLOR_ON_SURFACE_VARIANT_V3, 0.0F);
     if (!append(root, empty_label, error)) return false;
   }
 
-  if (lattice_ui_context_set_root_v1(context_, scroll) !=
-      LATTICE_UI_RESULT_OK) {
+  if (plainroot_ui_context_set_root_v1(context_, scroll) !=
+      PLAINROOT_UI_RESULT_OK) {
     set_error(error, "unable to set the appearance screen content");
     return false;
   }
   update_preview();
   return true;
 }
-}  // namespace lattice::appearance
+}  // namespace plainroot::appearance

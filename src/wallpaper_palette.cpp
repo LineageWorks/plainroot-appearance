@@ -9,7 +9,7 @@
 #include <sstream>
 #include <vector>
 
-namespace lattice::appearance {
+namespace plainroot::appearance {
 namespace {
 
 struct ColorBin {
@@ -207,4 +207,4 @@ WallpaperPalette extract_wallpaper_palette(uint32_t width, uint32_t height,
   return result;
 }
 
-}  // namespace lattice::appearance
+}  // namespace plainroot::appearance

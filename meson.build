@@ -1,5 +1,5 @@
 project(
-  'lattice-appearance',
+  'plainroot-appearance',
   'cpp',
   version: '0.2.0',
   license: 'GPL-3.0-or-later',
@@ -11,11 +11,11 @@ project(
   ],
 )
 
-toolkit_dep = dependency('lattice-toolkit', version: '>= 0.2.0')
-ui_dep = dependency('lattice-ui', version: '>= 0.6.0')
-image_dep = dependency('lattice-image', version: '>= 0.1.0')
-core_dep = dependency('lattice-core', version: '>= 0.1.0')
-settings_client_dep = dependency('lattice-settings-client', version: '>= 0.1.0')
+toolkit_dep = dependency('plainroot-toolkit', version: '>= 0.2.0')
+ui_dep = dependency('plainroot-ui', version: '>= 0.6.0')
+image_dep = dependency('plainroot-image', version: '>= 0.1.0')
+core_dep = dependency('plainroot-core', version: '>= 0.1.0')
+settings_client_dep = dependency('plainroot-settings-client', version: '>= 0.1.0')
 threads_dep = dependency('threads')
 openssl_dep = dependency('openssl', version: '>= 3.0')
 absl_strings_dep = dependency('absl_strings')
@@ -67,11 +67,11 @@ mcu_dep = declare_dependency(
 install_data(
   mcu_source_dir / 'LICENSE',
   install_dir: join_paths(get_option('datadir'), 'licenses',
-                          'lattice-appearance', 'material-color-utilities'),
+                          'plainroot-appearance', 'material-color-utilities'),
 )
 
 executable(
-  'lattice-appearance',
+  'plainroot-appearance',
   [
     'src/main.cpp',
     'src/appearance_apply.cpp',

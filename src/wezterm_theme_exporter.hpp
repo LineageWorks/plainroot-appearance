@@ -4,8 +4,8 @@
 
 #include <string>
 
-namespace lattice::appearance {
+namespace plainroot::appearance {
 
 bool export_wezterm_theme(const ThemeSelection& selection, std::string* error);
 
-}  // namespace lattice::appearance
+}  // namespace plainroot::appearance

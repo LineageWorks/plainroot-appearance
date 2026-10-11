@@ -8,7 +8,7 @@
 #include <cmath>
 #include <cstdint>
 
-namespace lattice::appearance {
+namespace plainroot::appearance {
 namespace {
 
 using material_color_utilities::Argb;
@@ -58,12 +58,12 @@ std::array<float, 3> rgb(Argb argb) {
   return {color[0], color[1], color[2]};
 }
 
-void set_color(lattice_ui_theme_v3* theme, std::uint32_t role, Argb color) {
+void set_color(plainroot_ui_theme_v3* theme, std::uint32_t role, Argb color) {
   const auto channels = rgba(color);
   std::copy(channels.begin(), channels.end(), theme->colors[role]);
 }
 
-void project_legacy(lattice_ui_theme_v3* theme, std::uint32_t legacy_role,
+void project_legacy(plainroot_ui_theme_v3* theme, std::uint32_t legacy_role,
                     std::uint32_t material_role) {
   std::copy(theme->colors[material_role], theme->colors[material_role] + 4,
             theme->base.base.colors[legacy_role]);
@@ -73,115 +73,115 @@ void project_legacy(lattice_ui_theme_v3* theme, std::uint32_t legacy_role,
 
 }  // namespace
 
-lattice_ui_theme_v3 make_ui_theme(const ThemeSelection& selection) {
+plainroot_ui_theme_v3 make_ui_theme(const ThemeSelection& selection) {
   const auto scheme = make_scheme(selection);
-  lattice_ui_theme_v3 theme{};
+  plainroot_ui_theme_v3 theme{};
   theme.struct_size = sizeof(theme);
   const auto preset = selection.variant == ColorVariant::dark
-      ? LATTICE_UI_THEME_DARK : LATTICE_UI_THEME_LIGHT;
-  (void)lattice_ui_theme_default_v3(preset, &theme);
+      ? PLAINROOT_UI_THEME_DARK : PLAINROOT_UI_THEME_LIGHT;
+  (void)plainroot_ui_theme_default_v3(preset, &theme);
 
-  set_color(&theme, LATTICE_UI_COLOR_PRIMARY_V3, scheme.GetPrimary());
-  set_color(&theme, LATTICE_UI_COLOR_ON_PRIMARY_V3, scheme.GetOnPrimary());
-  set_color(&theme, LATTICE_UI_COLOR_PRIMARY_CONTAINER_V3,
+  set_color(&theme, PLAINROOT_UI_COLOR_PRIMARY_V3, scheme.GetPrimary());
+  set_color(&theme, PLAINROOT_UI_COLOR_ON_PRIMARY_V3, scheme.GetOnPrimary());
+  set_color(&theme, PLAINROOT_UI_COLOR_PRIMARY_CONTAINER_V3,
             scheme.GetPrimaryContainer());
-  set_color(&theme, LATTICE_UI_COLOR_ON_PRIMARY_CONTAINER_V3,
+  set_color(&theme, PLAINROOT_UI_COLOR_ON_PRIMARY_CONTAINER_V3,
             scheme.GetOnPrimaryContainer());
-  set_color(&theme, LATTICE_UI_COLOR_SECONDARY_V3, scheme.GetSecondary());
-  set_color(&theme, LATTICE_UI_COLOR_ON_SECONDARY_V3,
+  set_color(&theme, PLAINROOT_UI_COLOR_SECONDARY_V3, scheme.GetSecondary());
+  set_color(&theme, PLAINROOT_UI_COLOR_ON_SECONDARY_V3,
             scheme.GetOnSecondary());
-  set_color(&theme, LATTICE_UI_COLOR_SECONDARY_CONTAINER_V3,
+  set_color(&theme, PLAINROOT_UI_COLOR_SECONDARY_CONTAINER_V3,
             scheme.GetSecondaryContainer());
-  set_color(&theme, LATTICE_UI_COLOR_ON_SECONDARY_CONTAINER_V3,
+  set_color(&theme, PLAINROOT_UI_COLOR_ON_SECONDARY_CONTAINER_V3,
             scheme.GetOnSecondaryContainer());
-  set_color(&theme, LATTICE_UI_COLOR_TERTIARY_V3, scheme.GetTertiary());
-  set_color(&theme, LATTICE_UI_COLOR_ON_TERTIARY_V3,
+  set_color(&theme, PLAINROOT_UI_COLOR_TERTIARY_V3, scheme.GetTertiary());
+  set_color(&theme, PLAINROOT_UI_COLOR_ON_TERTIARY_V3,
             scheme.GetOnTertiary());
-  set_color(&theme, LATTICE_UI_COLOR_TERTIARY_CONTAINER_V3,
+  set_color(&theme, PLAINROOT_UI_COLOR_TERTIARY_CONTAINER_V3,
             scheme.GetTertiaryContainer());
-  set_color(&theme, LATTICE_UI_COLOR_ON_TERTIARY_CONTAINER_V3,
+  set_color(&theme, PLAINROOT_UI_COLOR_ON_TERTIARY_CONTAINER_V3,
             scheme.GetOnTertiaryContainer());
-  set_color(&theme, LATTICE_UI_COLOR_ERROR_V3, scheme.GetError());
-  set_color(&theme, LATTICE_UI_COLOR_ON_ERROR_V3, scheme.GetOnError());
-  set_color(&theme, LATTICE_UI_COLOR_ERROR_CONTAINER_V3,
+  set_color(&theme, PLAINROOT_UI_COLOR_ERROR_V3, scheme.GetError());
+  set_color(&theme, PLAINROOT_UI_COLOR_ON_ERROR_V3, scheme.GetOnError());
+  set_color(&theme, PLAINROOT_UI_COLOR_ERROR_CONTAINER_V3,
             scheme.GetErrorContainer());
-  set_color(&theme, LATTICE_UI_COLOR_ON_ERROR_CONTAINER_V3,
+  set_color(&theme, PLAINROOT_UI_COLOR_ON_ERROR_CONTAINER_V3,
             scheme.GetOnErrorContainer());
-  set_color(&theme, LATTICE_UI_COLOR_SURFACE_V3, scheme.GetSurface());
-  set_color(&theme, LATTICE_UI_COLOR_ON_SURFACE_V3, scheme.GetOnSurface());
-  set_color(&theme, LATTICE_UI_COLOR_SURFACE_VARIANT_V3,
+  set_color(&theme, PLAINROOT_UI_COLOR_SURFACE_V3, scheme.GetSurface());
+  set_color(&theme, PLAINROOT_UI_COLOR_ON_SURFACE_V3, scheme.GetOnSurface());
+  set_color(&theme, PLAINROOT_UI_COLOR_SURFACE_VARIANT_V3,
             scheme.GetSurfaceVariant());
-  set_color(&theme, LATTICE_UI_COLOR_ON_SURFACE_VARIANT_V3,
+  set_color(&theme, PLAINROOT_UI_COLOR_ON_SURFACE_VARIANT_V3,
             scheme.GetOnSurfaceVariant());
-  set_color(&theme, LATTICE_UI_COLOR_SURFACE_DIM_V3, scheme.GetSurfaceDim());
-  set_color(&theme, LATTICE_UI_COLOR_SURFACE_BRIGHT_V3,
+  set_color(&theme, PLAINROOT_UI_COLOR_SURFACE_DIM_V3, scheme.GetSurfaceDim());
+  set_color(&theme, PLAINROOT_UI_COLOR_SURFACE_BRIGHT_V3,
             scheme.GetSurfaceBright());
-  set_color(&theme, LATTICE_UI_COLOR_SURFACE_CONTAINER_LOWEST_V3,
+  set_color(&theme, PLAINROOT_UI_COLOR_SURFACE_CONTAINER_LOWEST_V3,
             scheme.GetSurfaceContainerLowest());
-  set_color(&theme, LATTICE_UI_COLOR_SURFACE_CONTAINER_LOW_V3,
+  set_color(&theme, PLAINROOT_UI_COLOR_SURFACE_CONTAINER_LOW_V3,
             scheme.GetSurfaceContainerLow());
-  set_color(&theme, LATTICE_UI_COLOR_SURFACE_CONTAINER_V3,
+  set_color(&theme, PLAINROOT_UI_COLOR_SURFACE_CONTAINER_V3,
             scheme.GetSurfaceContainer());
-  set_color(&theme, LATTICE_UI_COLOR_SURFACE_CONTAINER_HIGH_V3,
+  set_color(&theme, PLAINROOT_UI_COLOR_SURFACE_CONTAINER_HIGH_V3,
             scheme.GetSurfaceContainerHigh());
-  set_color(&theme, LATTICE_UI_COLOR_SURFACE_CONTAINER_HIGHEST_V3,
+  set_color(&theme, PLAINROOT_UI_COLOR_SURFACE_CONTAINER_HIGHEST_V3,
             scheme.GetSurfaceContainerHighest());
-  set_color(&theme, LATTICE_UI_COLOR_OUTLINE_V3, scheme.GetOutline());
-  set_color(&theme, LATTICE_UI_COLOR_OUTLINE_VARIANT_V3,
+  set_color(&theme, PLAINROOT_UI_COLOR_OUTLINE_V3, scheme.GetOutline());
+  set_color(&theme, PLAINROOT_UI_COLOR_OUTLINE_VARIANT_V3,
             scheme.GetOutlineVariant());
-  set_color(&theme, LATTICE_UI_COLOR_INVERSE_SURFACE_V3,
+  set_color(&theme, PLAINROOT_UI_COLOR_INVERSE_SURFACE_V3,
             scheme.GetInverseSurface());
-  set_color(&theme, LATTICE_UI_COLOR_INVERSE_ON_SURFACE_V3,
+  set_color(&theme, PLAINROOT_UI_COLOR_INVERSE_ON_SURFACE_V3,
             scheme.GetInverseOnSurface());
-  set_color(&theme, LATTICE_UI_COLOR_INVERSE_PRIMARY_V3,
+  set_color(&theme, PLAINROOT_UI_COLOR_INVERSE_PRIMARY_V3,
             scheme.GetInversePrimary());
-  set_color(&theme, LATTICE_UI_COLOR_SHADOW_V3, scheme.GetShadow());
-  set_color(&theme, LATTICE_UI_COLOR_SCRIM_V3, scheme.GetScrim());
-  set_color(&theme, LATTICE_UI_COLOR_SURFACE_TINT_V3,
+  set_color(&theme, PLAINROOT_UI_COLOR_SHADOW_V3, scheme.GetShadow());
+  set_color(&theme, PLAINROOT_UI_COLOR_SCRIM_V3, scheme.GetScrim());
+  set_color(&theme, PLAINROOT_UI_COLOR_SURFACE_TINT_V3,
             scheme.GetSurfaceTint());
-  set_color(&theme, LATTICE_UI_COLOR_PRIMARY_FIXED_V3,
+  set_color(&theme, PLAINROOT_UI_COLOR_PRIMARY_FIXED_V3,
             scheme.GetPrimaryFixed());
-  set_color(&theme, LATTICE_UI_COLOR_PRIMARY_FIXED_DIM_V3,
+  set_color(&theme, PLAINROOT_UI_COLOR_PRIMARY_FIXED_DIM_V3,
             scheme.GetPrimaryFixedDim());
-  set_color(&theme, LATTICE_UI_COLOR_ON_PRIMARY_FIXED_V3,
+  set_color(&theme, PLAINROOT_UI_COLOR_ON_PRIMARY_FIXED_V3,
             scheme.GetOnPrimaryFixed());
-  set_color(&theme, LATTICE_UI_COLOR_ON_PRIMARY_FIXED_VARIANT_V3,
+  set_color(&theme, PLAINROOT_UI_COLOR_ON_PRIMARY_FIXED_VARIANT_V3,
             scheme.GetOnPrimaryFixedVariant());
-  set_color(&theme, LATTICE_UI_COLOR_SECONDARY_FIXED_V3,
+  set_color(&theme, PLAINROOT_UI_COLOR_SECONDARY_FIXED_V3,
             scheme.GetSecondaryFixed());
-  set_color(&theme, LATTICE_UI_COLOR_SECONDARY_FIXED_DIM_V3,
+  set_color(&theme, PLAINROOT_UI_COLOR_SECONDARY_FIXED_DIM_V3,
             scheme.GetSecondaryFixedDim());
-  set_color(&theme, LATTICE_UI_COLOR_ON_SECONDARY_FIXED_V3,
+  set_color(&theme, PLAINROOT_UI_COLOR_ON_SECONDARY_FIXED_V3,
             scheme.GetOnSecondaryFixed());
-  set_color(&theme, LATTICE_UI_COLOR_ON_SECONDARY_FIXED_VARIANT_V3,
+  set_color(&theme, PLAINROOT_UI_COLOR_ON_SECONDARY_FIXED_VARIANT_V3,
             scheme.GetOnSecondaryFixedVariant());
-  set_color(&theme, LATTICE_UI_COLOR_TERTIARY_FIXED_V3,
+  set_color(&theme, PLAINROOT_UI_COLOR_TERTIARY_FIXED_V3,
             scheme.GetTertiaryFixed());
-  set_color(&theme, LATTICE_UI_COLOR_TERTIARY_FIXED_DIM_V3,
+  set_color(&theme, PLAINROOT_UI_COLOR_TERTIARY_FIXED_DIM_V3,
             scheme.GetTertiaryFixedDim());
-  set_color(&theme, LATTICE_UI_COLOR_ON_TERTIARY_FIXED_V3,
+  set_color(&theme, PLAINROOT_UI_COLOR_ON_TERTIARY_FIXED_V3,
             scheme.GetOnTertiaryFixed());
-  set_color(&theme, LATTICE_UI_COLOR_ON_TERTIARY_FIXED_VARIANT_V3,
+  set_color(&theme, PLAINROOT_UI_COLOR_ON_TERTIARY_FIXED_VARIANT_V3,
             scheme.GetOnTertiaryFixedVariant());
 
-  project_legacy(&theme, LATTICE_UI_COLOR_CANVAS,
-                 LATTICE_UI_COLOR_SURFACE_V3);
-  project_legacy(&theme, LATTICE_UI_COLOR_SURFACE,
-                 LATTICE_UI_COLOR_SURFACE_CONTAINER_LOW_V3);
-  project_legacy(&theme, LATTICE_UI_COLOR_SURFACE_VARIANT,
-                 LATTICE_UI_COLOR_SURFACE_VARIANT_V3);
-  project_legacy(&theme, LATTICE_UI_COLOR_TEXT_PRIMARY,
-                 LATTICE_UI_COLOR_ON_SURFACE_V3);
-  project_legacy(&theme, LATTICE_UI_COLOR_TEXT_SECONDARY,
-                 LATTICE_UI_COLOR_ON_SURFACE_VARIANT_V3);
-  project_legacy(&theme, LATTICE_UI_COLOR_ACCENT,
-                 LATTICE_UI_COLOR_PRIMARY_V3);
-  project_legacy(&theme, LATTICE_UI_COLOR_ON_ACCENT,
-                 LATTICE_UI_COLOR_ON_PRIMARY_V3);
-  project_legacy(&theme, LATTICE_UI_COLOR_FOCUS,
-                 LATTICE_UI_COLOR_PRIMARY_V3);
-  project_legacy(&theme, LATTICE_UI_COLOR_DANGER,
-                 LATTICE_UI_COLOR_ERROR_V3);
+  project_legacy(&theme, PLAINROOT_UI_COLOR_CANVAS,
+                 PLAINROOT_UI_COLOR_SURFACE_V3);
+  project_legacy(&theme, PLAINROOT_UI_COLOR_SURFACE,
+                 PLAINROOT_UI_COLOR_SURFACE_CONTAINER_LOW_V3);
+  project_legacy(&theme, PLAINROOT_UI_COLOR_SURFACE_VARIANT,
+                 PLAINROOT_UI_COLOR_SURFACE_VARIANT_V3);
+  project_legacy(&theme, PLAINROOT_UI_COLOR_TEXT_PRIMARY,
+                 PLAINROOT_UI_COLOR_ON_SURFACE_V3);
+  project_legacy(&theme, PLAINROOT_UI_COLOR_TEXT_SECONDARY,
+                 PLAINROOT_UI_COLOR_ON_SURFACE_VARIANT_V3);
+  project_legacy(&theme, PLAINROOT_UI_COLOR_ACCENT,
+                 PLAINROOT_UI_COLOR_PRIMARY_V3);
+  project_legacy(&theme, PLAINROOT_UI_COLOR_ON_ACCENT,
+                 PLAINROOT_UI_COLOR_ON_PRIMARY_V3);
+  project_legacy(&theme, PLAINROOT_UI_COLOR_FOCUS,
+                 PLAINROOT_UI_COLOR_PRIMARY_V3);
+  project_legacy(&theme, PLAINROOT_UI_COLOR_DANGER,
+                 PLAINROOT_UI_COLOR_ERROR_V3);
 
   theme.base.base.font_size = selection.profile == StyleProfile::compact
       ? 14.0F : 16.0F;
@@ -192,7 +192,7 @@ lattice_ui_theme_v3 make_ui_theme(const ThemeSelection& selection) {
       ? 4.0F : 9.0F;
   theme.base.base.focus_width = 2.0F;
   theme.base.base.motion_scale = 1.0F;
-  constexpr std::array<float, LATTICE_UI_SPACING_COUNT_V2> spacing_scale{
+  constexpr std::array<float, PLAINROOT_UI_SPACING_COUNT_V2> spacing_scale{
       0.0F, 0.5F, 1.0F, 1.5F, 2.0F, 3.0F, 4.0F, 6.0F};
   for (std::size_t index = 0; index < spacing_scale.size(); ++index)
     theme.base.spacing[index] = theme.base.base.spacing * spacing_scale[index];
@@ -215,4 +215,4 @@ double material_scheme_contrast_level() noexcept {
   return scheme_contrast_level;
 }
 
-}  // namespace lattice::appearance
+}  // namespace plainroot::appearance

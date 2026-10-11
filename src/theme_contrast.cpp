@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace lattice::appearance {
+namespace plainroot::appearance {
 namespace {
 
 double linear_channel(float value) noexcept {
@@ -37,4 +37,4 @@ double wcag_contrast_ratio(const float foreground[4],
   return (lighter + 0.05) / (darker + 0.05);
 }
 
-}  // namespace lattice::appearance
+}  // namespace plainroot::appearance

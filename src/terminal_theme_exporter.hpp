@@ -4,9 +4,9 @@
 
 #include <string>
 
-namespace lattice::appearance {
+namespace plainroot::appearance {
 
 bool export_terminal_themes(const ThemeSelection& selection,
                             std::string* error);
 
-}  // namespace lattice::appearance
+}  // namespace plainroot::appearance
