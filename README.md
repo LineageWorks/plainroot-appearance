@@ -60,13 +60,9 @@ shared theme-loading convention, so `~/.bashrc.d/plainroot.sh` loads the
 generated script for a plain Bash prompt. When Starship is active, Apply also
 writes a Starship palette configuration that preserves the current Starship
 options; the Bash loader selects it through `STARSHIP_CONFIG`. Terminal color
-export is optional and currently supports WezTerm's Lua format. If you use
-WezTerm, Apply writes colors to
-`$XDG_CONFIG_HOME/wezterm/plainroot-appearance-colors.lua` (or
-`~/.config/wezterm/plainroot-appearance-colors.lua`). Add
-`config.colors = require 'plainroot-appearance-colors'` to `.wezterm.lua`; WezTerm
-reloads the module when it changes, so applying another theme updates open
-windows automatically. Other terminals are not configured by this exporter.
+export is optional. Apply writes a Lua color module for terminal
+configuration; the exporter currently supports one Lua-based terminal
+integration, and other terminal applications are not configured by it.
 Load the Vim colorscheme with
 `:source /path/to/<theme-name>.vim`, or copy it into a Vim `colors/` runtime
 directory to select it by name. User shell, Starship, and Vim configuration
