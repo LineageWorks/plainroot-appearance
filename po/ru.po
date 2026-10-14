@@ -177,8 +177,8 @@ msgstr "При применении обои будут изменены."
 msgid "Apply keeps the wallpaper."
 msgstr "При применении обои останутся без изменений."
 
-msgid "Usage: plainroot-appearance [--debug]"
-msgstr "Использование: plainroot-appearance [--debug]"
+msgid "Usage: plainroot-appearance [--debug] [FONT_PATH]"
+msgstr "Использование: plainroot-appearance [--debug] [FONT_PATH]"
 
 #, c-format
 msgid "Display %u"

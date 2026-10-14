@@ -21,7 +21,8 @@ AppearanceUi::~AppearanceUi() {
   if (context_ != nullptr) plainroot_ui_context_destroy(context_);
 }
 
-bool AppearanceUi::initialize(const char* language_tag,
+bool AppearanceUi::initialize(const std::string& font_path,
+                              const char* language_tag,
                               std::vector<WallpaperSource> wallpapers,
                               std::vector<DisplayTarget> outputs,
                               std::string* error) {
@@ -57,6 +58,7 @@ bool AppearanceUi::initialize(const char* language_tag,
   plainroot_toolkit_font_resolver_options_v1 font_options{};
   font_options.struct_size = sizeof(font_options);
   font_options.language = language_tag;
+  font_options.font_file_utf8 = font_path.empty() ? nullptr : font_path.c_str();
   auto* fonts = plainroot_toolkit_font_set_create_v1(&font_options);
   if (fonts == nullptr) {
     set_error(error, "unable to resolve system fonts for the active language");

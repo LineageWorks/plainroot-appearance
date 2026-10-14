@@ -180,8 +180,8 @@ msgstr "سيؤدي التطبيق إلى تغيير الخلفية."
 msgid "Apply keeps the wallpaper."
 msgstr "سيُبقي التطبيق الخلفية الحالية."
 
-msgid "Usage: plainroot-appearance [--debug]"
-msgstr "الاستخدام: plainroot-appearance [--debug]"
+msgid "Usage: plainroot-appearance [--debug] [FONT_PATH]"
+msgstr "الاستخدام: plainroot-appearance [--debug] [FONT_PATH]"
 
 #, c-format
 msgid "Display %u"

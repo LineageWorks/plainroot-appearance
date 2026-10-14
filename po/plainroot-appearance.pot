@@ -233,7 +233,7 @@ msgid "Apply keeps the wallpaper."
 msgstr ""
 
 #: src/main.cpp:50 src/main.cpp:54
-msgid "Usage: plainroot-appearance [--debug]"
+msgid "Usage: plainroot-appearance [--debug] [FONT_PATH]"
 msgstr ""
 
 #: src/main.cpp:165

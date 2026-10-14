@@ -39,18 +39,23 @@ void log(plainroot_log_level_v1 level, std::string_view component,
 
 enum class ArgumentResult { ok, help, invalid };
 
-ArgumentResult parse_arguments(int argc, char** argv, bool* debug) {
+ArgumentResult parse_arguments(int argc, char** argv, bool* debug,
+                               std::string* font_path) {
+  bool has_font_path = false;
   for (int index = 1; index < argc; ++index) {
     const std::string_view argument(argv[index]);
     if (argument == "--debug") {
       *debug = true;
     } else if (argument == "--help" || argument == "-h") {
-      std::puts(tr("Usage: plainroot-appearance [--debug]"));
+      std::puts(tr("Usage: plainroot-appearance [--debug] [FONT_PATH]"));
       return ArgumentResult::help;
-    } else {
+    } else if (argument.starts_with("--") || has_font_path) {
       std::fprintf(stderr, "%s\n",
-                   tr("Usage: plainroot-appearance [--debug]"));
+                   tr("Usage: plainroot-appearance [--debug] [FONT_PATH]"));
       return ArgumentResult::invalid;
+    } else {
+      *font_path = argument;
+      has_font_path = true;
     }
   }
   return ArgumentResult::ok;
@@ -98,7 +103,8 @@ int main(int argc, char** argv) {
     return 1;
   }
 
-  const auto arguments = parse_arguments(argc, argv, &debug);
+  std::string font_path;
+  const auto arguments = parse_arguments(argc, argv, &debug, &font_path);
   if (arguments != ArgumentResult::ok)
     return arguments == ArgumentResult::help ? 0 : 2;
   log(PLAINROOT_LOG_LEVEL_INFO, "startup", "starting appearance application");
@@ -233,7 +239,7 @@ int main(int argc, char** argv) {
   }
   log(PLAINROOT_LOG_LEVEL_DEBUG, "wallpaper",
       "available " + std::to_string(wallpapers.size()) + " wallpaper images");
-  if (!ui.initialize(plainroot_i18n_language_tag_v1(),
+  if (!ui.initialize(font_path, plainroot_i18n_language_tag_v1(),
                      std::move(wallpapers), std::move(outputs), &error)) {
     log(PLAINROOT_LOG_LEVEL_ERROR, "startup", error);
     plainroot_toolkit_application_destroy(application);
