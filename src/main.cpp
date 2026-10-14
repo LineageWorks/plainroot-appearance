@@ -1,8 +1,10 @@
 #include "appearance_ui.hpp"
 #include "appearance_apply.hpp"
+#include "i18n.hpp"
 #include "wallpaper_loader.hpp"
 
 #include <plainroot/core/log.hpp>
+#include <plainroot/i18n/i18n.h>
 #include <plainroot/settings/client.h>
 #include <plainroot/toolkit/toolkit.h>
 
@@ -15,6 +17,10 @@
 #include <vector>
 
 namespace {
+
+using plainroot::appearance::format;
+using plainroot::appearance::tr;
+using plainroot::appearance::trf;
 
 struct RunState {
   plainroot::appearance::AppearanceUi* ui;
@@ -41,11 +47,11 @@ ArgumentResult parse_arguments(int argc, char** argv, bool* debug,
     if (argument == "--debug") {
       *debug = true;
     } else if (argument == "--help" || argument == "-h") {
-      std::puts("Usage: plainroot-appearance [--debug] [FONT_PATH]");
+      std::puts(tr("Usage: plainroot-appearance [--debug] [FONT_PATH]"));
       return ArgumentResult::help;
     } else if (argument.starts_with("--") || has_font_path) {
-      std::fprintf(stderr,
-                   "Usage: plainroot-appearance [--debug] [FONT_PATH]\n");
+      std::fprintf(stderr, "%s\n",
+                   tr("Usage: plainroot-appearance [--debug] [FONT_PATH]"));
       return ArgumentResult::invalid;
     } else {
       *font_path = argument;
@@ -67,11 +73,8 @@ void window_ready(void* user_data, plainroot_toolkit_window* window) {
 
 int main(int argc, char** argv) {
   bool debug = false;
-  std::string font_path = "/usr/share/fonts/TTF/DejaVuSans.ttf";
-  const auto arguments = parse_arguments(argc, argv, &debug, &font_path);
-  if (arguments != ArgumentResult::ok)
-    return arguments == ArgumentResult::help ? 0 : 2;
-
+  for (int index = 1; index < argc; ++index)
+    if (std::string_view(argv[index]) == "--debug") debug = true;
   std::string logging_error;
   const auto minimum_level =
       debug ? PLAINROOT_LOG_LEVEL_DEBUG : PLAINROOT_LOG_LEVEL_INFO;
@@ -83,6 +86,27 @@ int main(int argc, char** argv) {
     return 1;
   }
   LoggingLifetime logging_lifetime;
+
+  plainroot_i18n_options_v1 i18n_options{};
+  i18n_options.struct_size = sizeof(i18n_options);
+  std::array<char, 512> i18n_error{};
+  if (plainroot_i18n_initialize_v1(
+          &i18n_options, i18n_error.data(), i18n_error.size()) !=
+      PLAINROOT_I18N_RESULT_OK) {
+    std::fprintf(stderr, "plainroot-appearance: %s\n", i18n_error.data());
+    return 1;
+  }
+  if (plainroot_i18n_bind_domain_v1("plainroot-appearance", nullptr,
+                                    i18n_error.data(), i18n_error.size()) !=
+      PLAINROOT_I18N_RESULT_OK) {
+    std::fprintf(stderr, "plainroot-appearance: %s\n", i18n_error.data());
+    return 1;
+  }
+
+  std::string font_path = "/usr/share/fonts/TTF/DejaVuSans.ttf";
+  const auto arguments = parse_arguments(argc, argv, &debug, &font_path);
+  if (arguments != ArgumentResult::ok)
+    return arguments == ArgumentResult::help ? 0 : 2;
   log(PLAINROOT_LOG_LEVEL_INFO, "startup", "starting appearance application");
   if (debug)
     log(PLAINROOT_LOG_LEVEL_DEBUG, "startup", "debug logging enabled");
@@ -140,7 +164,7 @@ int main(int argc, char** argv) {
         ? output.name
         : output.description[0] != '\0' ? output.description : nullptr;
     target.label = output_name == nullptr
-        ? "Display " + std::to_string(index + 1)
+        ? format(trf("Display %u"), static_cast<unsigned>(index + 1))
         : output_name;
     if (target.width > 0 && target.height > 0)
       target.label += " · " + std::to_string(target.width) + "×" +
@@ -215,8 +239,8 @@ int main(int argc, char** argv) {
   }
   log(PLAINROOT_LOG_LEVEL_DEBUG, "wallpaper",
       "available " + std::to_string(wallpapers.size()) + " wallpaper images");
-  if (!ui.initialize(font_path, std::move(wallpapers), std::move(outputs),
-                     &error)) {
+  if (!ui.initialize(font_path, plainroot_i18n_language_tag_v1(),
+                     std::move(wallpapers), std::move(outputs), &error)) {
     log(PLAINROOT_LOG_LEVEL_ERROR, "startup", error);
     plainroot_toolkit_application_destroy(application);
     plainroot_settings_client_destroy(settings_client);
@@ -227,7 +251,7 @@ int main(int argc, char** argv) {
     const auto* selected_target = ui.selected_output();
     if (selected_target == nullptr &&
         ui.selection().source == plainroot::appearance::PaletteSource::wallpaper) {
-      ui.set_apply_status("No monitor is available.");
+      ui.set_apply_status(tr("No monitor is available."));
       return;
     }
     const plainroot::appearance::DisplayTarget no_target{};
@@ -241,9 +265,8 @@ int main(int argc, char** argv) {
     std::string status;
     const bool applied = plainroot::appearance::apply_appearance(
         ui.selection(), target, wallpaper_path, &status);
-    const char* apply_summary = applied
-        ? "Appearance applied."
-        : "Apply failed; see the log.";
+    const char* apply_summary = applied ? tr("Appearance applied.")
+                                        : tr("Apply failed; see the log.");
     ui.set_apply_status(apply_summary);
     log(applied ? PLAINROOT_LOG_LEVEL_INFO : PLAINROOT_LOG_LEVEL_ERROR,
         "apply", status);
@@ -252,7 +275,7 @@ int main(int argc, char** argv) {
     const auto* target = ui.selected_output();
     if (target == nullptr || target->stable_name.empty()) {
       ui.set_default_output_status(
-          "The selected monitor has no stable output name.");
+          tr("The selected monitor has no stable output name."));
       return;
     }
     std::array<char, 512> error{};
@@ -263,9 +286,10 @@ int main(int argc, char** argv) {
               error.size());
     if (result != PLAINROOT_SETTINGS_RESULT_OK) {
       const std::string detail = error[0] == '\0'
-          ? "settings service is unavailable"
+          ? tr("settings service is unavailable")
           : error.data();
-      ui.set_default_output_status("Unable to save default monitor: " + detail);
+      ui.set_default_output_status(
+          format(trf("Unable to save default monitor: %s"), detail.c_str()));
       return;
     }
     const auto name = target->stable_name;
@@ -280,18 +304,19 @@ int main(int argc, char** argv) {
     if (wallpaper_result == PLAINROOT_SETTINGS_RESULT_OK &&
         assigned_wallpaper[0] != '\0') {
       if (ui.select_wallpaper_path(assigned_wallpaper.data())) {
-        ui.set_default_output_status("Default monitor and palette source saved: " +
-                                     target->label);
+        ui.set_default_output_status(format(
+            trf("Default monitor and palette source saved: %s"),
+            target->label.c_str()));
       } else {
-        ui.set_default_output_status(
-            "Default monitor saved, but its assigned wallpaper could not be loaded.");
+        ui.set_default_output_status(tr(
+            "Default monitor saved, but its assigned wallpaper could not be loaded."));
       }
     } else if (wallpaper_result == PLAINROOT_SETTINGS_RESULT_OK) {
-      ui.set_default_output_status(
-          "Default monitor saved; it has no assigned wallpaper. Choose a palette image.");
+      ui.set_default_output_status(tr(
+          "Default monitor saved; it has no assigned wallpaper. Choose a palette image."));
     } else {
-      ui.set_default_output_status(
-          "Default monitor saved, but its wallpaper assignment could not be read.");
+      ui.set_default_output_status(tr(
+          "Default monitor saved, but its wallpaper assignment could not be read."));
     }
   });
   ui.set_wallpaper_request([&wallpaper_loader](std::size_t index) {
@@ -301,7 +326,7 @@ int main(int argc, char** argv) {
 
   plainroot_toolkit_window_options_v1 window_options{};
   window_options.struct_size = sizeof(window_options);
-  window_options.title = "PlainrootDE Appearance";
+  window_options.title = tr("PlainrootDE Appearance");
   window_options.app_id = "org.plainroot.plainroot.appearance";
   window_options.initial_width = 640;
   window_options.initial_height = 760;

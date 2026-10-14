@@ -1,4 +1,5 @@
 #include "wallpaper_loader.hpp"
+#include "i18n.hpp"
 
 #include <plainroot/core/log.hpp>
 #include <plainroot/image/image.hpp>
@@ -34,7 +35,8 @@ WallpaperLoader::~WallpaperLoader() { join(); }
 void WallpaperLoader::request(std::size_t index) {
   const auto* source = ui_ == nullptr ? nullptr : ui_->wallpaper(index);
   if (source == nullptr || application_ == nullptr || window_ == nullptr) return;
-  ui_->set_wallpaper_status(index, "Loading wallpaper preview and palette…");
+  ui_->set_wallpaper_status(index,
+                            tr("Loading wallpaper preview and palette…"));
   (void)plainroot::core::logging::write(
       PLAINROOT_LOG_LEVEL_DEBUG, "wallpaper",
       "queued preview decode for " + source->path.string());
@@ -49,7 +51,7 @@ void WallpaperLoader::request(std::size_t index) {
     }
     ready_.notify_one();
   } catch (...) {
-    ui_->set_wallpaper_status(index, "Unable to start wallpaper decoding.");
+    ui_->set_wallpaper_status(index, tr("Unable to start wallpaper decoding."));
   }
 }
 
@@ -159,10 +161,10 @@ std::unique_ptr<WallpaperLoader::LoadedImage> WallpaperLoader::load(
     }
   } catch (const std::exception&) {
     if (!result) return nullptr;
-    result->error = "Decode failed";
+    result->error = tr("Wallpaper decoding failed.");
   } catch (...) {
     if (!result) return nullptr;
-    result->error = "Decode error";
+    result->error = tr("Wallpaper decoding failed.");
   }
   return result;
 }
@@ -202,9 +204,9 @@ void WallpaperLoader::apply(LoadedImage& result) {
     (void)plainroot::core::logging::write(
         PLAINROOT_LOG_LEVEL_ERROR, "wallpaper",
         error[0] == '\0' ? "unable to upload wallpaper preview" : error.data());
-    ui_->set_wallpaper_status(result.index,
-                              error[0] == '\0' ? "Unable to upload wallpaper."
-                                                : error.data());
+    ui_->set_wallpaper_status(
+        result.index, error[0] == '\0' ? tr("Unable to upload wallpaper.")
+                                        : error.data());
     return;
   }
   ui_->accept_wallpaper_preview(result.index, preview_image_, result.width,

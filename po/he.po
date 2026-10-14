@@ -1,0 +1,249 @@
+# Hebrew translations for plainroot-appearance.
+# Copyright (C) 2026 PlainrootDE contributors
+# This file is distributed under the same license as plainroot-appearance.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: plainroot-appearance 0.1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-10-14 17:41+0300\n"
+"PO-Revision-Date: 2026-10-14 17:41+0300\n"
+"Last-Translator: PlainrootDE contributors\n"
+"Language-Team: Hebrew\n"
+"Language: he\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=4; plural=(n==1 ? 0 : n==2 ? 1 : n!=0 && n%10==0 ? 2 : 3);\n"
+
+msgid "Primary container"
+msgstr "מכל ראשי"
+
+msgid "Primary"
+msgstr "ראשי"
+
+msgid "Secondary"
+msgstr "משני"
+
+msgid "Tertiary"
+msgstr "שלישוני"
+
+msgid "Error"
+msgstr "שגיאה"
+
+msgid "Surface"
+msgstr "משטח"
+
+msgid "Surface variant"
+msgstr "וריאנט משטח"
+
+msgid "Color role"
+msgstr "תפקיד צבע"
+
+msgid "Color role contrast"
+msgstr "ניגודיות תפקידי צבע"
+
+msgid "Light and dark palettes use Material 3 roles. Ratios show WCAG text contrast."
+msgstr "הפלטות הבהירה והכהה משתמשות בתפקידי Material 3. היחסים מציגים את ניגודיות הטקסט לפי WCAG."
+
+#, c-format
+msgid "%1$s  Light %2$.1f:1 · Dark %3$.1f:1"
+msgstr "%1$s  בהיר %2$.1f:1 · כהה %3$.1f:1"
+
+msgid "PlainrootDE Appearance"
+msgstr "המראה של PlainrootDE"
+
+msgid "Build a desktop theme from a palette, wallpaper, and style."
+msgstr "יצירת ערכת שולחן עבודה מפלטת צבעים, מתמונת רקע ומסגנון."
+
+msgid "Palette source"
+msgstr "מקור פלטת הצבעים"
+
+msgid "Choose a palette source"
+msgstr "בחירת מקור לפלטת הצבעים"
+
+msgid "Nord"
+msgstr "Nord"
+
+msgid "Solarized"
+msgstr "Solarized"
+
+msgid "Wallpaper image"
+msgstr "תמונת רקע"
+
+msgid "Choose a palette generation strategy"
+msgstr "בחירת שיטה ליצירת פלטת הצבעים"
+
+msgid "Balanced"
+msgstr "מאוזן"
+
+msgid "Dominant colors"
+msgstr "צבעים דומיננטיים"
+
+msgid "Vivid colors"
+msgstr "צבעים עזים"
+
+msgid "Controls how colors are ranked when sampling wallpaper images."
+msgstr "קובע את דירוג הצבעים בעת ניתוח תמונות רקע."
+
+msgid "Style profile"
+msgstr "פרופיל סגנון"
+
+msgid "Choose a style profile"
+msgstr "בחירת פרופיל סגנון"
+
+msgid "Default"
+msgstr "ברירת מחדל"
+
+msgid "Retro"
+msgstr "רטרו"
+
+msgid "Modern"
+msgstr "מודרני"
+
+msgid "Compact"
+msgstr "קומפקטי"
+
+msgid "Target monitor"
+msgstr "צג יעד"
+
+msgid "Choose a target monitor"
+msgstr "בחירת צג יעד"
+
+msgid "Set selected monitor as default"
+msgstr "הגדרת הצג שנבחר כברירת מחדל"
+
+msgid "The default monitor is saved for future sessions."
+msgstr "צג ברירת המחדל יישמר להפעלות הבאות."
+
+msgid "No monitor information is available."
+msgstr "אין מידע זמין על צגים."
+
+msgid "Color variant"
+msgstr "ערכת צבעים"
+
+msgid "Light"
+msgstr "בהיר"
+
+msgid "Dark"
+msgstr "כהה"
+
+msgid "Generated theme"
+msgstr "ערכת הנושא שנוצרה"
+
+msgid "The preview updates as you change these choices."
+msgstr "התצוגה המקדימה מתעדכנת עם שינוי הבחירות."
+
+msgid "Apply to desktop"
+msgstr "החלה על שולחן העבודה"
+
+msgid "Settings are unchanged until you apply."
+msgstr "ההגדרות לא ישתנו עד להחלה."
+
+msgid "Wallpaper preview"
+msgstr "תצוגה מקדימה של תמונת הרקע"
+
+msgid "Loading wallpaper palette…"
+msgstr "טוען את פלטת הצבעים של תמונת הרקע…"
+
+msgid "Selected wallpaper preview"
+msgstr "תצוגה מקדימה של תמונת הרקע שנבחרה"
+
+msgid "Pictures"
+msgstr "תמונות"
+
+msgid "Choose an image to sample its palette."
+msgstr "יש לבחור תמונה כדי לדגום את פלטת הצבעים שלה."
+
+msgid "No PNG or JPEG wallpapers found in Pictures or /usr/share/backgrounds."
+msgstr "לא נמצאו תמונות רקע מסוג PNG או JPEG בתיקיית Pictures או ב־/usr/share/backgrounds."
+
+msgid "Sampled %1$llu distinct color from %2$s"
+msgid_plural "Sampled %1$llu distinct colors from %2$s"
+msgstr[0] "נדגם צבע ייחודי אחד מתוך %2$s"
+msgstr[1] "נדגמו שני צבעים ייחודיים מתוך %2$s"
+msgstr[2] "נדגמו %1$llu צבעים ייחודיים מתוך %2$s"
+msgstr[3] "נדגמו %1$llu צבעים ייחודיים מתוך %2$s"
+
+msgid "Preview loaded; select it to sample its palette."
+msgstr "התצוגה המקדימה נטענה; יש לבחור את התמונה כדי לדגום את פלטת הצבעים שלה."
+
+#, c-format
+msgid "Theme ID: %s"
+msgstr "מזהה ערכת הנושא: %s"
+
+msgid "Apply changes the wallpaper."
+msgstr "ההחלה תשנה את תמונת הרקע."
+
+msgid "Apply keeps the wallpaper."
+msgstr "ההחלה תשאיר את תמונת הרקע הנוכחית."
+
+msgid "Usage: plainroot-appearance [--debug] [FONT_PATH]"
+msgstr "שימוש: plainroot-appearance [--debug] [FONT_PATH]"
+
+#, c-format
+msgid "Display %u"
+msgstr "צג %u"
+
+msgid "No monitor is available."
+msgstr "אין צג זמין."
+
+msgid "Appearance applied."
+msgstr "המראה הוחל."
+
+msgid "Apply failed; see the log."
+msgstr "ההחלה נכשלה; יש לעיין ביומן."
+
+msgid "The selected monitor has no stable output name."
+msgstr "לצג שנבחר אין שם יציאה קבוע."
+
+#, c-format
+msgid "Unable to save default monitor: %s"
+msgstr "לא ניתן לשמור את צג ברירת המחדל: %s"
+
+msgid "settings service is unavailable"
+msgstr "שירות ההגדרות אינו זמין."
+
+#, c-format
+msgid "Default monitor and palette source saved: %s"
+msgstr "צג ברירת המחדל ומקור פלטת הצבעים נשמרו: %s"
+
+msgid "Default monitor saved, but its assigned wallpaper could not be loaded."
+msgstr "צג ברירת המחדל נשמר, אך לא ניתן לטעון את תמונת הרקע שהוקצתה לו."
+
+msgid "Default monitor saved; it has no assigned wallpaper. Choose a palette image."
+msgstr "צג ברירת המחדל נשמר ללא תמונת רקע משויכת. יש לבחור תמונה לפלטת הצבעים."
+
+msgid "Default monitor saved, but its wallpaper assignment could not be read."
+msgstr "צג ברירת המחדל נשמר, אך לא ניתן לקרוא את שיוך תמונת הרקע שלו."
+
+msgid "Nord palette"
+msgstr "פלטת Nord"
+
+msgid "Solarized palette"
+msgstr "פלטת Solarized"
+
+msgid "Wallpaper"
+msgstr "תמונת רקע"
+
+msgid "Unknown palette"
+msgstr "פלטת צבעים לא מוכרת"
+
+msgid "Unknown"
+msgstr "לא ידוע"
+
+#, c-format
+msgid "Assigned monitor wallpaper · %s"
+msgstr "תמונת הרקע של הצג · %s"
+
+msgid "Loading wallpaper preview and palette…"
+msgstr "טוען את התצוגה המקדימה ואת פלטת הצבעים…"
+
+msgid "Unable to start wallpaper decoding."
+msgstr "לא ניתן להתחיל בפענוח תמונת הרקע."
+
+msgid "Wallpaper decoding failed."
+msgstr "פענוח תמונת הרקע נכשל."
+
+msgid "Unable to upload wallpaper."
+msgstr "לא ניתן לטעון את תמונת הרקע למשאב הגרפי."

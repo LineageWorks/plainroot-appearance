@@ -1,10 +1,9 @@
 #include "appearance_ui.hpp"
+#include "i18n.hpp"
 
 #include "theme_contrast.hpp"
 
 #include <algorithm>
-#include <iomanip>
-#include <sstream>
 
 namespace plainroot::appearance {
 namespace {
@@ -21,15 +20,18 @@ constexpr uint32_t kPairs[][2] = {
      PLAINROOT_UI_COLOR_ON_SURFACE_VARIANT_V3},
 };
 
-constexpr const char* kPairNames[] = {
-    "Primary container",
-    "Primary",
-    "Secondary",
-    "Tertiary",
-    "Error",
-    "Surface",
-    "Surface variant",
-};
+const char* pair_name(std::size_t index) {
+  switch (index) {
+    case 0: return tr("Primary container");
+    case 1: return tr("Primary");
+    case 2: return tr("Secondary");
+    case 3: return tr("Tertiary");
+    case 4: return tr("Error");
+    case 5: return tr("Surface");
+    case 6: return tr("Surface variant");
+    default: return tr("Color role");
+  }
+}
 
 void copy_color(const plainroot_ui_theme_v3& theme, uint32_t role,
                 std::array<float, 4>* output) {
@@ -86,8 +88,8 @@ bool emit_sample(plainroot_render_command_list_v2* commands, float x, float y,
 
 bool AppearanceUi::build_contrast_previews(plainroot_ui_widget* parent,
                                            std::string* error) {
-  if (!add_heading(parent, "Color role contrast",
-                   "Light and dark palettes use Material 3 roles. Ratios show WCAG text contrast.",
+  if (!add_heading(parent, tr("Color role contrast"),
+                   tr("Light and dark palettes use Material 3 roles. Ratios show WCAG text contrast."),
                    error))
     return false;
   for (std::size_t index = 0; index < contrast_previews_.size(); ++index) {
@@ -125,11 +127,8 @@ void AppearanceUi::update_contrast_previews() {
         preview.light_foreground.data(), preview.light_background.data());
     const double dark_ratio = wcag_contrast_ratio(
         preview.dark_foreground.data(), preview.dark_background.data());
-    std::ostringstream text;
-    text << kPairNames[index] << "  Light " << std::fixed
-         << std::setprecision(1) << light_ratio << ":1  ·  Dark "
-         << dark_ratio << ":1";
-    const auto value = text.str();
+    const auto value = format(trf("%1$s  Light %2$.1f:1 · Dark %3$.1f:1"),
+                              pair_name(index), light_ratio, dark_ratio);
     (void)plainroot_ui_widget_set_text_v1(
         preview.label, value.c_str(), static_cast<uint32_t>(value.size()));
   }

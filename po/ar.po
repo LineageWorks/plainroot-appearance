@@ -1,0 +1,251 @@
+# Arabic translations for plainroot-appearance.
+# Copyright (C) 2026 PlainrootDE contributors
+# This file is distributed under the same license as plainroot-appearance.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: plainroot-appearance 0.1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-10-14 17:41+0300\n"
+"PO-Revision-Date: 2026-10-14 17:41+0300\n"
+"Last-Translator: PlainrootDE contributors\n"
+"Language-Team: Arabic\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
+
+msgid "Primary container"
+msgstr "الحاوية الأساسية"
+
+msgid "Primary"
+msgstr "الأساسي"
+
+msgid "Secondary"
+msgstr "الثانوي"
+
+msgid "Tertiary"
+msgstr "الثالثي"
+
+msgid "Error"
+msgstr "الخطأ"
+
+msgid "Surface"
+msgstr "السطح"
+
+msgid "Surface variant"
+msgstr "نوع السطح"
+
+msgid "Color role"
+msgstr "دور اللون"
+
+msgid "Color role contrast"
+msgstr "تباين أدوار الألوان"
+
+msgid "Light and dark palettes use Material 3 roles. Ratios show WCAG text contrast."
+msgstr "تستخدم اللوحتان الفاتحة والداكنة أدوار Material 3. تعرض النسب تباين النص وفق WCAG."
+
+#, c-format
+msgid "%1$s  Light %2$.1f:1 · Dark %3$.1f:1"
+msgstr "%1$s  فاتح %2$.1f:1 · داكن %3$.1f:1"
+
+msgid "PlainrootDE Appearance"
+msgstr "مظهر PlainrootDE"
+
+msgid "Build a desktop theme from a palette, wallpaper, and style."
+msgstr "أنشئ سمة لسطح المكتب من لوحة ألوان وخلفية ونمط."
+
+msgid "Palette source"
+msgstr "مصدر لوحة الألوان"
+
+msgid "Choose a palette source"
+msgstr "اختر مصدر لوحة الألوان"
+
+msgid "Nord"
+msgstr "Nord"
+
+msgid "Solarized"
+msgstr "Solarized"
+
+msgid "Wallpaper image"
+msgstr "صورة الخلفية"
+
+msgid "Choose a palette generation strategy"
+msgstr "اختر طريقة إنشاء لوحة الألوان"
+
+msgid "Balanced"
+msgstr "متوازن"
+
+msgid "Dominant colors"
+msgstr "الألوان السائدة"
+
+msgid "Vivid colors"
+msgstr "ألوان زاهية"
+
+msgid "Controls how colors are ranked when sampling wallpaper images."
+msgstr "يحدد ترتيب أولوية الألوان عند تحليل صور الخلفية."
+
+msgid "Style profile"
+msgstr "ملف النمط"
+
+msgid "Choose a style profile"
+msgstr "اختر ملف نمط"
+
+msgid "Default"
+msgstr "الافتراضي"
+
+msgid "Retro"
+msgstr "قديم"
+
+msgid "Modern"
+msgstr "حديث"
+
+msgid "Compact"
+msgstr "مضغوط"
+
+msgid "Target monitor"
+msgstr "الشاشة المستهدفة"
+
+msgid "Choose a target monitor"
+msgstr "اختر الشاشة المستهدفة"
+
+msgid "Set selected monitor as default"
+msgstr "اجعل الشاشة المحددة افتراضية"
+
+msgid "The default monitor is saved for future sessions."
+msgstr "تُحفظ الشاشة الافتراضية للجلسات القادمة."
+
+msgid "No monitor information is available."
+msgstr "لا تتوفر معلومات عن الشاشات."
+
+msgid "Color variant"
+msgstr "تنويعة الألوان"
+
+msgid "Light"
+msgstr "فاتح"
+
+msgid "Dark"
+msgstr "داكن"
+
+msgid "Generated theme"
+msgstr "السمة المُنشأة"
+
+msgid "The preview updates as you change these choices."
+msgstr "تتحدث المعاينة عند تغيير هذه الخيارات."
+
+msgid "Apply to desktop"
+msgstr "تطبيق على سطح المكتب"
+
+msgid "Settings are unchanged until you apply."
+msgstr "لن تتغير الإعدادات حتى تضغط على تطبيق."
+
+msgid "Wallpaper preview"
+msgstr "معاينة الخلفية"
+
+msgid "Loading wallpaper palette…"
+msgstr "جارٍ تحميل لوحة ألوان الخلفية…"
+
+msgid "Selected wallpaper preview"
+msgstr "معاينة الخلفية المحددة"
+
+msgid "Pictures"
+msgstr "الصور"
+
+msgid "Choose an image to sample its palette."
+msgstr "اختر صورة لاستخراج لوحة ألوانها."
+
+msgid "No PNG or JPEG wallpapers found in Pictures or /usr/share/backgrounds."
+msgstr "لم يُعثر على خلفيات PNG أو JPEG في مجلد Pictures أو /usr/share/backgrounds."
+
+msgid "Sampled %1$llu distinct color from %2$s"
+msgid_plural "Sampled %1$llu distinct colors from %2$s"
+msgstr[0] "لم تُستخرج ألوان من %2$s"
+msgstr[1] "استُخرج لون واحد مميز من %2$s"
+msgstr[2] "استُخرج لونان مميزان من %2$s"
+msgstr[3] "استُخرجت %1$llu ألوان مميزة من %2$s"
+msgstr[4] "استُخرج %1$llu لونًا مميزًا من %2$s"
+msgstr[5] "استُخرج %1$llu لون مميز من %2$s"
+
+msgid "Preview loaded; select it to sample its palette."
+msgstr "حُمّلت المعاينة؛ اختر الصورة لاستخراج لوحة ألوانها."
+
+#, c-format
+msgid "Theme ID: %s"
+msgstr "معرّف السمة: %s"
+
+msgid "Apply changes the wallpaper."
+msgstr "سيؤدي التطبيق إلى تغيير الخلفية."
+
+msgid "Apply keeps the wallpaper."
+msgstr "سيُبقي التطبيق الخلفية الحالية."
+
+msgid "Usage: plainroot-appearance [--debug] [FONT_PATH]"
+msgstr "الاستخدام: plainroot-appearance [--debug] [FONT_PATH]"
+
+#, c-format
+msgid "Display %u"
+msgstr "الشاشة %u"
+
+msgid "No monitor is available."
+msgstr "لا توجد شاشة متاحة."
+
+msgid "Appearance applied."
+msgstr "طُبّق المظهر."
+
+msgid "Apply failed; see the log."
+msgstr "فشل التطبيق؛ راجع السجل."
+
+msgid "The selected monitor has no stable output name."
+msgstr "ليس للشاشة المحددة اسم خرج ثابت."
+
+#, c-format
+msgid "Unable to save default monitor: %s"
+msgstr "تعذر حفظ الشاشة الافتراضية: %s"
+
+msgid "settings service is unavailable"
+msgstr "خدمة الإعدادات غير متاحة."
+
+#, c-format
+msgid "Default monitor and palette source saved: %s"
+msgstr "حُفظت الشاشة الافتراضية ومصدر لوحة الألوان: %s"
+
+msgid "Default monitor saved, but its assigned wallpaper could not be loaded."
+msgstr "حُفظت الشاشة الافتراضية، لكن تعذر تحميل الخلفية المعينة لها."
+
+msgid "Default monitor saved; it has no assigned wallpaper. Choose a palette image."
+msgstr "حُفظت الشاشة الافتراضية دون خلفية معينة. اختر صورة للوحة الألوان."
+
+msgid "Default monitor saved, but its wallpaper assignment could not be read."
+msgstr "حُفظت الشاشة الافتراضية، لكن تعذرت قراءة الخلفية المعينة لها."
+
+msgid "Nord palette"
+msgstr "لوحة Nord"
+
+msgid "Solarized palette"
+msgstr "لوحة Solarized"
+
+msgid "Wallpaper"
+msgstr "الخلفية"
+
+msgid "Unknown palette"
+msgstr "لوحة ألوان غير معروفة"
+
+msgid "Unknown"
+msgstr "غير معروف"
+
+#, c-format
+msgid "Assigned monitor wallpaper · %s"
+msgstr "خلفية الشاشة المعينة · %s"
+
+msgid "Loading wallpaper preview and palette…"
+msgstr "جارٍ تحميل معاينة الخلفية ولوحة ألوانها…"
+
+msgid "Unable to start wallpaper decoding."
+msgstr "تعذر بدء فك ترميز الخلفية."
+
+msgid "Wallpaper decoding failed."
+msgstr "فشل فك ترميز الخلفية."
+
+msgid "Unable to upload wallpaper."
+msgstr "تعذر تحميل الخلفية إلى مورد الرسومات."

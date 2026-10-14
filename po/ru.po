@@ -1,0 +1,248 @@
+# Russian translations for plainroot-appearance.
+# Copyright (C) 2026 PlainrootDE contributors
+# This file is distributed under the same license as plainroot-appearance.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: plainroot-appearance 0.1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-10-14 17:41+0300\n"
+"PO-Revision-Date: 2026-10-14 17:41+0300\n"
+"Last-Translator: PlainrootDE contributors\n"
+"Language-Team: Russian\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
+
+msgid "Primary container"
+msgstr "Основной контейнер"
+
+msgid "Primary"
+msgstr "Основной"
+
+msgid "Secondary"
+msgstr "Вторичный"
+
+msgid "Tertiary"
+msgstr "Третичный"
+
+msgid "Error"
+msgstr "Ошибка"
+
+msgid "Surface"
+msgstr "Поверхность"
+
+msgid "Surface variant"
+msgstr "Вариант поверхности"
+
+msgid "Color role"
+msgstr "Цветовая роль"
+
+msgid "Color role contrast"
+msgstr "Контраст цветовых ролей"
+
+msgid "Light and dark palettes use Material 3 roles. Ratios show WCAG text contrast."
+msgstr "Светлая и тёмная палитры используют роли Material 3. Значения показывают контраст текста по WCAG."
+
+#, c-format
+msgid "%1$s  Light %2$.1f:1 · Dark %3$.1f:1"
+msgstr "%1$s  Светлая %2$.1f:1 · Тёмная %3$.1f:1"
+
+msgid "PlainrootDE Appearance"
+msgstr "Оформление PlainrootDE"
+
+msgid "Build a desktop theme from a palette, wallpaper, and style."
+msgstr "Создайте тему рабочего стола на основе палитры, обоев и стиля."
+
+msgid "Palette source"
+msgstr "Источник палитры"
+
+msgid "Choose a palette source"
+msgstr "Выберите источник палитры"
+
+msgid "Nord"
+msgstr "Nord"
+
+msgid "Solarized"
+msgstr "Solarized"
+
+msgid "Wallpaper image"
+msgstr "Изображение обоев"
+
+msgid "Choose a palette generation strategy"
+msgstr "Выберите способ создания палитры"
+
+msgid "Balanced"
+msgstr "Сбалансированный"
+
+msgid "Dominant colors"
+msgstr "Преобладающие цвета"
+
+msgid "Vivid colors"
+msgstr "Яркие цвета"
+
+msgid "Controls how colors are ranked when sampling wallpaper images."
+msgstr "Определяет приоритет цветов при анализе изображений обоев."
+
+msgid "Style profile"
+msgstr "Стиль оформления"
+
+msgid "Choose a style profile"
+msgstr "Выберите стиль оформления"
+
+msgid "Default"
+msgstr "По умолчанию"
+
+msgid "Retro"
+msgstr "Ретро"
+
+msgid "Modern"
+msgstr "Современный"
+
+msgid "Compact"
+msgstr "Компактный"
+
+msgid "Target monitor"
+msgstr "Целевой монитор"
+
+msgid "Choose a target monitor"
+msgstr "Выберите целевой монитор"
+
+msgid "Set selected monitor as default"
+msgstr "Сделать выбранный монитор основным"
+
+msgid "The default monitor is saved for future sessions."
+msgstr "Основной монитор сохраняется для следующих сеансов."
+
+msgid "No monitor information is available."
+msgstr "Информация о мониторах недоступна."
+
+msgid "Color variant"
+msgstr "Цветовой вариант"
+
+msgid "Light"
+msgstr "Светлый"
+
+msgid "Dark"
+msgstr "Тёмный"
+
+msgid "Generated theme"
+msgstr "Созданная тема"
+
+msgid "The preview updates as you change these choices."
+msgstr "Предпросмотр обновляется при изменении параметров."
+
+msgid "Apply to desktop"
+msgstr "Применить к рабочему столу"
+
+msgid "Settings are unchanged until you apply."
+msgstr "Настройки не изменятся, пока вы их не примените."
+
+msgid "Wallpaper preview"
+msgstr "Предпросмотр обоев"
+
+msgid "Loading wallpaper palette…"
+msgstr "Загрузка палитры обоев…"
+
+msgid "Selected wallpaper preview"
+msgstr "Предпросмотр выбранных обоев"
+
+msgid "Pictures"
+msgstr "Изображения"
+
+msgid "Choose an image to sample its palette."
+msgstr "Выберите изображение, чтобы получить его палитру."
+
+msgid "No PNG or JPEG wallpapers found in Pictures or /usr/share/backgrounds."
+msgstr "В каталоге Pictures или /usr/share/backgrounds не найдены обои PNG или JPEG."
+
+msgid "Sampled %1$llu distinct color from %2$s"
+msgid_plural "Sampled %1$llu distinct colors from %2$s"
+msgstr[0] "Из %2$s извлечён %1$llu отдельный цвет"
+msgstr[1] "Из %2$s извлечено %1$llu отдельных цвета"
+msgstr[2] "Из %2$s извлечено %1$llu отдельных цветов"
+
+msgid "Preview loaded; select it to sample its palette."
+msgstr "Предпросмотр загружен. Выберите изображение, чтобы получить его палитру."
+
+#, c-format
+msgid "Theme ID: %s"
+msgstr "Идентификатор темы: %s"
+
+msgid "Apply changes the wallpaper."
+msgstr "При применении обои будут изменены."
+
+msgid "Apply keeps the wallpaper."
+msgstr "При применении обои останутся без изменений."
+
+msgid "Usage: plainroot-appearance [--debug] [FONT_PATH]"
+msgstr "Использование: plainroot-appearance [--debug] [FONT_PATH]"
+
+#, c-format
+msgid "Display %u"
+msgstr "Экран %u"
+
+msgid "No monitor is available."
+msgstr "Монитор недоступен."
+
+msgid "Appearance applied."
+msgstr "Оформление применено."
+
+msgid "Apply failed; see the log."
+msgstr "Не удалось применить настройки. Подробности в журнале."
+
+msgid "The selected monitor has no stable output name."
+msgstr "У выбранного монитора нет постоянного имени выхода."
+
+#, c-format
+msgid "Unable to save default monitor: %s"
+msgstr "Не удалось сохранить основной монитор: %s"
+
+msgid "settings service is unavailable"
+msgstr "Служба настроек недоступна."
+
+#, c-format
+msgid "Default monitor and palette source saved: %s"
+msgstr "Основной монитор и источник палитры сохранены: %s"
+
+msgid "Default monitor saved, but its assigned wallpaper could not be loaded."
+msgstr "Основной монитор сохранён, но не удалось загрузить назначенные ему обои."
+
+msgid "Default monitor saved; it has no assigned wallpaper. Choose a palette image."
+msgstr "Основной монитор сохранён, но для него не назначены обои. Выберите изображение для палитры."
+
+msgid "Default monitor saved, but its wallpaper assignment could not be read."
+msgstr "Основной монитор сохранён, но не удалось прочитать назначение обоев."
+
+msgid "Nord palette"
+msgstr "Палитра Nord"
+
+msgid "Solarized palette"
+msgstr "Палитра Solarized"
+
+msgid "Wallpaper"
+msgstr "Обои"
+
+msgid "Unknown palette"
+msgstr "Неизвестная палитра"
+
+msgid "Unknown"
+msgstr "Неизвестно"
+
+#, c-format
+msgid "Assigned monitor wallpaper · %s"
+msgstr "Обои монитора · %s"
+
+msgid "Loading wallpaper preview and palette…"
+msgstr "Загрузка предпросмотра обоев и палитры…"
+
+msgid "Unable to start wallpaper decoding."
+msgstr "Не удалось начать декодирование обоев."
+
+msgid "Wallpaper decoding failed."
+msgstr "Не удалось декодировать обои."
+
+msgid "Unable to upload wallpaper."
+msgstr "Не удалось загрузить обои в графический ресурс."

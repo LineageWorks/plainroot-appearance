@@ -34,7 +34,7 @@ class AppearanceUi final {
   AppearanceUi(const AppearanceUi&) = delete;
   AppearanceUi& operator=(const AppearanceUi&) = delete;
 
-  bool initialize(const std::string& font_path,
+  bool initialize(const std::string& font_path, const char* language_tag,
                   std::vector<WallpaperSource> wallpapers,
                   std::vector<DisplayTarget> outputs, std::string* error);
   plainroot_ui_context* context() const noexcept { return context_; }

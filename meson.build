@@ -15,10 +15,13 @@ toolkit_dep = dependency('plainroot-toolkit', version: '>= 0.2.0')
 ui_dep = dependency('plainroot-ui', version: '>= 0.6.0')
 image_dep = dependency('plainroot-image', version: '>= 0.1.0')
 core_dep = dependency('plainroot-core', version: '>= 0.1.0')
+i18n_dep = dependency('plainroot-i18n', version: '>= 0.1.0')
 settings_client_dep = dependency('plainroot-settings-client', version: '>= 0.1.0')
 threads_dep = dependency('threads')
 openssl_dep = dependency('openssl', version: '>= 3.0')
 absl_strings_dep = dependency('absl_strings')
+
+subdir('po')
 
 fs = import('fs')
 mcu_source_option = get_option('material_color_utilities_source_dir')
@@ -90,6 +93,7 @@ executable(
   ],
   include_directories: include_directories('src'),
   dependencies: [toolkit_dep, ui_dep, image_dep, core_dep,
-                 settings_client_dep, threads_dep, openssl_dep, mcu_dep],
+                 i18n_dep, settings_client_dep, threads_dep, openssl_dep,
+                 mcu_dep],
   install: true,
 )

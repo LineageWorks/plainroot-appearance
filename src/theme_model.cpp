@@ -1,4 +1,5 @@
 #include "theme_model.hpp"
+#include "i18n.hpp"
 
 namespace plainroot::appearance {
 std::string_view source_id(PaletteSource source) noexcept {
@@ -12,11 +13,11 @@ std::string_view source_id(PaletteSource source) noexcept {
 
 std::string_view source_name(PaletteSource source) noexcept {
   switch (source) {
-    case PaletteSource::nord: return "Nord palette";
-    case PaletteSource::solarized: return "Solarized palette";
-    case PaletteSource::wallpaper: return "Wallpaper";
+    case PaletteSource::nord: return tr("Nord palette");
+    case PaletteSource::solarized: return tr("Solarized palette");
+    case PaletteSource::wallpaper: return tr("Wallpaper");
   }
-  return "Unknown palette";
+  return tr("Unknown palette");
 }
 
 std::string_view profile_id(StyleProfile profile) noexcept {
@@ -31,12 +32,12 @@ std::string_view profile_id(StyleProfile profile) noexcept {
 
 std::string_view profile_name(StyleProfile profile) noexcept {
   switch (profile) {
-    case StyleProfile::default_style: return "Default";
-    case StyleProfile::retro: return "Retro";
-    case StyleProfile::modern: return "Modern";
-    case StyleProfile::compact: return "Compact";
+    case StyleProfile::default_style: return tr("Default");
+    case StyleProfile::retro: return tr("Retro");
+    case StyleProfile::modern: return tr("Modern");
+    case StyleProfile::compact: return tr("Compact");
   }
-  return "Unknown";
+  return tr("Unknown");
 }
 
 std::string_view palette_strategy_id(PaletteStrategy strategy) noexcept {
@@ -50,11 +51,11 @@ std::string_view palette_strategy_id(PaletteStrategy strategy) noexcept {
 
 std::string_view palette_strategy_name(PaletteStrategy strategy) noexcept {
   switch (strategy) {
-    case PaletteStrategy::balanced: return "Balanced";
-    case PaletteStrategy::dominant: return "Dominant colors";
-    case PaletteStrategy::vivid: return "Vivid colors";
+    case PaletteStrategy::balanced: return tr("Balanced");
+    case PaletteStrategy::dominant: return tr("Dominant colors");
+    case PaletteStrategy::vivid: return tr("Vivid colors");
   }
-  return "Balanced";
+  return tr("Balanced");
 }
 
 std::string generated_theme_id(const ThemeSelection& selection) {
@@ -77,7 +78,7 @@ std::string generated_theme_label(const ThemeSelection& selection) {
                     " · "
               : std::string()) +
          std::string(profile_name(selection.profile)) + " · " +
-         (selection.variant == ColorVariant::dark ? "Dark" : "Light");
+         (selection.variant == ColorVariant::dark ? tr("Dark") : tr("Light"));
 }
 
 }  // namespace plainroot::appearance

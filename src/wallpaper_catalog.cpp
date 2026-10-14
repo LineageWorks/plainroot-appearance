@@ -1,4 +1,5 @@
 #include "wallpaper_catalog.hpp"
+#include "i18n.hpp"
 
 #include <algorithm>
 #include <cctype>
@@ -89,17 +90,22 @@ bool include_assigned_wallpaper(std::vector<WallpaperSource>* wallpapers,
         return item.path.lexically_normal() == normalized;
       });
   if (found != wallpapers->end()) {
-    if (!found->label.starts_with("Assigned monitor wallpaper · "))
-      found->label = "Assigned monitor wallpaper · " + found->label;
+    if (!found->assigned) {
+      found->label = format(trf("Assigned monitor wallpaper · %s"),
+                            found->label.c_str());
+      found->assigned = true;
+    }
     if (!primary) return true;
     WallpaperSource source = *found;
     wallpapers->erase(found);
     wallpapers->insert(wallpapers->begin(), std::move(source));
     return true;
   }
-  WallpaperSource source{normalized,
-                         "Assigned monitor wallpaper · " +
-                             display_label(normalized)};
+  WallpaperSource source{
+      normalized,
+      format(trf("Assigned monitor wallpaper · %s"),
+             display_label(normalized).c_str()),
+      true};
   if (primary)
     wallpapers->insert(wallpapers->begin(), std::move(source));
   else

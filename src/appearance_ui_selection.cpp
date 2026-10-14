@@ -1,4 +1,5 @@
 #include "appearance_ui.hpp"
+#include "i18n.hpp"
 
 #include <filesystem>
 #include <string>
@@ -131,13 +132,18 @@ void AppearanceUi::accept_wallpaper_preview(
     selection_.wallpaper_palette = palette.colors;
     selection_.wallpaper_palette_size = palette.count;
     update_preview();
-    const auto message =
-        "Sampled " + std::to_string(palette.count) +
-        " distinct colors from " + wallpapers_[index].path.filename().string();
+    const auto filename = wallpapers_[index].path.filename().string();
+    // TRANSLATORS: %1$llu is the sampled color count; %2$s is the image filename.
+    const char* pattern = plainroot_i18n_ngettext_v1(
+        "plainroot-appearance", "Sampled %1$llu distinct color from %2$s",
+        "Sampled %1$llu distinct colors from %2$s", palette.count);
+    const auto message = format(pattern,
+                                static_cast<unsigned long long>(palette.count),
+                                filename.c_str());
     set_wallpaper_status(index, message);
   } else {
     set_wallpaper_status(index,
-                         "Preview loaded; select it to sample its palette.");
+                         tr("Preview loaded; select it to sample its palette."));
   }
 }
 
@@ -172,7 +178,8 @@ void AppearanceUi::update_preview() {
   const auto theme = make_ui_theme(selection_);
   (void)plainroot_ui_context_set_theme_v3(context_, &theme);
   const auto label = generated_theme_label(selection_);
-  const auto id = "Theme ID: " + generated_theme_id(selection_);
+  const auto id = format(trf("Theme ID: %s"),
+                         generated_theme_id(selection_).c_str());
   if (theme_name_ != nullptr && theme_id_ != nullptr) {
     (void)plainroot_ui_widget_set_text_v1(theme_name_, label.c_str(),
                                         static_cast<uint32_t>(label.size()));
@@ -181,8 +188,8 @@ void AppearanceUi::update_preview() {
   }
   if (output_summary_ != nullptr && selected_output_ < outputs_.size()) {
     const std::string summary = selection_.source == PaletteSource::wallpaper
-        ? "Apply changes the wallpaper."
-        : "Apply keeps the wallpaper.";
+        ? tr("Apply changes the wallpaper.")
+        : tr("Apply keeps the wallpaper.");
     (void)plainroot_ui_widget_set_text_v1(
         output_summary_, summary.c_str(), static_cast<uint32_t>(summary.size()));
   }

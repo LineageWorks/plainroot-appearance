@@ -10,6 +10,7 @@ namespace plainroot::appearance {
 struct WallpaperSource {
   std::filesystem::path path;
   std::string label;
+  bool assigned = false;
 };
 
 std::vector<WallpaperSource> discover_wallpapers();
