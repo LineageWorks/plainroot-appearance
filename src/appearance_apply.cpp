@@ -175,7 +175,28 @@ bool write_theme_bundle(const ThemeSelection& selection,
            << color[2] << "]"
            << (index + 1 == accent_palette.size() ? "\n" : ",\n");
   }
-  output << "  ],\n  \"metrics\": {\n"
+  output << "  ],\n  \"ui_theme\": {\n"
+         << "    \"schema_version\": 1,\n"
+         << "    \"font_size\": " << theme.base.base.font_size << ",\n"
+         << "    \"line_height\": " << theme.base.base.line_height << ",\n"
+         << "    \"spacing\": " << theme.base.base.spacing << ",\n"
+         << "    \"control_radius\": " << theme.base.base.control_radius
+         << ",\n"
+         << "    \"focus_width\": " << theme.base.base.focus_width << ",\n"
+         << "    \"motion_scale\": " << theme.base.base.motion_scale
+         << ",\n    \"reduced_motion\": "
+         << (theme.base.base.reduced_motion != 0 ? "true" : "false")
+         << ",\n    \"spacing_scale\": [";
+  for (std::size_t index = 0; index < PLAINROOT_UI_SPACING_COUNT_V2; ++index)
+    output << (index == 0 ? "" : ", ") << theme.base.spacing[index];
+  output << "],\n    \"colors\": [\n";
+  for (std::size_t role = 0; role < PLAINROOT_UI_COLOR_ROLE_COUNT_V3; ++role) {
+    output << "      [" << theme.colors[role][0] << ", "
+           << theme.colors[role][1] << ", " << theme.colors[role][2]
+           << ", " << theme.colors[role][3] << "]"
+           << (role + 1 == PLAINROOT_UI_COLOR_ROLE_COUNT_V3 ? "\n" : ",\n");
+  }
+  output << "    ]\n  },\n  \"metrics\": {\n"
          << "    \"font_size\": " << theme.base.base.font_size << ",\n"
          << "    \"line_height\": " << theme.base.base.line_height << ",\n"
          << "    \"spacing\": " << theme.base.base.spacing << ",\n"

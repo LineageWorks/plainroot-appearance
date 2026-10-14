@@ -48,8 +48,11 @@ to follow only the light/dark preference. For wallpaper-derived themes,
 Appearance also assigns the source image to the selected monitor. Palette-only
 themes leave the wallpaper unchanged. `plainroot-wallpaperd` applies wallpaper
 assignments live; its Lua output configuration remains the fallback when no
-Appearance assignment exists. Wiring toolkit applications to load the
-selected PlainrootDE theme bundle is a follow-up integration step.
+Appearance assignment exists. The generated manifest includes a versioned
+`ui_theme` snapshot with all semantic colors, spacing, and UI metrics. Toolkit
+consumers can parse that snapshot through `plainroot-ui`; About applies the
+selected bundle at startup and responds to later ActiveTheme changes. Applying
+the same live integration to every toolkit consumer remains future work.
 
 Apply also writes optional Bash and Vim integration files alongside the theme
 manifest in
