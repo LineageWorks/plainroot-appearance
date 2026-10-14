@@ -176,8 +176,8 @@ msgstr "Beim Anwenden wird das Hintergrundbild geändert."
 msgid "Apply keeps the wallpaper."
 msgstr "Beim Anwenden bleibt das Hintergrundbild erhalten."
 
-msgid "Usage: plainroot-appearance [--debug] [FONT_PATH]"
-msgstr "Aufruf: plainroot-appearance [--debug] [FONT_PATH]"
+msgid "Usage: plainroot-appearance [--debug]"
+msgstr "Aufruf: plainroot-appearance [--debug]"
 
 #, c-format
 msgid "Display %u"

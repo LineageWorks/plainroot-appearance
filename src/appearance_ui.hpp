@@ -4,6 +4,7 @@
 #include "wallpaper_catalog.hpp"
 
 #include <plainroot/ui/widgets.h>
+#include <plainroot/toolkit/toolkit.h>
 
 #include <array>
 #include <cstddef>
@@ -34,7 +35,7 @@ class AppearanceUi final {
   AppearanceUi(const AppearanceUi&) = delete;
   AppearanceUi& operator=(const AppearanceUi&) = delete;
 
-  bool initialize(const std::string& font_path, const char* language_tag,
+  bool initialize(const char* language_tag,
                   std::vector<WallpaperSource> wallpapers,
                   std::vector<DisplayTarget> outputs, std::string* error);
   plainroot_ui_context* context() const noexcept { return context_; }
@@ -108,7 +109,6 @@ class AppearanceUi final {
   void update_preview();
   void update_contrast_previews();
 
-  std::vector<char> font_data_;
   std::vector<WallpaperSource> wallpapers_;
   std::vector<DisplayTarget> outputs_;
   std::vector<ChoiceBinding> bindings_;

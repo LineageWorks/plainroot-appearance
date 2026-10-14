@@ -178,8 +178,8 @@ msgstr "ההחלה תשנה את תמונת הרקע."
 msgid "Apply keeps the wallpaper."
 msgstr "ההחלה תשאיר את תמונת הרקע הנוכחית."
 
-msgid "Usage: plainroot-appearance [--debug] [FONT_PATH]"
-msgstr "שימוש: plainroot-appearance [--debug] [FONT_PATH]"
+msgid "Usage: plainroot-appearance [--debug]"
+msgstr "שימוש: plainroot-appearance [--debug]"
 
 #, c-format
 msgid "Display %u"
