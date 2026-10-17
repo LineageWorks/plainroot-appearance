@@ -18,6 +18,7 @@ uint32_t length(const char* value) {
 }  // namespace
 
 AppearanceUi::~AppearanceUi() {
+  if (app_bar_ != nullptr) plainroot_toolkit_app_bar_destroy(app_bar_);
   if (context_ != nullptr) plainroot_ui_context_destroy(context_);
 }
 
@@ -100,16 +101,34 @@ bool AppearanceUi::add_heading(plainroot_ui_widget* parent, const char* title,
 
 bool AppearanceUi::build(std::string* error) {
   bindings_.reserve(6);
+  const char* title = tr("PlainrootDE Appearance");
+  plainroot_toolkit_app_bar_options_v1 app_bar_options{};
+  app_bar_options.struct_size = sizeof(app_bar_options);
+  app_bar_options.title_utf8 = title;
+  app_bar_options.title_length = length(title);
+  if (plainroot_toolkit_app_bar_create_v1(context_, &app_bar_options,
+                                           &app_bar_) !=
+      PLAINROOT_TOOLKIT_RESULT_OK) {
+    set_error(error, tr("Unable to assemble the appearance controls."));
+    return false;
+  }
+  auto* screen = plainroot_ui_box_create_v1(
+      context_, PLAINROOT_UI_AXIS_VERTICAL, 0.0F, 1.0F);
   auto* scroll = plainroot_ui_scroll_area_create_v1(context_, 0.0F, 0.0F, 1.0F);
   auto* page = plainroot_ui_padding_create_v1(context_, 24.0F, 22.0F,
                                              24.0F, 28.0F, 1.0F);
   auto* root = plainroot_ui_box_create_v1(
       context_, PLAINROOT_UI_AXIS_VERTICAL, 20.0F, 1.0F);
-  if (!append(scroll, page, error) || !append(page, root, error) ||
-      !add_heading(root, tr("PlainrootDE Appearance"),
-                   tr("Build a desktop theme from a palette, wallpaper, and style."),
-                   error))
+  if (!append(screen, plainroot_toolkit_app_bar_get_widget_v1(app_bar_), error) ||
+      !append(screen, scroll, error) || !append(scroll, page, error) ||
+      !append(page, root, error))
     return false;
+  const char* introduction =
+      tr("Build a desktop theme from a palette, wallpaper, and style.");
+  auto* introduction_label = plainroot_ui_label_create_v1(
+      context_, introduction, length(introduction),
+      PLAINROOT_UI_COLOR_ON_SURFACE_VARIANT_V3, 0.0F);
+  if (!append(root, introduction_label, error)) return false;
 
   auto* settings = plainroot_ui_grid_create_v1(context_, 2, 16.0F, 14.0F, 0.0F);
   if (!append(root, settings, error)) return false;
@@ -355,7 +374,7 @@ bool AppearanceUi::build(std::string* error) {
     if (!append(root, empty_label, error)) return false;
   }
 
-  if (plainroot_ui_context_set_root_v1(context_, scroll) !=
+  if (plainroot_ui_context_set_root_v1(context_, screen) !=
       PLAINROOT_UI_RESULT_OK) {
     set_error(error, "unable to set the appearance screen content");
     return false;

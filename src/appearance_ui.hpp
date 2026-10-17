@@ -116,6 +116,7 @@ class AppearanceUi final {
   std::function<void()> apply_request_;
   std::function<void()> default_output_request_;
   plainroot_ui_context* context_ = nullptr;
+  plainroot_toolkit_app_bar* app_bar_ = nullptr;
   plainroot_ui_widget* source_dropdown_ = nullptr;
   plainroot_ui_widget* profile_dropdown_ = nullptr;
   plainroot_ui_widget* palette_strategy_dropdown_ = nullptr;
