@@ -1,15 +1,14 @@
 #include "wezterm_theme_exporter.hpp"
+#include "generated_file.hpp"
 
 #include <algorithm>
 #include <array>
 #include <cmath>
 #include <cstdlib>
 #include <filesystem>
-#include <fstream>
 #include <iomanip>
 #include <sstream>
 #include <string_view>
-#include <unistd.h>
 
 namespace plainroot::appearance {
 namespace {
@@ -94,50 +93,17 @@ std::string wezterm_colors(const ThemeSelection& selection,
   return output.str();
 }
 
-bool write_file(const std::filesystem::path& path, std::string_view contents,
-                std::string* error) {
-  const auto temporary = path.string() + ".pending-" +
-                         std::to_string(static_cast<long>(getpid()));
-  std::ofstream output(temporary, std::ios::binary | std::ios::trunc);
-  if (!output) {
-    if (error != nullptr) *error = "unable to create " + path.string();
-    return false;
-  }
-  output.write(contents.data(), static_cast<std::streamsize>(contents.size()));
-  output.close();
-  if (!output) {
-    std::error_code ignored;
-    std::filesystem::remove(temporary, ignored);
-    if (error != nullptr) *error = "unable to write " + path.string();
-    return false;
-  }
-  std::error_code filesystem_error;
-  std::filesystem::rename(temporary, path, filesystem_error);
-  if (filesystem_error) {
-    std::filesystem::remove(temporary);
-    if (error != nullptr)
-      *error = "unable to publish " + path.string() + ": " +
-               filesystem_error.message();
-    return false;
-  }
-  return true;
-}
-
 }  // namespace
 
 bool export_wezterm_theme(const ThemeSelection& selection, std::string* error) {
   const auto directory = config_directory() / "wezterm";
-  std::error_code filesystem_error;
-  std::filesystem::create_directories(directory, filesystem_error);
-  if (filesystem_error) {
-    if (error != nullptr)
-      *error = "unable to create WezTerm configuration directory: " +
-               filesystem_error.message();
+  if (!detail::create_generated_directories(
+          directory, "unable to create Terminal configuration directory",
+          error))
     return false;
-  }
   const auto path = directory / "plainroot-appearance-colors.lua";
-  return write_file(path, wezterm_colors(selection, make_ui_theme(selection)),
-                    error);
+  return detail::write_generated_file(
+      path, wezterm_colors(selection, make_ui_theme(selection)), error);
 }
 
 }  // namespace plainroot::appearance

@@ -1,4 +1,5 @@
 #include "appearance_apply.hpp"
+#include "generated_file.hpp"
 #include "gtk_theme_exporter.hpp"
 #include "terminal_theme_exporter.hpp"
 #include "wezterm_theme_exporter.hpp"
@@ -8,12 +9,10 @@
 #include <array>
 #include <cstdlib>
 #include <filesystem>
-#include <fstream>
 #include <iomanip>
 #include <sstream>
 #include <string_view>
 #include <utility>
-#include <unistd.h>
 
 namespace plainroot::appearance {
 namespace {
@@ -48,18 +47,11 @@ bool write_theme_bundle(const ThemeSelection& selection,
   const auto accent_palette = make_accent_palette(selection);
   const auto id = generated_theme_id(selection);
   const auto directory = data_directory() / "plainroot" / "appearance" / "themes";
-  std::error_code filesystem_error;
-  std::filesystem::create_directories(directory, filesystem_error);
-  if (filesystem_error) {
-    if (error != nullptr)
-      *error = "unable to create the generated theme directory: " +
-               filesystem_error.message();
+  if (!detail::create_generated_directories(
+          directory, "unable to create the generated theme directory", error))
     return false;
-  }
 
   const auto path = directory / (id + ".json");
-  const auto temporary = path.string() + ".pending-" +
-                         std::to_string(static_cast<long>(getpid()));
   static constexpr std::array<std::string_view, 9> color_names{
       "canvas", "surface", "surface_variant", "text_primary",
       "text_secondary", "accent", "on_accent", "focus", "danger"};
@@ -114,11 +106,7 @@ bool write_theme_bundle(const ThemeSelection& selection,
           {"on_tertiary_fixed", PLAINROOT_UI_COLOR_ON_TERTIARY_FIXED_V3},
           {"on_tertiary_fixed_variant", PLAINROOT_UI_COLOR_ON_TERTIARY_FIXED_VARIANT_V3},
       }};
-  std::ofstream output(temporary, std::ios::binary | std::ios::trunc);
-  if (!output) {
-    if (error != nullptr) *error = "unable to create the generated theme file";
-    return false;
-  }
+  std::ostringstream output;
   output << "{\n  \"schema_version\": 4,\n  \"id\": ";
   write_json_string(output, id);
   output << ",\n  \"label\": ";
@@ -204,20 +192,8 @@ bool write_theme_bundle(const ThemeSelection& selection,
          << "    \"focus_width\": " << theme.base.base.focus_width << ",\n"
          << "    \"motion_scale\": " << theme.base.base.motion_scale << "\n"
          << "  }\n}\n";
-  output.close();
-  if (!output) {
-    std::filesystem::remove(temporary, filesystem_error);
-    if (error != nullptr) *error = "unable to write the generated theme file";
-    return false;
-  }
-  std::filesystem::rename(temporary, path, filesystem_error);
-  if (filesystem_error) {
-    std::filesystem::remove(temporary);
-    if (error != nullptr)
-      *error = "unable to publish the generated theme file: " +
-               filesystem_error.message();
-    return false;
-  }
+  const std::string serialized = output.str();
+  if (!detail::write_generated_file(path, serialized, error)) return false;
   if (saved_path != nullptr) *saved_path = path;
   return true;
 }

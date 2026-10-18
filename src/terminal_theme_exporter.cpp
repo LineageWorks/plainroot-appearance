@@ -1,4 +1,5 @@
 #include "terminal_theme_exporter.hpp"
+#include "generated_file.hpp"
 
 #include <algorithm>
 #include <array>
@@ -6,11 +7,9 @@
 #include <cmath>
 #include <cstdlib>
 #include <filesystem>
-#include <fstream>
 #include <iomanip>
 #include <sstream>
 #include <string_view>
-#include <unistd.h>
 
 namespace plainroot::appearance {
 namespace {
@@ -101,8 +100,12 @@ std::string starship_config(const ThemeSelection& selection,
     base_path = configured_path;
 
   std::ostringstream output;
-  std::ifstream base(base_path, std::ios::binary);
-  if (base) {
+  plainroot::core::filesystem::Buffer base_contents;
+  int32_t read_error = 0;
+  const auto read_result = plainroot::core::filesystem::read_utf8(
+      base_path.native(), base_contents, {}, &read_error);
+  if (read_result == PLAINROOT_CORE_FS_OK) {
+    std::istringstream base(std::string(base_contents.text()));
     bool in_root = true;
     bool palette_written = false;
     std::string line;
@@ -141,14 +144,13 @@ std::string starship_config(const ThemeSelection& selection,
       return {};
     }
     if (!palette_written) output << "palette = '" << palette_name << "'\n";
-  } else {
-    std::error_code filesystem_error;
-    if (std::filesystem::exists(base_path, filesystem_error) || filesystem_error) {
-      if (error != nullptr)
-        *error = "unable to read Starship configuration " + base_path.string();
-      return {};
-    }
+  } else if (read_result == PLAINROOT_CORE_FS_NOT_FOUND) {
     output << "palette = '" << palette_name << "'\n";
+  } else {
+    if (error != nullptr)
+      *error = "unable to read Starship configuration " + base_path.string() +
+               ": " + detail::filesystem_error_text(read_result, read_error);
+    return {};
   }
 
   const auto accents = make_accent_palette(selection);
@@ -243,48 +245,15 @@ std::string vim_colorscheme(const plainroot_ui_theme_v3& theme,
   return output.str();
 }
 
-bool write_file(const std::filesystem::path& path, std::string_view contents,
-                std::string* error) {
-  const auto temporary = path.string() + ".pending-" +
-                         std::to_string(static_cast<long>(getpid()));
-  std::ofstream output(temporary, std::ios::binary | std::ios::trunc);
-  if (!output) {
-    if (error != nullptr) *error = "unable to create " + path.string();
-    return false;
-  }
-  output.write(contents.data(), static_cast<std::streamsize>(contents.size()));
-  output.close();
-  if (!output) {
-    std::error_code ignored;
-    std::filesystem::remove(temporary, ignored);
-    if (error != nullptr) *error = "unable to write " + path.string();
-    return false;
-  }
-  std::error_code filesystem_error;
-  std::filesystem::rename(temporary, path, filesystem_error);
-  if (filesystem_error) {
-    std::filesystem::remove(temporary);
-    if (error != nullptr)
-      *error = "unable to publish " + path.string() + ": " +
-               filesystem_error.message();
-    return false;
-  }
-  return true;
-}
-
 }  // namespace
 
 bool export_terminal_themes(const ThemeSelection& selection,
                             std::string* error) {
   const auto directory = data_directory() / "plainroot" / "appearance" / "themes";
-  std::error_code filesystem_error;
-  std::filesystem::create_directories(directory, filesystem_error);
-  if (filesystem_error) {
-    if (error != nullptr)
-      *error = "unable to create generated terminal theme directory: " +
-               filesystem_error.message();
+  if (!detail::create_generated_directories(
+          directory, "unable to create generated Terminal theme directory",
+          error))
     return false;
-  }
   const auto stem = theme_filename_stem(selection);
   const auto bash_file = directory / (stem + ".bash");
   const auto vim_file = directory / (stem + ".vim");
@@ -292,9 +261,10 @@ bool export_terminal_themes(const ThemeSelection& selection,
   const auto theme = make_ui_theme(selection);
   const auto starship = starship_config(selection, theme, stem, error);
   if (starship.empty()) return false;
-  if (!write_file(starship_file, starship, error) ||
-      !write_file(bash_file, bash_prompt(theme), error) ||
-      !write_file(vim_file, vim_colorscheme(theme, selection, stem), error))
+  if (!detail::write_generated_file(starship_file, starship, error) ||
+      !detail::write_generated_file(bash_file, bash_prompt(theme), error) ||
+      !detail::write_generated_file(
+          vim_file, vim_colorscheme(theme, selection, stem), error))
     return false;
   return true;
 }
