@@ -44,6 +44,12 @@ bool write_theme_bundle(const ThemeSelection& selection,
                         std::filesystem::path* saved_path,
                         std::string* error) {
   const auto theme = make_ui_theme(selection);
+  auto light_selection = selection;
+  light_selection.variant = ColorVariant::light;
+  const auto light_theme = make_ui_theme(light_selection);
+  auto dark_selection = selection;
+  dark_selection.variant = ColorVariant::dark;
+  const auto dark_theme = make_ui_theme(dark_selection);
   const auto accent_palette = make_accent_palette(selection);
   const auto id = generated_theme_id(selection);
   const auto directory = data_directory() / "plainroot" / "appearance" / "themes";
@@ -107,7 +113,7 @@ bool write_theme_bundle(const ThemeSelection& selection,
           {"on_tertiary_fixed_variant", PLAINROOT_UI_COLOR_ON_TERTIARY_FIXED_VARIANT_V3},
       }};
   std::ostringstream output;
-  output << "{\n  \"schema_version\": 4,\n  \"id\": ";
+  output << "{\n  \"schema_version\": 5,\n  \"id\": ";
   write_json_string(output, id);
   output << ",\n  \"label\": ";
   write_json_string(output, generated_theme_label(selection));
@@ -163,28 +169,38 @@ bool write_theme_bundle(const ThemeSelection& selection,
            << color[2] << "]"
            << (index + 1 == accent_palette.size() ? "\n" : ",\n");
   }
-  output << "  ],\n  \"ui_theme\": {\n"
+  output << "  ],\n";
+  const auto write_ui_theme = [&output](const plainroot_ui_theme_v3& value) {
+    output << "{\n"
          << "    \"schema_version\": 1,\n"
-         << "    \"font_size\": " << theme.base.base.font_size << ",\n"
-         << "    \"line_height\": " << theme.base.base.line_height << ",\n"
-         << "    \"spacing\": " << theme.base.base.spacing << ",\n"
-         << "    \"control_radius\": " << theme.base.base.control_radius
+         << "    \"font_size\": " << value.base.base.font_size << ",\n"
+         << "    \"line_height\": " << value.base.base.line_height << ",\n"
+         << "    \"spacing\": " << value.base.base.spacing << ",\n"
+         << "    \"control_radius\": " << value.base.base.control_radius
          << ",\n"
-         << "    \"focus_width\": " << theme.base.base.focus_width << ",\n"
-         << "    \"motion_scale\": " << theme.base.base.motion_scale
+         << "    \"focus_width\": " << value.base.base.focus_width << ",\n"
+         << "    \"motion_scale\": " << value.base.base.motion_scale
          << ",\n    \"reduced_motion\": "
-         << (theme.base.base.reduced_motion != 0 ? "true" : "false")
+         << (value.base.base.reduced_motion != 0 ? "true" : "false")
          << ",\n    \"spacing_scale\": [";
   for (std::size_t index = 0; index < PLAINROOT_UI_SPACING_COUNT_V2; ++index)
-    output << (index == 0 ? "" : ", ") << theme.base.spacing[index];
+    output << (index == 0 ? "" : ", ") << value.base.spacing[index];
   output << "],\n    \"colors\": [\n";
   for (std::size_t role = 0; role < PLAINROOT_UI_COLOR_ROLE_COUNT_V3; ++role) {
-    output << "      [" << theme.colors[role][0] << ", "
-           << theme.colors[role][1] << ", " << theme.colors[role][2]
-           << ", " << theme.colors[role][3] << "]"
+    output << "      [" << value.colors[role][0] << ", "
+           << value.colors[role][1] << ", " << value.colors[role][2]
+           << ", " << value.colors[role][3] << "]"
            << (role + 1 == PLAINROOT_UI_COLOR_ROLE_COUNT_V3 ? "\n" : ",\n");
   }
-  output << "    ]\n  },\n  \"metrics\": {\n"
+  output << "    ]\n  }";
+  };
+  output << ",\n  \"ui_theme\": ";
+  write_ui_theme(theme);
+  output << ",\n  \"ui_theme_light\": ";
+  write_ui_theme(light_theme);
+  output << ",\n  \"ui_theme_dark\": ";
+  write_ui_theme(dark_theme);
+  output << ",\n  \"metrics\": {\n"
          << "    \"font_size\": " << theme.base.base.font_size << ",\n"
          << "    \"line_height\": " << theme.base.base.line_height << ",\n"
          << "    \"spacing\": " << theme.base.base.spacing << ",\n"
