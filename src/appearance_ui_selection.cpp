@@ -48,6 +48,7 @@ void AppearanceUi::choice_changed(void* user_data,
       owner.selection_.palette_strategy = static_cast<PaletteStrategy>(value);
       if (owner.selection_.source == PaletteSource::wallpaper) {
         owner.selected_wallpaper_palette_ready_ = false;
+        owner.selection_.wallpaper_palette_size = 0;
         if (owner.wallpaper_request_)
           owner.wallpaper_request_(owner.selected_wallpaper_);
       }
@@ -181,6 +182,14 @@ void AppearanceUi::set_default_output_status(const std::string& message) {
 }
 
 void AppearanceUi::update_preview() {
+  const bool has_preview_palette =
+      selection_.source != PaletteSource::wallpaper ||
+      selection_.wallpaper_palette_size > 0;
+  if (context_ != nullptr && has_preview_palette) {
+    const auto theme = make_ui_theme(selection_);
+    (void)plainroot_ui_context_set_theme_v3(context_, &theme);
+  }
+
   const auto label = generated_theme_label(selection_);
   const auto id = format(trf("Theme ID: %s"),
                          generated_theme_id(selection_).c_str());

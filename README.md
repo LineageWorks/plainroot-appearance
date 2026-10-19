@@ -15,16 +15,16 @@ ratios. The version 4 manifest keeps the complete Material role set, sampled
 colors, and the previous accent palette field for compatibility. Nord and
 Solarized remain built-in palette sources; Default, Retro, Modern, and Compact
 are style profiles. Changing a preview updates the theme summary and light/dark
-contrast preview; it does not replace the active desktop theme until **Apply
-to desktop** is selected.
+contrast preview and recolors the Appearance window immediately. It does not
+change the desktop theme or other apps until **Apply to desktop** is selected.
 For wallpaper sampling, choose a palette strategy: **Balanced** ranks common
 color neighborhoods with a slight saturation preference, **Dominant colors**
 prioritizes image coverage, and **Vivid colors** favors saturated regions.
 The selected strategy is part of the generated theme identity and saved
 manifest. At startup, Appearance restores the active generated source, profile,
 palette strategy, color mode, and saved wallpaper palette before creating its
-window. The application chrome follows the active desktop theme while the
-controls and contrast previews show the editable selection.
+window. Each subsequent selection previews its colors in the Appearance window;
+the active desktop theme remains unchanged until you apply it.
 One connected monitor is selected as the wallpaper apply target. Appearance
 uses the saved default output from `plainroot-settingsd` when it is connected.
 Otherwise, it falls back to the output at logical `(0, 0)`, then the first
