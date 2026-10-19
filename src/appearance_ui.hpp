@@ -37,7 +37,9 @@ class AppearanceUi final {
 
   bool initialize(const std::string& font_path, const char* language_tag,
                   std::vector<WallpaperSource> wallpapers,
-                  std::vector<DisplayTarget> outputs, std::string* error);
+                  std::vector<DisplayTarget> outputs,
+                  const ThemeSelection* initial_selection,
+                  std::string* error);
   plainroot_ui_context* context() const noexcept { return context_; }
   void set_wallpaper_request(
       std::function<void(std::size_t)> request) {
@@ -47,6 +49,9 @@ class AppearanceUi final {
   bool select_wallpaper_path(const std::string& path);
   std::size_t selected_wallpaper() const noexcept {
     return selected_wallpaper_;
+  }
+  bool selected_wallpaper_palette_ready() const noexcept {
+    return selected_wallpaper_palette_ready_;
   }
   const DisplayTarget* selected_output() const noexcept {
     return selected_output_ < outputs_.size() ? &outputs_[selected_output_]
@@ -134,6 +139,8 @@ class AppearanceUi final {
   std::array<ContrastPreview, 7> contrast_previews_{};
   std::size_t selected_wallpaper_ = 0;
   std::size_t selected_output_ = 0;
+  bool has_initial_selection_ = false;
+  bool selected_wallpaper_palette_ready_ = false;
   ThemeSelection selection_{};
 };
 

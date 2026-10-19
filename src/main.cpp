@@ -1,6 +1,7 @@
 #include "appearance_ui.hpp"
 #include "appearance_apply.hpp"
 #include "i18n.hpp"
+#include "theme_model.hpp"
 #include "wallpaper_loader.hpp"
 
 #include <plainroot/core/log.hpp>
@@ -8,9 +9,16 @@
 #include <plainroot/settings/client.h>
 #include <plainroot/toolkit/toolkit.h>
 
+#include <json-glib/json-glib.h>
+
+#include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstddef>
+#include <cstdlib>
 #include <cstdio>
+#include <filesystem>
+#include <fstream>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -35,6 +43,133 @@ class LoggingLifetime final {
 void log(plainroot_log_level_v1 level, std::string_view component,
          std::string_view message) {
   (void)plainroot::core::logging::write(level, component, message);
+}
+
+bool json_number(JsonNode* node, double* output) {
+  if (node == nullptr || output == nullptr || !JSON_NODE_HOLDS_VALUE(node))
+    return false;
+  const auto type = json_node_get_value_type(node);
+  if (!g_type_is_a(type, G_TYPE_DOUBLE) && !g_type_is_a(type, G_TYPE_INT64) &&
+      !g_type_is_a(type, G_TYPE_INT))
+    return false;
+  *output = g_type_is_a(type, G_TYPE_DOUBLE)
+                ? json_node_get_double(node)
+                : static_cast<double>(json_node_get_int(node));
+  return std::isfinite(*output);
+}
+
+bool read_theme_bundle(std::string_view id, std::string* contents) {
+  if (contents == nullptr || id.empty()) return false;
+  std::filesystem::path data_home;
+  const char* xdg_data_home = std::getenv("XDG_DATA_HOME");
+  if (xdg_data_home != nullptr && xdg_data_home[0] == '/') {
+    data_home = xdg_data_home;
+  } else {
+    const char* home = std::getenv("HOME");
+    if (home == nullptr || home[0] != '/') return false;
+    data_home = std::filesystem::path(home) / ".local" / "share";
+  }
+  std::ifstream file(data_home / "plainroot" / "appearance" / "themes" /
+                         (std::string(id) + ".json"),
+                     std::ios::binary);
+  if (!file) return false;
+  file.seekg(0, std::ios::end);
+  const auto size = file.tellg();
+  if (size <= 0 || size > 1024 * 1024) return false;
+  contents->resize(static_cast<std::size_t>(size));
+  file.seekg(0, std::ios::beg);
+  file.read(contents->data(), static_cast<std::streamsize>(contents->size()));
+  return file.good() ||
+         (file.eof() && static_cast<std::size_t>(file.gcount()) ==
+                            contents->size());
+}
+
+bool restore_selected_theme(plainroot_settings_client* settings_client,
+                            plainroot::appearance::ThemeSelection* selection) {
+  if (settings_client == nullptr || selection == nullptr) return false;
+  std::array<char, 256> id{};
+  std::array<char, 64> color_scheme{};
+  std::array<char, 512> error{};
+  if (plainroot_settings_client_get_active_theme_v1(
+          settings_client, id.data(), id.size(), error.data(), error.size()) !=
+          PLAINROOT_SETTINGS_RESULT_OK ||
+      id[0] == '\0')
+    return false;
+  error.fill('\0');
+  (void)plainroot_settings_client_get_color_scheme_v1(
+      settings_client, color_scheme.data(), color_scheme.size(), error.data(),
+      error.size());
+  if (!plainroot::appearance::parse_generated_theme_id(
+          id.data(), color_scheme.data(), selection))
+    return false;
+
+  if (selection->source != plainroot::appearance::PaletteSource::wallpaper)
+    return true;
+  std::string contents;
+  if (!read_theme_bundle(id.data(), &contents)) return true;
+  JsonParser* parser = json_parser_new();
+  if (parser == nullptr) return true;
+  GError* parse_error = nullptr;
+  const gboolean loaded = json_parser_load_from_data(
+      parser, contents.data(), static_cast<gssize>(contents.size()),
+      &parse_error);
+  if (parse_error != nullptr) g_error_free(parse_error);
+  if (!loaded) {
+    g_object_unref(parser);
+    return true;
+  }
+  JsonNode* root = json_parser_get_root(parser);
+  if (!JSON_NODE_HOLDS_OBJECT(root)) {
+    g_object_unref(parser);
+    return true;
+  }
+  JsonObject* object = json_node_get_object(root);
+  if (!json_object_has_member(object, "source_palette")) {
+    g_object_unref(parser);
+    return true;
+  }
+  JsonNode* palette_node = json_object_get_member(object, "source_palette");
+  if (!JSON_NODE_HOLDS_ARRAY(palette_node)) {
+    g_object_unref(parser);
+    return true;
+  }
+  JsonArray* palette = json_node_get_array(palette_node);
+  const auto count = std::min<std::size_t>(
+      json_array_get_length(palette),
+      plainroot::appearance::wallpaper_palette_limit);
+  for (std::size_t index = 0; index < count; ++index) {
+    JsonNode* swatch_node = json_array_get_element(palette, index);
+    if (!JSON_NODE_HOLDS_OBJECT(swatch_node)) break;
+    JsonObject* swatch = json_node_get_object(swatch_node);
+    if (!json_object_has_member(swatch, "rgb") ||
+        !json_object_has_member(swatch, "weight"))
+      break;
+    JsonNode* rgb_node = json_object_get_member(swatch, "rgb");
+    double weight = 0.0;
+    if (!JSON_NODE_HOLDS_ARRAY(rgb_node) ||
+        json_array_get_length(json_node_get_array(rgb_node)) != 3 ||
+        !json_number(json_object_get_member(swatch, "weight"), &weight) ||
+        weight < 0.0 || weight > 1.0)
+      break;
+    auto& output = selection->wallpaper_palette[index];
+    bool valid = true;
+    for (std::size_t channel = 0; channel < 3; ++channel) {
+      double value = 0.0;
+      if (!json_number(json_array_get_element(json_node_get_array(rgb_node),
+                                               channel),
+                       &value) ||
+          value < 0.0 || value > 1.0) {
+        valid = false;
+        break;
+      }
+      output.rgb[channel] = static_cast<float>(value);
+    }
+    if (!valid) break;
+    output.weight = static_cast<float>(weight);
+    selection->wallpaper_palette_size = index + 1;
+  }
+  g_object_unref(parser);
+  return true;
 }
 
 enum class ArgumentResult { ok, help, invalid };
@@ -124,6 +259,12 @@ int main(int argc, char** argv) {
 
   auto* settings_client = plainroot_settings_client_create_v1(
       message.data(), message.size());
+  plainroot::appearance::ThemeSelection initial_theme_selection{};
+  const bool has_initial_theme_selection =
+      restore_selected_theme(settings_client, &initial_theme_selection);
+  if (has_initial_theme_selection)
+    log(PLAINROOT_LOG_LEVEL_DEBUG, "theme",
+        "restored the active generated theme selection before building the window");
   std::array<char, 256> preferred_output{};
   bool has_preferred_output = false;
   const auto default_output_result = settings_client == nullptr
@@ -240,7 +381,10 @@ int main(int argc, char** argv) {
   log(PLAINROOT_LOG_LEVEL_DEBUG, "wallpaper",
       "available " + std::to_string(wallpapers.size()) + " wallpaper images");
   if (!ui.initialize(font_path, plainroot_i18n_language_tag_v1(),
-                     std::move(wallpapers), std::move(outputs), &error)) {
+                     std::move(wallpapers), std::move(outputs),
+                     has_initial_theme_selection ? &initial_theme_selection
+                                                 : nullptr,
+                     &error)) {
     log(PLAINROOT_LOG_LEVEL_ERROR, "startup", error);
     plainroot_toolkit_application_destroy(application);
     plainroot_settings_client_destroy(settings_client);
@@ -248,6 +392,13 @@ int main(int argc, char** argv) {
   }
   plainroot::appearance::WallpaperLoader wallpaper_loader(application, &ui);
   ui.set_apply_request([&ui] {
+    if (ui.selection().source ==
+            plainroot::appearance::PaletteSource::wallpaper &&
+        !ui.selected_wallpaper_palette_ready()) {
+      ui.set_apply_status(
+          tr("Choose a wallpaper matching the selected theme before applying."));
+      return;
+    }
     const auto* selected_target = ui.selected_output();
     if (selected_target == nullptr &&
         ui.selection().source == plainroot::appearance::PaletteSource::wallpaper) {

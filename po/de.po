@@ -192,6 +192,9 @@ msgstr "Erscheinungsbild angewendet."
 msgid "Apply failed; see the log."
 msgstr "Anwenden fehlgeschlagen. Weitere Informationen stehen im Protokoll."
 
+msgid "Choose a wallpaper matching the selected theme before applying."
+msgstr "Wähle vor dem Anwenden ein Hintergrundbild, das zum ausgewählten Design passt."
+
 msgid "The selected monitor has no stable output name."
 msgstr "Der ausgewählte Bildschirm hat keinen stabilen Ausgabenamen."
 

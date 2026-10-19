@@ -55,6 +55,9 @@ std::string_view profile_id(StyleProfile profile) noexcept;
 std::string_view profile_name(StyleProfile profile) noexcept;
 std::string_view palette_strategy_id(PaletteStrategy strategy) noexcept;
 std::string_view palette_strategy_name(PaletteStrategy strategy) noexcept;
+bool parse_generated_theme_id(std::string_view id,
+                              std::string_view color_scheme,
+                              ThemeSelection* selection);
 std::string generated_theme_id(const ThemeSelection& selection);
 std::string generated_theme_label(const ThemeSelection& selection);
 plainroot_ui_theme_v3 make_ui_theme(const ThemeSelection& selection);

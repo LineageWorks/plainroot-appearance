@@ -194,6 +194,9 @@ msgstr "המראה הוחל."
 msgid "Apply failed; see the log."
 msgstr "ההחלה נכשלה; יש לעיין ביומן."
 
+msgid "Choose a wallpaper matching the selected theme before applying."
+msgstr "בחרו טפט התואם לערכת הנושא שנבחרה לפני ההחלה."
+
 msgid "The selected monitor has no stable output name."
 msgstr "לצג שנבחר אין שם יציאה קבוע."
 

@@ -253,6 +253,10 @@ msgstr ""
 msgid "Apply failed; see the log."
 msgstr ""
 
+#: src/main.cpp
+msgid "Choose a wallpaper matching the selected theme before applying."
+msgstr ""
+
 #: src/main.cpp:276
 msgid "The selected monitor has no stable output name."
 msgstr ""

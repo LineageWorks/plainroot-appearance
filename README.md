@@ -14,13 +14,17 @@ The generated theme preview shows paired role colors and their WCAG contrast
 ratios. The version 4 manifest keeps the complete Material role set, sampled
 colors, and the previous accent palette field for compatibility. Nord and
 Solarized remain built-in palette sources; Default, Retro, Modern, and Compact
-are style profiles. The selected source updates the UI theme and light/dark
-contrast preview.
+are style profiles. Changing a preview updates the theme summary and light/dark
+contrast preview; it does not replace the active desktop theme until **Apply
+to desktop** is selected.
 For wallpaper sampling, choose a palette strategy: **Balanced** ranks common
 color neighborhoods with a slight saturation preference, **Dominant colors**
 prioritizes image coverage, and **Vivid colors** favors saturated regions.
 The selected strategy is part of the generated theme identity and saved
-manifest.
+manifest. At startup, Appearance restores the active generated source, profile,
+palette strategy, color mode, and saved wallpaper palette before creating its
+window. The application chrome follows the active desktop theme while the
+controls and contrast previews show the editable selection.
 One connected monitor is selected as the wallpaper apply target. Appearance
 uses the saved default output from `plainroot-settingsd` when it is connected.
 Otherwise, it falls back to the output at logical `(0, 0)`, then the first
@@ -50,9 +54,9 @@ themes leave the wallpaper unchanged. `plainroot-wallpaperd` applies wallpaper
 assignments live; its Lua output configuration remains the fallback when no
 Appearance assignment exists. The generated manifest includes a versioned
 `ui_theme` snapshot with all semantic colors, spacing, and UI metrics. Toolkit
-consumers can parse that snapshot through `plainroot-ui`; About applies the
-selected bundle at startup and responds to later ActiveTheme changes. Applying
-the same live integration to every toolkit consumer remains future work.
+windows follow the selected generated theme at startup and respond to later
+`ActiveTheme` and `ColorScheme` changes. Consumers that own a separate theme
+policy can opt out through the toolkit's manual-theme application flag.
 
 Apply also writes optional Bash and Vim integration files alongside the theme
 manifest in

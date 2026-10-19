@@ -26,9 +26,16 @@ bool AppearanceUi::initialize(const std::string& font_path,
                               const char* language_tag,
                               std::vector<WallpaperSource> wallpapers,
                               std::vector<DisplayTarget> outputs,
+                              const ThemeSelection* initial_selection,
                               std::string* error) {
   wallpapers_ = std::move(wallpapers);
   outputs_ = std::move(outputs);
+  if (initial_selection != nullptr &&
+      (initial_selection->source != PaletteSource::wallpaper ||
+       !wallpapers_.empty())) {
+    selection_ = *initial_selection;
+    has_initial_selection_ = true;
+  }
   for (std::size_t index = 0; index < outputs_.size(); ++index) {
     if (!outputs_[index].is_default) continue;
     selected_output_ = index;
@@ -163,8 +170,10 @@ bool AppearanceUi::build(std::string* error) {
         context_, tr("Wallpaper image"), length(tr("Wallpaper image")), 3,
         0.0F);
     if (!append(source_dropdown_, option, error)) return false;
-    selection_.source = PaletteSource::wallpaper;
-    selection_.wallpaper_label = wallpapers_.front().label;
+    if (!has_initial_selection_) {
+      selection_.source = PaletteSource::wallpaper;
+      selection_.wallpaper_label = wallpapers_.front().label;
+    }
   }
   if (plainroot_ui_dropdown_set_value_v1(
           source_dropdown_, static_cast<int32_t>(selection_.source)) !=
@@ -359,8 +368,12 @@ bool AppearanceUi::build(std::string* error) {
           static_cast<int32_t>(index), 0.0F);
       if (!append(pictures_list_, option, error)) return false;
     }
-    if (plainroot_ui_list_box_set_value_v1(pictures_list_, 0) !=
-            PLAINROOT_UI_RESULT_OK ||
+    const bool initial_wallpaper_is_unknown =
+        has_initial_selection_ &&
+        selection_.source == PaletteSource::wallpaper;
+    if ((!initial_wallpaper_is_unknown &&
+         plainroot_ui_list_box_set_value_v1(pictures_list_, 0) !=
+             PLAINROOT_UI_RESULT_OK) ||
         !append(root, pictures_scroll_, error)) {
       set_error(error, "unable to create the scrollable wallpaper list");
       return false;

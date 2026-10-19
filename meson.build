@@ -20,6 +20,7 @@ settings_client_dep = dependency('plainroot-settings-client', version: '>= 0.1.0
 threads_dep = dependency('threads')
 openssl_dep = dependency('openssl', version: '>= 3.0')
 absl_strings_dep = dependency('absl_strings')
+json_glib_dep = dependency('json-glib-1.0')
 
 subdir('po')
 
@@ -94,6 +95,6 @@ executable(
   include_directories: include_directories('src'),
   dependencies: [toolkit_dep, ui_dep, image_dep, core_dep,
                  i18n_dep, settings_client_dep, threads_dep, openssl_dep,
-                 mcu_dep],
+                 json_glib_dep, mcu_dep],
   install: true,
 )

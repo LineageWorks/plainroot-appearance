@@ -193,6 +193,9 @@ msgstr "Оформление применено."
 msgid "Apply failed; see the log."
 msgstr "Не удалось применить настройки. Подробности в журнале."
 
+msgid "Choose a wallpaper matching the selected theme before applying."
+msgstr "Перед применением выберите обои, соответствующие выбранной теме."
+
 msgid "The selected monitor has no stable output name."
 msgstr "У выбранного монитора нет постоянного имени выхода."
 

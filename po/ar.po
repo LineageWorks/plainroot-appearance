@@ -196,6 +196,9 @@ msgstr "طُبّق المظهر."
 msgid "Apply failed; see the log."
 msgstr "فشل التطبيق؛ راجع السجل."
 
+msgid "Choose a wallpaper matching the selected theme before applying."
+msgstr "اختر خلفية تطابق السمة المحددة قبل تطبيقها."
+
 msgid "The selected monitor has no stable output name."
 msgstr "ليس للشاشة المحددة اسم خرج ثابت."
 

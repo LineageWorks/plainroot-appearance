@@ -33,6 +33,7 @@ void AppearanceUi::choice_changed(void* user_data,
         owner.selection_.source = PaletteSource::wallpaper;
         owner.selection_.wallpaper_label =
             owner.wallpapers_[owner.selected_wallpaper_].label;
+        owner.selected_wallpaper_palette_ready_ = false;
         if (owner.wallpaper_request_)
           owner.wallpaper_request_(owner.selected_wallpaper_);
       }
@@ -45,9 +46,11 @@ void AppearanceUi::choice_changed(void* user_data,
     if (plainroot_ui_dropdown_get_value_v1(widget, &value, &has_value) ==
             PLAINROOT_UI_RESULT_OK && has_value != 0) {
       owner.selection_.palette_strategy = static_cast<PaletteStrategy>(value);
-      if (owner.selection_.source == PaletteSource::wallpaper &&
-          owner.wallpaper_request_)
-        owner.wallpaper_request_(owner.selected_wallpaper_);
+      if (owner.selection_.source == PaletteSource::wallpaper) {
+        owner.selected_wallpaper_palette_ready_ = false;
+        if (owner.wallpaper_request_)
+          owner.wallpaper_request_(owner.selected_wallpaper_);
+      }
     }
   } else if (binding->kind == ChoiceKind::output) {
     if (plainroot_ui_dropdown_get_value_v1(widget, &value, &has_value) ==
@@ -63,13 +66,9 @@ void AppearanceUi::choice_changed(void* user_data,
       owner.selection_.wallpaper_label =
           owner.wallpapers_[owner.selected_wallpaper_].label;
       owner.selection_.wallpaper_content_id.clear();
-      int32_t active_source = 0;
-      uint32_t has_active_source = 0;
-      (void)plainroot_ui_dropdown_get_value_v1(
-          owner.source_dropdown_, &active_source, &has_active_source);
+      owner.selected_wallpaper_palette_ready_ = false;
       (void)plainroot_ui_dropdown_set_value_v1(owner.source_dropdown_, 3);
-      if (has_active_source != 0 && active_source == 3 &&
-          owner.wallpaper_request_)
+      if (owner.wallpaper_request_)
         owner.wallpaper_request_(owner.selected_wallpaper_);
     }
   } else if (plainroot_ui_radio_group_get_value_v1(widget, &value,
@@ -86,16 +85,12 @@ const WallpaperSource* AppearanceUi::wallpaper(std::size_t index) const noexcept
 
 void AppearanceUi::request_selected_wallpaper() {
   if (!wallpapers_.empty() && wallpaper_request_) {
-    selection_.source = PaletteSource::wallpaper;
-    selection_.wallpaper_label = wallpapers_[selected_wallpaper_].label;
-    int32_t active_source = 0;
-    uint32_t has_active_source = 0;
-    (void)plainroot_ui_dropdown_get_value_v1(
-        source_dropdown_, &active_source, &has_active_source);
-    (void)plainroot_ui_dropdown_set_value_v1(source_dropdown_, 3);
-    update_preview();
-    if (has_active_source != 0 && active_source == 3)
-      wallpaper_request_(selected_wallpaper_);
+    if (selection_.source == PaletteSource::wallpaper &&
+        selection_.wallpaper_label.empty()) {
+      selection_.wallpaper_label = wallpapers_[selected_wallpaper_].label;
+      update_preview();
+    }
+    wallpaper_request_(selected_wallpaper_);
   }
 }
 
@@ -108,6 +103,7 @@ bool AppearanceUi::select_wallpaper_path(const std::string& path) {
     selection_.wallpaper_label = wallpapers_[index].label;
     selection_.wallpaper_content_id.clear();
     selection_.wallpaper_palette_size = 0;
+    selected_wallpaper_palette_ready_ = false;
     (void)plainroot_ui_dropdown_set_value_v1(source_dropdown_, 3);
     (void)plainroot_ui_list_box_set_value_v1(
         pictures_list_, static_cast<int32_t>(index));
@@ -128,9 +124,19 @@ void AppearanceUi::accept_wallpaper_preview(
   if (palette.strategy != selection_.palette_strategy) return;
   selection_.wallpaper_label = wallpapers_[index].label;
   if (selection_.source == PaletteSource::wallpaper) {
+    if (!selection_.wallpaper_content_id.empty() &&
+        selection_.wallpaper_content_id != palette.content_id) {
+      selected_wallpaper_palette_ready_ = false;
+      set_wallpaper_status(
+          index, tr("Preview loaded; the saved theme uses a different wallpaper."));
+      return;
+    }
     selection_.wallpaper_content_id = palette.content_id;
     selection_.wallpaper_palette = palette.colors;
     selection_.wallpaper_palette_size = palette.count;
+    selected_wallpaper_palette_ready_ = true;
+    (void)plainroot_ui_list_box_set_value_v1(
+        pictures_list_, static_cast<int32_t>(index));
     update_preview();
     const auto filename = wallpapers_[index].path.filename().string();
     // TRANSLATORS: %1$llu is the sampled color count; %2$s is the image filename.
@@ -175,8 +181,6 @@ void AppearanceUi::set_default_output_status(const std::string& message) {
 }
 
 void AppearanceUi::update_preview() {
-  const auto theme = make_ui_theme(selection_);
-  (void)plainroot_ui_context_set_theme_v3(context_, &theme);
   const auto label = generated_theme_label(selection_);
   const auto id = format(trf("Theme ID: %s"),
                          generated_theme_id(selection_).c_str());
