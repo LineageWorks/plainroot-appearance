@@ -6,9 +6,9 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: plainroot-appearance 0.1.0\n"
+"Project-Id-Version: plainroot-appearance 0.2.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-14 17:41+0300\n"
+"POT-Creation-Date: 2026-10-19 17:32+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -16,291 +16,326 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
-#: src/appearance_ui_contrast.cpp:25
+#: src/appearance_ui_contrast.cpp:28
 msgid "Primary container"
 msgstr ""
 
-#: src/appearance_ui_contrast.cpp:26
+#: src/appearance_ui_contrast.cpp:29
 msgid "Primary"
 msgstr ""
 
-#: src/appearance_ui_contrast.cpp:27
+#: src/appearance_ui_contrast.cpp:30
 msgid "Secondary"
 msgstr ""
 
-#: src/appearance_ui_contrast.cpp:28
+#: src/appearance_ui_contrast.cpp:31
 msgid "Tertiary"
 msgstr ""
 
-#: src/appearance_ui_contrast.cpp:29
+#: src/appearance_ui_contrast.cpp:32
 msgid "Error"
 msgstr ""
 
-#: src/appearance_ui_contrast.cpp:30
+#: src/appearance_ui_contrast.cpp:33
 msgid "Surface"
 msgstr ""
 
-#: src/appearance_ui_contrast.cpp:31
+#: src/appearance_ui_contrast.cpp:34
 msgid "Surface variant"
 msgstr ""
 
-#: src/appearance_ui_contrast.cpp:32
+#: src/appearance_ui_contrast.cpp:35
 msgid "Color role"
 msgstr ""
 
-#: src/appearance_ui_contrast.cpp:91
-msgid "Color role contrast"
+#: src/appearance_ui.cpp:112 src/appearance_ui.cpp:136
+#: src/appearance_ui.cpp:150 src/appearance_ui.cpp:173
+#: src/appearance_ui.cpp:189
+msgid "Unable to assemble the appearance controls."
 msgstr ""
 
-#: src/appearance_ui_contrast.cpp:92
-msgid ""
-"Light and dark palettes use Material 3 roles. Ratios show WCAG text contrast."
-msgstr ""
-
-#: src/appearance_ui_contrast.cpp:130
-#, c-format
-msgid "%1$s  Light %2$.1f:1 · Dark %3$.1f:1"
-msgstr ""
-
-#: src/appearance_ui.cpp:109 src/main.cpp:327
+#: src/appearance_ui.cpp:142 src/main.cpp:480
 msgid "PlainrootDE Appearance"
 msgstr ""
 
-#: src/appearance_ui.cpp:110
-msgid "Build a desktop theme from a palette, wallpaper, and style."
+#: src/appearance_ui.cpp:154
+msgid "Open navigation"
 msgstr ""
 
-#: src/appearance_ui.cpp:127
-msgid "Palette source"
+#: src/appearance_ui.cpp:155
+msgid "Close navigation"
 msgstr ""
 
-#: src/appearance_ui.cpp:130
-msgid "Choose a palette source"
+#: src/appearance_ui.cpp:193 src/appearance_ui.cpp:480
+msgid "Overview"
 msgstr ""
 
-#: src/appearance_ui.cpp:136
-msgid "Nord"
+#: src/appearance_ui.cpp:194
+msgid "Review your desktop appearance before applying changes."
 msgstr ""
 
-#: src/appearance_ui.cpp:137
-msgid "Solarized"
-msgstr ""
-
-#: src/appearance_ui.cpp:144
-msgid "Wallpaper image"
-msgstr ""
-
-#: src/appearance_ui.cpp:159
-msgid "Choose a palette generation strategy"
-msgstr ""
-
-#: src/appearance_ui.cpp:165 src/theme_model.cpp:54 src/theme_model.cpp:58
-msgid "Balanced"
-msgstr ""
-
-#: src/appearance_ui.cpp:166 src/theme_model.cpp:55
-msgid "Dominant colors"
-msgstr ""
-
-#: src/appearance_ui.cpp:167 src/theme_model.cpp:56
-msgid "Vivid colors"
-msgstr ""
-
-#: src/appearance_ui.cpp:181 src/appearance_ui.cpp:182
-msgid "Controls how colors are ranked when sampling wallpaper images."
-msgstr ""
-
-#: src/appearance_ui.cpp:186
-msgid "Style profile"
-msgstr ""
-
-#: src/appearance_ui.cpp:189
-msgid "Choose a style profile"
-msgstr ""
-
-#: src/appearance_ui.cpp:195 src/theme_model.cpp:35
-msgid "Default"
-msgstr ""
-
-#: src/appearance_ui.cpp:196 src/theme_model.cpp:36
-msgid "Retro"
-msgstr ""
-
-#: src/appearance_ui.cpp:197 src/theme_model.cpp:37
-msgid "Modern"
-msgstr ""
-
-#: src/appearance_ui.cpp:198 src/theme_model.cpp:38
-msgid "Compact"
-msgstr ""
-
-#: src/appearance_ui.cpp:210
-msgid "Target monitor"
-msgstr ""
-
-#: src/appearance_ui.cpp:214
-msgid "Choose a target monitor"
-msgstr ""
-
-#: src/appearance_ui.cpp:233 src/appearance_ui.cpp:234
-msgid "Set selected monitor as default"
-msgstr ""
-
-#: src/appearance_ui.cpp:237 src/appearance_ui.cpp:238
-msgid "The default monitor is saved for future sessions."
-msgstr ""
-
-#: src/appearance_ui.cpp:245
-msgid "No monitor information is available."
-msgstr ""
-
-#: src/appearance_ui.cpp:252
-msgid "Color variant"
-msgstr ""
-
-#: src/appearance_ui.cpp:259 src/theme_model.cpp:81
-msgid "Light"
-msgstr ""
-
-#: src/appearance_ui.cpp:260 src/theme_model.cpp:81
-msgid "Dark"
-msgstr ""
-
-#: src/appearance_ui.cpp:275
-msgid "Generated theme"
-msgstr ""
-
-#: src/appearance_ui.cpp:276
+#: src/appearance_ui.cpp:201
 msgid "The preview updates as you change these choices."
 msgstr ""
 
-#: src/appearance_ui.cpp:285
+#: src/appearance_ui.cpp:205
 msgid "Apply to desktop"
 msgstr ""
 
-#: src/appearance_ui.cpp:295 src/appearance_ui.cpp:296
+#: src/appearance_ui.cpp:208
 msgid "Settings are unchanged until you apply."
 msgstr ""
 
-#: src/appearance_ui.cpp:308
+#: src/appearance_ui.cpp:225 src/appearance_ui.cpp:482 src/theme_model.cpp:56
+msgid "Wallpaper"
+msgstr ""
+
+#: src/appearance_ui.cpp:226
+msgid "Choose an image and how its colors are sampled."
+msgstr ""
+
+#: src/appearance_ui.cpp:234
+msgid "Palette source"
+msgstr ""
+
+#: src/appearance_ui.cpp:237
+msgid "Choose a palette source"
+msgstr ""
+
+#: src/appearance_ui.cpp:243
+msgid "Nord"
+msgstr ""
+
+#: src/appearance_ui.cpp:244
+msgid "Solarized"
+msgstr ""
+
+#: src/appearance_ui.cpp:250
+msgid "Wallpaper image"
+msgstr ""
+
+#: src/appearance_ui.cpp:267
+msgid "Choose a palette generation strategy"
+msgstr ""
+
+#: src/appearance_ui.cpp:273 src/theme_model.cpp:92 src/theme_model.cpp:96
+msgid "Balanced"
+msgstr ""
+
+#: src/appearance_ui.cpp:274 src/theme_model.cpp:93
+msgid "Dominant colors"
+msgstr ""
+
+#: src/appearance_ui.cpp:275 src/theme_model.cpp:94
+msgid "Vivid colors"
+msgstr ""
+
+#: src/appearance_ui.cpp:288
+msgid "Controls how colors are ranked when sampling wallpaper images."
+msgstr ""
+
+#: src/appearance_ui.cpp:302
 msgid "Wallpaper preview"
 msgstr ""
 
-#: src/appearance_ui.cpp:309
+#: src/appearance_ui.cpp:305
 msgid "Loading wallpaper palette…"
 msgstr ""
 
-#: src/appearance_ui.cpp:314 src/appearance_ui.cpp:315
+#: src/appearance_ui.cpp:309
 msgid "Selected wallpaper preview"
 msgstr ""
 
-#: src/appearance_ui.cpp:321
+#: src/appearance_ui.cpp:322
 msgid "Pictures"
 msgstr ""
 
-#: src/appearance_ui.cpp:322
+#: src/appearance_ui.cpp:323
 msgid "Choose an image to sample its palette."
 msgstr ""
 
-#: src/appearance_ui.cpp:351
-msgid "No PNG or JPEG wallpapers found in Pictures or /usr/share/backgrounds."
+#: src/appearance_ui.cpp:354
+msgid "No wallpapers found."
 msgstr ""
 
-#: src/appearance_ui_selection.cpp:138
-#, c-format
-msgid "Sampled %1$llu distinct color from %2$s"
-msgid_plural "Sampled %1$llu distinct colors from %2$s"
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/appearance_ui_selection.cpp:146
-msgid "Preview loaded; select it to sample its palette."
+#: src/appearance_ui.cpp:360 src/appearance_ui.cpp:484
+msgid "Colors"
 msgstr ""
 
-#: src/appearance_ui_selection.cpp:181
-#, c-format
-msgid "Theme ID: %s"
+#: src/appearance_ui.cpp:361
+msgid "Choose a color palette and light or dark appearance."
 msgstr ""
 
-#: src/appearance_ui_selection.cpp:191
+#: src/appearance_ui.cpp:369
+msgid "Color variant"
+msgstr ""
+
+#: src/appearance_ui.cpp:376 src/theme_model.cpp:163
+msgid "Light"
+msgstr ""
+
+#: src/appearance_ui.cpp:377 src/theme_model.cpp:163
+msgid "Dark"
+msgstr ""
+
+#: src/appearance_ui.cpp:393
+msgid "Palette preview"
+msgstr ""
+
+#: src/appearance_ui.cpp:394
+msgid "Compare light and dark color palettes."
+msgstr ""
+
+#: src/appearance_ui.cpp:398 src/appearance_ui.cpp:406
+msgid "Style profile"
+msgstr ""
+
+#: src/appearance_ui.cpp:399
+msgid "Choose a visual style for your desktop."
+msgstr ""
+
+#: src/appearance_ui.cpp:409
+msgid "Choose a style profile"
+msgstr ""
+
+#: src/appearance_ui.cpp:415 src/theme_model.cpp:73
+msgid "Default"
+msgstr ""
+
+#: src/appearance_ui.cpp:416 src/theme_model.cpp:74
+msgid "Retro"
+msgstr ""
+
+#: src/appearance_ui.cpp:417 src/theme_model.cpp:75
+msgid "Modern"
+msgstr ""
+
+#: src/appearance_ui.cpp:418 src/theme_model.cpp:76
+msgid "Compact"
+msgstr ""
+
+#: src/appearance_ui.cpp:430 src/appearance_ui.cpp:439
+msgid "Target monitor"
+msgstr ""
+
+#: src/appearance_ui.cpp:431
+msgid "Choose the monitor for wallpaper and theme changes."
+msgstr ""
+
+#: src/appearance_ui.cpp:443
+msgid "Choose a target monitor"
+msgstr ""
+
+#: src/appearance_ui.cpp:462 src/appearance_ui.cpp:463
+msgid "Set selected monitor as default"
+msgstr ""
+
+#: src/appearance_ui.cpp:466
+msgid "The default monitor is saved for future sessions."
+msgstr ""
+
+#: src/appearance_ui.cpp:474
+msgid "No monitor information is available."
+msgstr ""
+
+#: src/appearance_ui.cpp:486
+msgid "Style"
+msgstr ""
+
+#: src/appearance_ui.cpp:488
+msgid "Display"
+msgstr ""
+
+#: src/appearance_ui_selection.cpp:134
+msgid "Preview loaded; the saved theme uses a different wallpaper."
+msgstr ""
+
+#: src/appearance_ui_selection.cpp:144
+msgid "Wallpaper palette ready."
+msgstr ""
+
+#: src/appearance_ui_selection.cpp:147
+msgid "Preview ready. Select Wallpaper image to use these colors."
+msgstr ""
+
+#: src/appearance_ui_selection.cpp:194
 msgid "Apply changes the wallpaper."
 msgstr ""
 
-#: src/appearance_ui_selection.cpp:192
+#: src/appearance_ui_selection.cpp:195
 msgid "Apply keeps the wallpaper."
 msgstr ""
 
-#: src/main.cpp:50 src/main.cpp:54
+#: src/main.cpp:185 src/main.cpp:189
 msgid "Usage: plainroot-appearance [--debug] [FONT_PATH]"
 msgstr ""
 
-#: src/main.cpp:165
+#: src/main.cpp:308
 #, c-format
 msgid "Display %u"
 msgstr ""
 
-#: src/main.cpp:252
-msgid "No monitor is available."
-msgstr ""
-
-#: src/main.cpp:266
-msgid "Appearance applied."
-msgstr ""
-
-#: src/main.cpp:267
-msgid "Apply failed; see the log."
-msgstr ""
-
-#: src/main.cpp
+#: src/main.cpp:399
 msgid "Choose a wallpaper matching the selected theme before applying."
 msgstr ""
 
-#: src/main.cpp:276
+#: src/main.cpp:405
+msgid "No monitor is available."
+msgstr ""
+
+#: src/main.cpp:419
+msgid "Appearance applied."
+msgstr ""
+
+#: src/main.cpp:420
+msgid "Apply failed; see the log."
+msgstr ""
+
+#: src/main.cpp:429
 msgid "The selected monitor has no stable output name."
 msgstr ""
 
-#: src/main.cpp:290
+#: src/main.cpp:440
+msgid "settings service is unavailable"
+msgstr ""
+
+#: src/main.cpp:443
 #, c-format
 msgid "Unable to save default monitor: %s"
 msgstr ""
 
-#: src/main.cpp:306
+#: src/main.cpp:459
 #, c-format
 msgid "Default monitor and palette source saved: %s"
 msgstr ""
 
-#: src/main.cpp:310
+#: src/main.cpp:463
 msgid "Default monitor saved, but its assigned wallpaper could not be loaded."
 msgstr ""
 
-#: src/main.cpp:314
+#: src/main.cpp:467
 msgid ""
 "Default monitor saved; it has no assigned wallpaper. Choose a palette image."
 msgstr ""
 
-#: src/main.cpp:317
+#: src/main.cpp:470
 msgid "Default monitor saved, but its wallpaper assignment could not be read."
 msgstr ""
 
-#: src/theme_model.cpp:16
+#: src/theme_model.cpp:54
 msgid "Nord palette"
 msgstr ""
 
-#: src/theme_model.cpp:17
+#: src/theme_model.cpp:55
 msgid "Solarized palette"
 msgstr ""
 
-#: src/theme_model.cpp:18
-msgid "Wallpaper"
-msgstr ""
-
-#: src/theme_model.cpp:20
+#: src/theme_model.cpp:58
 msgid "Unknown palette"
 msgstr ""
 
-#: src/theme_model.cpp:40
+#: src/theme_model.cpp:78
 msgid "Unknown"
 msgstr ""
 
@@ -321,6 +356,10 @@ msgstr ""
 msgid "Wallpaper decoding failed."
 msgstr ""
 
-#: src/wallpaper_loader.cpp:208
-msgid "Unable to upload wallpaper."
+#: src/wallpaper_loader.cpp:187
+msgid "Unable to load wallpaper preview."
+msgstr ""
+
+#: src/wallpaper_loader.cpp:209
+msgid "Unable to upload wallpaper preview."
 msgstr ""

@@ -368,7 +368,7 @@ int main(int argc, char** argv) {
       if (assigned_wallpaper[0] == '\0') continue;
       if (plainroot::appearance::include_assigned_wallpaper(
               &wallpapers, assigned_wallpaper.data(), output.is_default)) {
-        log(PLAINROOT_LOG_LEVEL_INFO, "wallpaper",
+        log(PLAINROOT_LOG_LEVEL_DEBUG, "wallpaper",
             std::string(output.is_default ? "using the default monitor's assigned wallpaper: "
                                           : "added an assigned monitor wallpaper: ") +
                 assigned_wallpaper.data());
@@ -479,7 +479,7 @@ int main(int argc, char** argv) {
   window_options.struct_size = sizeof(window_options);
   window_options.title = tr("PlainrootDE Appearance");
   window_options.app_id = "org.plainroot.plainroot.appearance";
-  window_options.initial_width = 640;
+  window_options.initial_width = 1024;
   window_options.initial_height = 760;
   window_options.minimum_width = 420;
   window_options.minimum_height = 420;
@@ -493,6 +493,15 @@ int main(int argc, char** argv) {
           application, &window_options, nullptr, nullptr, &window,
           message.data(), message.size()) != PLAINROOT_TOOLKIT_RESULT_OK) {
     log(PLAINROOT_LOG_LEVEL_ERROR, "window", message.data());
+    plainroot_toolkit_application_destroy(application);
+    plainroot_settings_client_destroy(settings_client);
+    return 1;
+  }
+  if (plainroot_toolkit_navigation_host_attach_window_v1(
+          ui.navigation_host(), window) != PLAINROOT_TOOLKIT_RESULT_OK) {
+    log(PLAINROOT_LOG_LEVEL_ERROR, "window",
+        "unable to attach the appearance navigation host");
+    plainroot_toolkit_window_destroy(window);
     plainroot_toolkit_application_destroy(application);
     plainroot_settings_client_destroy(settings_client);
     return 1;

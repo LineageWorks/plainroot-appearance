@@ -41,6 +41,9 @@ class AppearanceUi final {
                   const ThemeSelection* initial_selection,
                   std::string* error);
   plainroot_ui_context* context() const noexcept { return context_; }
+  plainroot_toolkit_navigation_host* navigation_host() const noexcept {
+    return navigation_host_;
+  }
   void set_wallpaper_request(
       std::function<void(std::size_t)> request) {
     wallpaper_request_ = std::move(request);
@@ -109,10 +112,13 @@ class AppearanceUi final {
   bool append(plainroot_ui_widget* parent, plainroot_ui_widget* child,
               std::string* error);
   bool add_heading(plainroot_ui_widget* parent, const char* title,
-                   const char* description, std::string* error);
-  bool build_contrast_previews(plainroot_ui_widget* parent, std::string* error);
+                   const char* description, std::string* error,
+                   uint32_t typography = PLAINROOT_UI_LABEL_TITLE_MEDIUM);
+  bool add_page(plainroot_ui_widget* page, uint32_t id, const char* label,
+                uint32_t icon, std::string* error);
+  bool build_color_previews(plainroot_ui_widget* parent, std::string* error);
   void update_preview();
-  void update_contrast_previews();
+  void update_color_previews();
 
   std::vector<WallpaperSource> wallpapers_;
   std::vector<DisplayTarget> outputs_;
@@ -121,12 +127,11 @@ class AppearanceUi final {
   std::function<void()> apply_request_;
   std::function<void()> default_output_request_;
   plainroot_ui_context* context_ = nullptr;
-  plainroot_toolkit_app_bar* app_bar_ = nullptr;
+  plainroot_toolkit_navigation_host* navigation_host_ = nullptr;
   plainroot_ui_widget* source_dropdown_ = nullptr;
   plainroot_ui_widget* profile_dropdown_ = nullptr;
   plainroot_ui_widget* palette_strategy_dropdown_ = nullptr;
   plainroot_ui_widget* output_dropdown_ = nullptr;
-  plainroot_ui_widget* output_summary_ = nullptr;
   plainroot_ui_widget* default_output_status_ = nullptr;
   plainroot_ui_widget* apply_status_ = nullptr;
   plainroot_ui_widget* variants_ = nullptr;
@@ -135,8 +140,8 @@ class AppearanceUi final {
   plainroot_ui_widget* wallpaper_preview_ = nullptr;
   plainroot_ui_widget* wallpaper_status_ = nullptr;
   plainroot_ui_widget* theme_name_ = nullptr;
-  plainroot_ui_widget* theme_id_ = nullptr;
-  std::array<ContrastPreview, 7> contrast_previews_{};
+  plainroot_ui_widget* theme_summary_ = nullptr;
+  std::array<ContrastPreview, 7> color_previews_{};
   std::size_t selected_wallpaper_ = 0;
   std::size_t selected_output_ = 0;
   bool has_initial_selection_ = false;

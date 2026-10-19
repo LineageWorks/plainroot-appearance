@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: plainroot-appearance 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-14 17:41+0300\n"
+"POT-Creation-Date: 2026-10-19 17:32+0300\n"
 "PO-Revision-Date: 2026-10-14 17:41+0300\n"
 "Last-Translator: PlainrootDE contributors\n"
 "Language-Team: Russian\n"
@@ -14,238 +14,400 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
 
+#: src/appearance_ui_contrast.cpp:28
 msgid "Primary container"
 msgstr "Основной контейнер"
 
+#: src/appearance_ui_contrast.cpp:29
 msgid "Primary"
 msgstr "Основной"
 
+#: src/appearance_ui_contrast.cpp:30
 msgid "Secondary"
 msgstr "Вторичный"
 
+#: src/appearance_ui_contrast.cpp:31
 msgid "Tertiary"
 msgstr "Третичный"
 
+#: src/appearance_ui_contrast.cpp:32
 msgid "Error"
 msgstr "Ошибка"
 
+#: src/appearance_ui_contrast.cpp:33
 msgid "Surface"
 msgstr "Поверхность"
 
+#: src/appearance_ui_contrast.cpp:34
 msgid "Surface variant"
 msgstr "Вариант поверхности"
 
+#: src/appearance_ui_contrast.cpp:35
 msgid "Color role"
 msgstr "Цветовая роль"
 
-msgid "Color role contrast"
-msgstr "Контраст цветовых ролей"
+#: src/appearance_ui.cpp:112 src/appearance_ui.cpp:136
+#: src/appearance_ui.cpp:150 src/appearance_ui.cpp:173
+#: src/appearance_ui.cpp:189
+msgid "Unable to assemble the appearance controls."
+msgstr "Не удалось создать элементы управления оформлением."
 
-msgid "Light and dark palettes use Material 3 roles. Ratios show WCAG text contrast."
-msgstr "Светлая и тёмная палитры используют роли Material 3. Значения показывают контраст текста по WCAG."
-
-#, c-format
-msgid "%1$s  Light %2$.1f:1 · Dark %3$.1f:1"
-msgstr "%1$s  Светлая %2$.1f:1 · Тёмная %3$.1f:1"
-
+#: src/appearance_ui.cpp:142 src/main.cpp:480
 msgid "PlainrootDE Appearance"
 msgstr "Оформление PlainrootDE"
 
-msgid "Build a desktop theme from a palette, wallpaper, and style."
-msgstr "Создайте тему рабочего стола на основе палитры, обоев и стиля."
+#: src/appearance_ui.cpp:154
+msgid "Open navigation"
+msgstr "Открыть навигацию"
 
-msgid "Palette source"
-msgstr "Источник палитры"
+#: src/appearance_ui.cpp:155
+msgid "Close navigation"
+msgstr "Закрыть навигацию"
 
-msgid "Choose a palette source"
-msgstr "Выберите источник палитры"
+#: src/appearance_ui.cpp:193 src/appearance_ui.cpp:480
+msgid "Overview"
+msgstr "Обзор"
 
-msgid "Nord"
-msgstr "Nord"
+#: src/appearance_ui.cpp:194
+msgid "Review your desktop appearance before applying changes."
+msgstr "Просмотрите оформление рабочего стола перед применением изменений."
 
-msgid "Solarized"
-msgstr "Solarized"
-
-msgid "Wallpaper image"
-msgstr "Изображение обоев"
-
-msgid "Choose a palette generation strategy"
-msgstr "Выберите способ создания палитры"
-
-msgid "Balanced"
-msgstr "Сбалансированный"
-
-msgid "Dominant colors"
-msgstr "Преобладающие цвета"
-
-msgid "Vivid colors"
-msgstr "Яркие цвета"
-
-msgid "Controls how colors are ranked when sampling wallpaper images."
-msgstr "Определяет приоритет цветов при анализе изображений обоев."
-
-msgid "Style profile"
-msgstr "Стиль оформления"
-
-msgid "Choose a style profile"
-msgstr "Выберите стиль оформления"
-
-msgid "Default"
-msgstr "По умолчанию"
-
-msgid "Retro"
-msgstr "Ретро"
-
-msgid "Modern"
-msgstr "Современный"
-
-msgid "Compact"
-msgstr "Компактный"
-
-msgid "Target monitor"
-msgstr "Целевой монитор"
-
-msgid "Choose a target monitor"
-msgstr "Выберите целевой монитор"
-
-msgid "Set selected monitor as default"
-msgstr "Сделать выбранный монитор основным"
-
-msgid "The default monitor is saved for future sessions."
-msgstr "Основной монитор сохраняется для следующих сеансов."
-
-msgid "No monitor information is available."
-msgstr "Информация о мониторах недоступна."
-
-msgid "Color variant"
-msgstr "Цветовой вариант"
-
-msgid "Light"
-msgstr "Светлый"
-
-msgid "Dark"
-msgstr "Тёмный"
-
-msgid "Generated theme"
-msgstr "Созданная тема"
-
+#: src/appearance_ui.cpp:201
 msgid "The preview updates as you change these choices."
 msgstr "Предпросмотр обновляется при изменении параметров."
 
+#: src/appearance_ui.cpp:205
 msgid "Apply to desktop"
 msgstr "Применить к рабочему столу"
 
+#: src/appearance_ui.cpp:208
 msgid "Settings are unchanged until you apply."
 msgstr "Настройки не изменятся, пока вы их не примените."
 
+#: src/appearance_ui.cpp:225 src/appearance_ui.cpp:482 src/theme_model.cpp:56
+msgid "Wallpaper"
+msgstr "Обои"
+
+#: src/appearance_ui.cpp:226
+msgid "Choose an image and how its colors are sampled."
+msgstr "Выберите изображение и способ извлечения цветов."
+
+#: src/appearance_ui.cpp:234
+msgid "Palette source"
+msgstr "Источник палитры"
+
+#: src/appearance_ui.cpp:237
+msgid "Choose a palette source"
+msgstr "Выберите источник палитры"
+
+#: src/appearance_ui.cpp:243
+msgid "Nord"
+msgstr "Nord"
+
+#: src/appearance_ui.cpp:244
+msgid "Solarized"
+msgstr "Solarized"
+
+#: src/appearance_ui.cpp:250
+msgid "Wallpaper image"
+msgstr "Изображение обоев"
+
+#: src/appearance_ui.cpp:267
+msgid "Choose a palette generation strategy"
+msgstr "Выберите способ создания палитры"
+
+#: src/appearance_ui.cpp:273 src/theme_model.cpp:92 src/theme_model.cpp:96
+msgid "Balanced"
+msgstr "Сбалансированный"
+
+#: src/appearance_ui.cpp:274 src/theme_model.cpp:93
+msgid "Dominant colors"
+msgstr "Преобладающие цвета"
+
+#: src/appearance_ui.cpp:275 src/theme_model.cpp:94
+msgid "Vivid colors"
+msgstr "Яркие цвета"
+
+#: src/appearance_ui.cpp:288
+msgid "Controls how colors are ranked when sampling wallpaper images."
+msgstr "Определяет приоритет цветов при анализе изображений обоев."
+
+#: src/appearance_ui.cpp:302
 msgid "Wallpaper preview"
 msgstr "Предпросмотр обоев"
 
+#: src/appearance_ui.cpp:305
 msgid "Loading wallpaper palette…"
 msgstr "Загрузка палитры обоев…"
 
+#: src/appearance_ui.cpp:309
 msgid "Selected wallpaper preview"
 msgstr "Предпросмотр выбранных обоев"
 
+#: src/appearance_ui.cpp:322
 msgid "Pictures"
 msgstr "Изображения"
 
+#: src/appearance_ui.cpp:323
 msgid "Choose an image to sample its palette."
 msgstr "Выберите изображение, чтобы получить его палитру."
 
-msgid "No PNG or JPEG wallpapers found in Pictures or /usr/share/backgrounds."
-msgstr "В каталоге Pictures или /usr/share/backgrounds не найдены обои PNG или JPEG."
+#: src/appearance_ui.cpp:354
+msgid "No wallpapers found."
+msgstr "Обои не найдены."
 
-msgid "Sampled %1$llu distinct color from %2$s"
-msgid_plural "Sampled %1$llu distinct colors from %2$s"
-msgstr[0] "Из %2$s извлечён %1$llu отдельный цвет"
-msgstr[1] "Из %2$s извлечено %1$llu отдельных цвета"
-msgstr[2] "Из %2$s извлечено %1$llu отдельных цветов"
+#: src/appearance_ui.cpp:360 src/appearance_ui.cpp:484
+msgid "Colors"
+msgstr "Цвета"
 
-msgid "Preview loaded; select it to sample its palette."
-msgstr "Предпросмотр загружен. Выберите изображение, чтобы получить его палитру."
+#: src/appearance_ui.cpp:361
+msgid "Choose a color palette and light or dark appearance."
+msgstr "Выберите палитру и светлый или тёмный вариант оформления."
 
-#, c-format
-msgid "Theme ID: %s"
-msgstr "Идентификатор темы: %s"
+#: src/appearance_ui.cpp:369
+msgid "Color variant"
+msgstr "Цветовой вариант"
 
+#: src/appearance_ui.cpp:376 src/theme_model.cpp:163
+msgid "Light"
+msgstr "Светлый"
+
+#: src/appearance_ui.cpp:377 src/theme_model.cpp:163
+msgid "Dark"
+msgstr "Тёмный"
+
+#: src/appearance_ui.cpp:393
+msgid "Palette preview"
+msgstr "Предпросмотр палитры"
+
+#: src/appearance_ui.cpp:394
+msgid "Compare light and dark color palettes."
+msgstr "Сравните светлую и тёмную палитры."
+
+#: src/appearance_ui.cpp:398 src/appearance_ui.cpp:406
+msgid "Style profile"
+msgstr "Стиль оформления"
+
+#: src/appearance_ui.cpp:399
+msgid "Choose a visual style for your desktop."
+msgstr "Выберите визуальный стиль рабочего стола."
+
+#: src/appearance_ui.cpp:409
+msgid "Choose a style profile"
+msgstr "Выберите стиль оформления"
+
+#: src/appearance_ui.cpp:415 src/theme_model.cpp:73
+msgid "Default"
+msgstr "По умолчанию"
+
+#: src/appearance_ui.cpp:416 src/theme_model.cpp:74
+msgid "Retro"
+msgstr "Ретро"
+
+#: src/appearance_ui.cpp:417 src/theme_model.cpp:75
+msgid "Modern"
+msgstr "Современный"
+
+#: src/appearance_ui.cpp:418 src/theme_model.cpp:76
+msgid "Compact"
+msgstr "Компактный"
+
+#: src/appearance_ui.cpp:430 src/appearance_ui.cpp:439
+msgid "Target monitor"
+msgstr "Целевой монитор"
+
+#: src/appearance_ui.cpp:431
+msgid "Choose the monitor for wallpaper and theme changes."
+msgstr "Выберите монитор для изменения обоев и темы."
+
+#: src/appearance_ui.cpp:443
+msgid "Choose a target monitor"
+msgstr "Выберите целевой монитор"
+
+#: src/appearance_ui.cpp:462 src/appearance_ui.cpp:463
+msgid "Set selected monitor as default"
+msgstr "Сделать выбранный монитор основным"
+
+#: src/appearance_ui.cpp:466
+msgid "The default monitor is saved for future sessions."
+msgstr "Основной монитор сохраняется для следующих сеансов."
+
+#: src/appearance_ui.cpp:474
+msgid "No monitor information is available."
+msgstr "Информация о мониторах недоступна."
+
+#: src/appearance_ui.cpp:486
+msgid "Style"
+msgstr "Стиль"
+
+#: src/appearance_ui.cpp:488
+msgid "Display"
+msgstr "Монитор"
+
+#: src/appearance_ui_selection.cpp:134
+msgid "Preview loaded; the saved theme uses a different wallpaper."
+msgstr "Предпросмотр загружен; в сохранённой теме используются другие обои."
+
+#: src/appearance_ui_selection.cpp:144
+msgid "Wallpaper palette ready."
+msgstr "Палитра обоев готова."
+
+#: src/appearance_ui_selection.cpp:147
+msgid "Preview ready. Select Wallpaper image to use these colors."
+msgstr ""
+"Предпросмотр готов. Выберите «Изображение обоев», чтобы использовать эти "
+"цвета."
+
+#: src/appearance_ui_selection.cpp:194
 msgid "Apply changes the wallpaper."
 msgstr "При применении обои будут изменены."
 
+#: src/appearance_ui_selection.cpp:195
 msgid "Apply keeps the wallpaper."
 msgstr "При применении обои останутся без изменений."
 
+#: src/main.cpp:185 src/main.cpp:189
 msgid "Usage: plainroot-appearance [--debug] [FONT_PATH]"
 msgstr "Использование: plainroot-appearance [--debug] [FONT_PATH]"
 
+#: src/main.cpp:308
 #, c-format
 msgid "Display %u"
 msgstr "Экран %u"
 
-msgid "No monitor is available."
-msgstr "Монитор недоступен."
-
-msgid "Appearance applied."
-msgstr "Оформление применено."
-
-msgid "Apply failed; see the log."
-msgstr "Не удалось применить настройки. Подробности в журнале."
-
+#: src/main.cpp:399
 msgid "Choose a wallpaper matching the selected theme before applying."
 msgstr "Перед применением выберите обои, соответствующие выбранной теме."
 
+#: src/main.cpp:405
+msgid "No monitor is available."
+msgstr "Монитор недоступен."
+
+#: src/main.cpp:419
+msgid "Appearance applied."
+msgstr "Оформление применено."
+
+#: src/main.cpp:420
+msgid "Apply failed; see the log."
+msgstr "Не удалось применить настройки. Подробности в журнале."
+
+#: src/main.cpp:429
 msgid "The selected monitor has no stable output name."
 msgstr "У выбранного монитора нет постоянного имени выхода."
 
+#: src/main.cpp:440
+msgid "settings service is unavailable"
+msgstr "Служба настроек недоступна."
+
+#: src/main.cpp:443
 #, c-format
 msgid "Unable to save default monitor: %s"
 msgstr "Не удалось сохранить основной монитор: %s"
 
-msgid "settings service is unavailable"
-msgstr "Служба настроек недоступна."
-
+#: src/main.cpp:459
 #, c-format
 msgid "Default monitor and palette source saved: %s"
 msgstr "Основной монитор и источник палитры сохранены: %s"
 
+#: src/main.cpp:463
 msgid "Default monitor saved, but its assigned wallpaper could not be loaded."
-msgstr "Основной монитор сохранён, но не удалось загрузить назначенные ему обои."
+msgstr ""
+"Основной монитор сохранён, но не удалось загрузить назначенные ему обои."
 
-msgid "Default monitor saved; it has no assigned wallpaper. Choose a palette image."
-msgstr "Основной монитор сохранён, но для него не назначены обои. Выберите изображение для палитры."
+#: src/main.cpp:467
+msgid ""
+"Default monitor saved; it has no assigned wallpaper. Choose a palette image."
+msgstr ""
+"Основной монитор сохранён, но для него не назначены обои. Выберите "
+"изображение для палитры."
 
+#: src/main.cpp:470
 msgid "Default monitor saved, but its wallpaper assignment could not be read."
 msgstr "Основной монитор сохранён, но не удалось прочитать назначение обоев."
 
+#: src/theme_model.cpp:54
 msgid "Nord palette"
 msgstr "Палитра Nord"
 
+#: src/theme_model.cpp:55
 msgid "Solarized palette"
 msgstr "Палитра Solarized"
 
-msgid "Wallpaper"
-msgstr "Обои"
-
+#: src/theme_model.cpp:58
 msgid "Unknown palette"
 msgstr "Неизвестная палитра"
 
+#: src/theme_model.cpp:78
 msgid "Unknown"
 msgstr "Неизвестно"
 
+#: src/wallpaper_catalog.cpp:94 src/wallpaper_catalog.cpp:106
 #, c-format
 msgid "Assigned monitor wallpaper · %s"
 msgstr "Обои монитора · %s"
 
+#: src/wallpaper_loader.cpp:39
 msgid "Loading wallpaper preview and palette…"
 msgstr "Загрузка предпросмотра обоев и палитры…"
 
+#: src/wallpaper_loader.cpp:54
 msgid "Unable to start wallpaper decoding."
 msgstr "Не удалось начать декодирование обоев."
 
+#: src/wallpaper_loader.cpp:164 src/wallpaper_loader.cpp:167
 msgid "Wallpaper decoding failed."
 msgstr "Не удалось декодировать обои."
 
-msgid "Unable to upload wallpaper."
-msgstr "Не удалось загрузить обои в графический ресурс."
+#: src/wallpaper_loader.cpp:187
+msgid "Unable to load wallpaper preview."
+msgstr "Не удалось загрузить предпросмотр обоев."
+
+#: src/wallpaper_loader.cpp:209
+msgid "Unable to upload wallpaper preview."
+msgstr "Не удалось загрузить предпросмотр обоев в графический ресурс."
+
+#~ msgid "Color role contrast"
+#~ msgstr "Контраст цветовых ролей"
+
+#~ msgid ""
+#~ "Light and dark palettes use Material 3 roles. Ratios show WCAG text "
+#~ "contrast."
+#~ msgstr ""
+#~ "Светлая и тёмная палитры используют роли Material 3. Значения показывают "
+#~ "контраст текста по WCAG."
+
+#, c-format
+#~ msgid "%1$s  Light %2$.1f:1 · Dark %3$.1f:1"
+#~ msgstr "%1$s  Светлая %2$.1f:1 · Тёмная %3$.1f:1"
+
+#~ msgid "Build a desktop theme from a palette, wallpaper, and style."
+#~ msgstr "Создайте тему рабочего стола на основе палитры, обоев и стиля."
+
+#~ msgid "Generated theme"
+#~ msgstr "Созданная тема"
+
+#~ msgid ""
+#~ "No PNG or JPEG wallpapers found in Pictures or /usr/share/backgrounds."
+#~ msgstr ""
+#~ "В каталоге Pictures или /usr/share/backgrounds не найдены обои PNG или "
+#~ "JPEG."
+
+#~ msgid "Sampled %1$llu distinct color from %2$s"
+#~ msgid_plural "Sampled %1$llu distinct colors from %2$s"
+#~ msgstr[0] "Из %2$s извлечён %1$llu отдельный цвет"
+#~ msgstr[1] "Из %2$s извлечено %1$llu отдельных цвета"
+#~ msgstr[2] "Из %2$s извлечено %1$llu отдельных цветов"
+
+#~ msgid "Preview loaded; select it to sample its palette."
+#~ msgstr ""
+#~ "Предпросмотр загружен. Выберите изображение, чтобы получить его палитру."
+
+#, c-format
+#~ msgid "Theme ID: %s"
+#~ msgstr "Идентификатор темы: %s"
+
+#~ msgid "Unable to upload wallpaper."
+#~ msgstr "Не удалось загрузить обои в графический ресурс."

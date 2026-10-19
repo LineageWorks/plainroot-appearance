@@ -183,7 +183,8 @@ void WallpaperLoader::apply(LoadedImage& result) {
       ui_->selected_wallpaper() != result.index)
     return;
   if (!result.error.empty()) {
-    ui_->set_wallpaper_status(result.index, result.error);
+    ui_->set_wallpaper_status(result.index,
+                              tr("Unable to load wallpaper preview."));
     return;
   }
 
@@ -205,9 +206,17 @@ void WallpaperLoader::apply(LoadedImage& result) {
         PLAINROOT_LOG_LEVEL_ERROR, "wallpaper",
         error[0] == '\0' ? "unable to upload wallpaper preview" : error.data());
     ui_->set_wallpaper_status(
-        result.index, error[0] == '\0' ? tr("Unable to upload wallpaper.")
-                                        : error.data());
+        result.index, tr("Unable to upload wallpaper preview."));
     return;
+  }
+  if (const auto* source = ui_->wallpaper(result.index); source != nullptr) {
+    const auto message =
+        "sampled " + std::to_string(result.palette.count) +
+        " colors from " + source->path.string() +
+        " strategy=" + std::string(palette_strategy_id(result.palette.strategy)) +
+        " content_id=" + result.palette.content_id;
+    (void)plainroot::core::logging::write(PLAINROOT_LOG_LEVEL_DEBUG, "wallpaper",
+                                          message);
   }
   ui_->accept_wallpaper_preview(result.index, preview_image_, result.width,
                                 result.height, result.palette);

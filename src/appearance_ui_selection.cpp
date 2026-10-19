@@ -1,6 +1,8 @@
 #include "appearance_ui.hpp"
 #include "i18n.hpp"
 
+#include <plainroot/core/log.hpp>
+
 #include <filesystem>
 #include <string>
 
@@ -139,18 +141,11 @@ void AppearanceUi::accept_wallpaper_preview(
     (void)plainroot_ui_list_box_set_value_v1(
         pictures_list_, static_cast<int32_t>(index));
     update_preview();
-    const auto filename = wallpapers_[index].path.filename().string();
-    // TRANSLATORS: %1$llu is the sampled color count; %2$s is the image filename.
-    const char* pattern = plainroot_i18n_ngettext_v1(
-        "plainroot-appearance", "Sampled %1$llu distinct color from %2$s",
-        "Sampled %1$llu distinct colors from %2$s", palette.count);
-    const auto message = format(pattern,
-                                static_cast<unsigned long long>(palette.count),
-                                filename.c_str());
-    set_wallpaper_status(index, message);
+    set_wallpaper_status(index, tr("Wallpaper palette ready."));
   } else {
-    set_wallpaper_status(index,
-                         tr("Preview loaded; select it to sample its palette."));
+    set_wallpaper_status(
+        index,
+        tr("Preview ready. Select Wallpaper image to use these colors."));
   }
 }
 
@@ -191,22 +186,30 @@ void AppearanceUi::update_preview() {
   }
 
   const auto label = generated_theme_label(selection_);
-  const auto id = format(trf("Theme ID: %s"),
-                         generated_theme_id(selection_).c_str());
-  if (theme_name_ != nullptr && theme_id_ != nullptr) {
+  if (theme_name_ != nullptr) {
     (void)plainroot_ui_widget_set_text_v1(theme_name_, label.c_str(),
                                         static_cast<uint32_t>(label.size()));
-    (void)plainroot_ui_widget_set_text_v1(theme_id_, id.c_str(),
-                                        static_cast<uint32_t>(id.size()));
   }
-  if (output_summary_ != nullptr && selected_output_ < outputs_.size()) {
-    const std::string summary = selection_.source == PaletteSource::wallpaper
+  if (theme_summary_ != nullptr) {
+    const char* summary = selection_.source == PaletteSource::wallpaper
         ? tr("Apply changes the wallpaper.")
         : tr("Apply keeps the wallpaper.");
     (void)plainroot_ui_widget_set_text_v1(
-        output_summary_, summary.c_str(), static_cast<uint32_t>(summary.size()));
+        theme_summary_, summary,
+        static_cast<uint32_t>(std::char_traits<char>::length(summary)));
   }
-  update_contrast_previews();
+  const auto id = generated_theme_id(selection_);
+  const std::string debug_message =
+      "preview selection id=" + id +
+      " source=" + std::string(source_id(selection_.source)) +
+      " profile=" + std::string(profile_id(selection_.profile)) +
+      " palette_strategy=" +
+      std::string(palette_strategy_id(selection_.palette_strategy)) +
+      " variant=" +
+      (selection_.variant == ColorVariant::light ? "light" : "dark");
+  (void)plainroot::core::logging::write(PLAINROOT_LOG_LEVEL_DEBUG, "theme",
+                                        debug_message);
+  update_color_previews();
 }
 
 }  // namespace plainroot::appearance

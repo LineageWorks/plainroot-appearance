@@ -3,7 +3,10 @@
 
 #include "theme_contrast.hpp"
 
+#include <plainroot/core/log.hpp>
+
 #include <algorithm>
+#include <string>
 
 namespace plainroot::appearance {
 namespace {
@@ -31,6 +34,13 @@ const char* pair_name(std::size_t index) {
     case 6: return tr("Surface variant");
     default: return tr("Color role");
   }
+}
+
+const char* pair_key(std::size_t index) {
+  constexpr const char* keys[] = {
+      "primary_container", "primary", "secondary", "tertiary", "error",
+      "surface", "surface_variant"};
+  return index < std::size(keys) ? keys[index] : "unknown";
 }
 
 void copy_color(const plainroot_ui_theme_v3& theme, uint32_t role,
@@ -86,14 +96,10 @@ bool emit_sample(plainroot_render_command_list_v2* commands, float x, float y,
 
 }  // namespace
 
-bool AppearanceUi::build_contrast_previews(plainroot_ui_widget* parent,
-                                           std::string* error) {
-  if (!add_heading(parent, tr("Color role contrast"),
-                   tr("Light and dark palettes use Material 3 roles. Ratios show WCAG text contrast."),
-                   error))
-    return false;
-  for (std::size_t index = 0; index < contrast_previews_.size(); ++index) {
-    auto& preview = contrast_previews_[index];
+bool AppearanceUi::build_color_previews(plainroot_ui_widget* parent,
+                                        std::string* error) {
+  for (std::size_t index = 0; index < color_previews_.size(); ++index) {
+    auto& preview = color_previews_[index];
     preview.background_role = kPairs[index][0];
     preview.foreground_role = kPairs[index][1];
     preview.label = plainroot_ui_label_create_v1(
@@ -108,7 +114,7 @@ bool AppearanceUi::build_contrast_previews(plainroot_ui_widget* parent,
   return true;
 }
 
-void AppearanceUi::update_contrast_previews() {
+void AppearanceUi::update_color_previews() {
   auto light_selection = selection_;
   light_selection.variant = ColorVariant::light;
   auto dark_selection = selection_;
@@ -116,8 +122,8 @@ void AppearanceUi::update_contrast_previews() {
   const auto light = make_ui_theme(light_selection);
   const auto dark = make_ui_theme(dark_selection);
 
-  for (std::size_t index = 0; index < contrast_previews_.size(); ++index) {
-    auto& preview = contrast_previews_[index];
+  for (std::size_t index = 0; index < color_previews_.size(); ++index) {
+    auto& preview = color_previews_[index];
     copy_color(light, preview.background_role, &preview.light_background);
     copy_color(light, preview.foreground_role, &preview.light_foreground);
     copy_color(dark, preview.background_role, &preview.dark_background);
@@ -127,10 +133,15 @@ void AppearanceUi::update_contrast_previews() {
         preview.light_foreground.data(), preview.light_background.data());
     const double dark_ratio = wcag_contrast_ratio(
         preview.dark_foreground.data(), preview.dark_background.data());
-    const auto value = format(trf("%1$s  Light %2$.1f:1 · Dark %3$.1f:1"),
-                              pair_name(index), light_ratio, dark_ratio);
+    const auto value = std::string(pair_name(index));
     (void)plainroot_ui_widget_set_text_v1(
         preview.label, value.c_str(), static_cast<uint32_t>(value.size()));
+    const auto debug_message =
+        std::string("contrast role=") + pair_key(index) +
+        " light=" + std::to_string(light_ratio) +
+        " dark=" + std::to_string(dark_ratio);
+    (void)plainroot::core::logging::write(PLAINROOT_LOG_LEVEL_DEBUG, "theme",
+                                          debug_message);
   }
 }
 
