@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: plainroot-appearance 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-19 17:43+0300\n"
+"POT-Creation-Date: 2026-10-19 17:55+0300\n"
 "PO-Revision-Date: 2026-10-14 17:41+0300\n"
 "Last-Translator: PlainrootDE contributors\n"
 "Language-Team: Hebrew\n"
@@ -67,7 +67,7 @@ msgstr "פתיחת הניווט"
 msgid "Close navigation"
 msgstr "סגירת הניווט"
 
-#: src/appearance_ui.cpp:186 src/appearance_ui.cpp:448
+#: src/appearance_ui.cpp:186 src/appearance_ui.cpp:494
 msgid "Desktop"
 msgstr "שולחן העבודה"
 
@@ -75,159 +75,159 @@ msgstr "שולחן העבודה"
 msgid "Review your desktop appearance before applying changes."
 msgstr "בדקו את מראה שולחן העבודה לפני החלת השינויים."
 
-#: src/appearance_ui.cpp:195
-msgid "The preview updates as you change these choices."
-msgstr "התצוגה המקדימה מתעדכנת עם שינוי הבחירות."
-
-#: src/appearance_ui.cpp:198
-msgid "Apply to desktop"
-msgstr "החלה על שולחן העבודה"
-
-#: src/appearance_ui.cpp:201
-msgid "Settings are unchanged until you apply."
-msgstr "ההגדרות לא ישתנו עד להחלה."
-
-#: src/appearance_ui.cpp:222 src/theme_model.cpp:56
-msgid "Wallpaper"
-msgstr "תמונת רקע"
-
-#: src/appearance_ui.cpp:223
-msgid "Palette source"
-msgstr "מקור פלטת הצבעים"
-
-#: src/appearance_ui.cpp:226
-msgid "Choose a palette source"
-msgstr "בחירת מקור לפלטת הצבעים"
-
-#: src/appearance_ui.cpp:232
-msgid "Nord"
-msgstr "Nord"
-
-#: src/appearance_ui.cpp:233
-msgid "Solarized"
-msgstr "Solarized"
-
-#: src/appearance_ui.cpp:239
-msgid "Wallpaper image"
-msgstr "תמונת רקע"
-
-#: src/appearance_ui.cpp:256
-msgid "Choose a palette generation strategy"
-msgstr "בחירת שיטה ליצירת פלטת הצבעים"
-
-#: src/appearance_ui.cpp:262 src/theme_model.cpp:92 src/theme_model.cpp:96
-msgid "Balanced"
-msgstr "מאוזן"
-
-#: src/appearance_ui.cpp:263 src/theme_model.cpp:93
-msgid "Dominant colors"
-msgstr "צבעים דומיננטיים"
-
-#: src/appearance_ui.cpp:264 src/theme_model.cpp:94
-msgid "Vivid colors"
-msgstr "צבעים עזים"
-
-#: src/appearance_ui.cpp:277
-msgid "Controls how colors are ranked when sampling wallpaper images."
-msgstr "קובע את דירוג הצבעים בעת ניתוח תמונות רקע."
-
-#: src/appearance_ui.cpp:286
-msgid "Wallpaper preview"
-msgstr "תצוגה מקדימה של תמונת הרקע"
-
-#: src/appearance_ui.cpp:289
+#: src/appearance_ui.cpp:192
 msgid "Loading wallpaper palette…"
 msgstr "טוען את פלטת הצבעים של תמונת הרקע…"
 
-#: src/appearance_ui.cpp:293
+#: src/appearance_ui.cpp:196
 msgid "Selected wallpaper preview"
 msgstr "תצוגה מקדימה של תמונת הרקע שנבחרה"
 
-#: src/appearance_ui.cpp:301
-msgid "Pictures"
-msgstr "תמונות"
+#: src/appearance_ui.cpp:213
+msgid "The preview updates as you change these choices."
+msgstr "התצוגה המקדימה מתעדכנת עם שינוי הבחירות."
 
-#: src/appearance_ui.cpp:302
-msgid "Choose an image to sample its palette."
-msgstr "יש לבחור תמונה כדי לדגום את פלטת הצבעים שלה."
+#: src/appearance_ui.cpp:216
+msgid "Apply to desktop"
+msgstr "החלה על שולחן העבודה"
 
-#: src/appearance_ui.cpp:332
+#: src/appearance_ui.cpp:219
+msgid "Settings are unchanged until you apply."
+msgstr "ההגדרות לא ישתנו עד להחלה."
+
+#: src/appearance_ui.cpp:235
+msgid "Wallpaper preview"
+msgstr "תצוגה מקדימה של תמונת הרקע"
+
+#: src/appearance_ui.cpp:242
 msgid "No wallpapers found."
 msgstr "לא נמצאו תמונות רקע."
 
-#: src/appearance_ui.cpp:343
+#: src/appearance_ui.cpp:263 src/theme_model.cpp:56
+msgid "Wallpaper"
+msgstr "תמונת רקע"
+
+#: src/appearance_ui.cpp:277
+msgid "Palette source"
+msgstr "מקור פלטת הצבעים"
+
+#: src/appearance_ui.cpp:282
+msgid "Color strategy"
+msgstr "אסטרטגיית צבעים"
+
+#: src/appearance_ui.cpp:288
+msgid "Choose a palette source"
+msgstr "בחירת מקור לפלטת הצבעים"
+
+#: src/appearance_ui.cpp:294
+msgid "Nord"
+msgstr "Nord"
+
+#: src/appearance_ui.cpp:295
+msgid "Solarized"
+msgstr "Solarized"
+
+#: src/appearance_ui.cpp:301
+msgid "Wallpaper image"
+msgstr "תמונת רקע"
+
+#: src/appearance_ui.cpp:318
+msgid "Choose a palette generation strategy"
+msgstr "בחירת שיטה ליצירת פלטת הצבעים"
+
+#: src/appearance_ui.cpp:324 src/theme_model.cpp:92 src/theme_model.cpp:96
+msgid "Balanced"
+msgstr "מאוזן"
+
+#: src/appearance_ui.cpp:325 src/theme_model.cpp:93
+msgid "Dominant colors"
+msgstr "צבעים דומיננטיים"
+
+#: src/appearance_ui.cpp:326 src/theme_model.cpp:94
+msgid "Vivid colors"
+msgstr "צבעים עזים"
+
+#: src/appearance_ui.cpp:339
+msgid "Pictures"
+msgstr "תמונות"
+
+#: src/appearance_ui.cpp:340
+msgid "Choose an image to sample its palette."
+msgstr "יש לבחור תמונה כדי לדגום את פלטת הצבעים שלה."
+
+#: src/appearance_ui.cpp:375
 msgid "Colors"
 msgstr "צבעים"
 
-#: src/appearance_ui.cpp:344
+#: src/appearance_ui.cpp:376
 msgid "Color variant"
 msgstr "ערכת צבעים"
 
-#: src/appearance_ui.cpp:351 src/theme_model.cpp:163
+#: src/appearance_ui.cpp:383 src/theme_model.cpp:163
 msgid "Light"
 msgstr "בהיר"
 
-#: src/appearance_ui.cpp:352 src/theme_model.cpp:163
+#: src/appearance_ui.cpp:384 src/theme_model.cpp:163
 msgid "Dark"
 msgstr "כהה"
 
-#: src/appearance_ui.cpp:363
+#: src/appearance_ui.cpp:395
 msgid "Palette preview"
 msgstr "תצוגה מקדימה של פלטת הצבעים"
 
-#: src/appearance_ui.cpp:364
+#: src/appearance_ui.cpp:396
 msgid "Compare light and dark color palettes."
 msgstr "השוואת פלטות צבעים בהירות וכהות."
 
-#: src/appearance_ui.cpp:373
+#: src/appearance_ui.cpp:405
 msgid "Style profile"
 msgstr "פרופיל סגנון"
 
-#: src/appearance_ui.cpp:376
+#: src/appearance_ui.cpp:408
 msgid "Choose a style profile"
 msgstr "בחירת פרופיל סגנון"
 
-#: src/appearance_ui.cpp:382 src/theme_model.cpp:73
+#: src/appearance_ui.cpp:414 src/theme_model.cpp:73
 msgid "Default"
 msgstr "ברירת מחדל"
 
-#: src/appearance_ui.cpp:383 src/theme_model.cpp:74
+#: src/appearance_ui.cpp:415 src/theme_model.cpp:74
 msgid "Retro"
 msgstr "רטרו"
 
-#: src/appearance_ui.cpp:384 src/theme_model.cpp:75
+#: src/appearance_ui.cpp:416 src/theme_model.cpp:75
 msgid "Modern"
 msgstr "מודרני"
 
-#: src/appearance_ui.cpp:385 src/theme_model.cpp:76
+#: src/appearance_ui.cpp:417 src/theme_model.cpp:76
 msgid "Compact"
 msgstr "קומפקטי"
 
-#: src/appearance_ui.cpp:397 src/appearance_ui.cpp:406
+#: src/appearance_ui.cpp:443 src/appearance_ui.cpp:452
 msgid "Target monitor"
 msgstr "צג יעד"
 
-#: src/appearance_ui.cpp:398
+#: src/appearance_ui.cpp:444
 msgid "Choose the monitor for wallpaper and theme changes."
 msgstr "בחירת הצג לשינויים בתמונת הרקע ובערכת הנושא."
 
-#: src/appearance_ui.cpp:410
+#: src/appearance_ui.cpp:456
 msgid "Choose a target monitor"
 msgstr "בחירת צג יעד"
 
-#: src/appearance_ui.cpp:429 src/appearance_ui.cpp:430
+#: src/appearance_ui.cpp:475 src/appearance_ui.cpp:476
 msgid "Set selected monitor as default"
 msgstr "הגדרת הצג שנבחר כברירת מחדל"
 
-#: src/appearance_ui.cpp:433
+#: src/appearance_ui.cpp:479
 msgid "The default monitor is saved for future sessions."
 msgstr "צג ברירת המחדל יישמר להפעלות הבאות."
 
-#: src/appearance_ui.cpp:442
+#: src/appearance_ui.cpp:488
 msgid "No monitor information is available."
 msgstr "אין מידע זמין על צגים."
 
-#: src/appearance_ui.cpp:450
+#: src/appearance_ui.cpp:496
 msgid "Display"
 msgstr "צג"
 
@@ -347,6 +347,9 @@ msgstr "לא ניתן לטעון את תצוגת תמונת הרקע."
 #: src/wallpaper_loader.cpp:209
 msgid "Unable to upload wallpaper preview."
 msgstr "לא ניתן לטעון את תצוגת תמונת הרקע למשאב הגרפי."
+
+#~ msgid "Controls how colors are ranked when sampling wallpaper images."
+#~ msgstr "קובע את דירוג הצבעים בעת ניתוח תמונות רקע."
 
 #~ msgid "Overview"
 #~ msgstr "סקירה כללית"

@@ -479,10 +479,10 @@ int main(int argc, char** argv) {
   window_options.struct_size = sizeof(window_options);
   window_options.title = tr("PlainrootDE Appearance");
   window_options.app_id = "org.plainroot.plainroot.appearance";
-  window_options.initial_width = 1024;
-  window_options.initial_height = 760;
-  window_options.minimum_width = 420;
-  window_options.minimum_height = 420;
+  window_options.initial_width = 1440;
+  window_options.initial_height = 900;
+  window_options.minimum_width = 1120;
+  window_options.minimum_height = 700;
   window_options.ui_context = ui.context();
   window_options.clear_color[0] = 0.055F;
   window_options.clear_color[1] = 0.065F;
