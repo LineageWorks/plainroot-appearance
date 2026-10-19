@@ -90,6 +90,12 @@ class AppearanceUi final {
     AppearanceUi* owner;
     ChoiceKind kind;
   };
+  struct MenuChoiceBinding {
+    AppearanceUi* owner;
+    ChoiceKind kind;
+    int32_t value;
+    plainroot_ui_widget* item;
+  };
   struct ContrastPreview {
     uint32_t background_role = 0;
     uint32_t foreground_role = 0;
@@ -101,6 +107,12 @@ class AppearanceUi final {
   };
 
   static void choice_changed(void* user_data, plainroot_ui_widget* widget);
+  static void menu_choice_clicked(void* user_data,
+                                  plainroot_ui_widget* widget);
+  static void theme_menu_clicked(void* user_data,
+                                 plainroot_ui_widget* action);
+  static void desktop_menu_clicked(void* user_data,
+                                  plainroot_ui_widget* action);
   static int render_contrast_preview(void* user_data,
                                      const plainroot_ui_rect_v1* bounds,
                                      const plainroot_ui_theme_v1* theme,
@@ -116,6 +128,13 @@ class AppearanceUi final {
                    uint32_t typography = PLAINROOT_UI_LABEL_TITLE_MEDIUM);
   bool add_page(plainroot_ui_widget* page, uint32_t id, const char* label,
                 uint32_t icon, std::string* error);
+  bool build_menus(std::string* error);
+  bool append_menu_choice(plainroot_ui_widget* menu, ChoiceKind kind,
+                          int32_t value, const char* label, bool selected,
+                          std::string* error);
+  void apply_menu_choice(ChoiceKind kind, int32_t value);
+  void sync_menu_selections();
+  void open_menu(plainroot_ui_widget* menu, plainroot_ui_widget* anchor);
   bool build_color_previews(plainroot_ui_widget* parent, std::string* error);
   void update_preview();
   void update_color_previews();
@@ -123,18 +142,20 @@ class AppearanceUi final {
   std::vector<WallpaperSource> wallpapers_;
   std::vector<DisplayTarget> outputs_;
   std::vector<ChoiceBinding> bindings_;
+  std::vector<MenuChoiceBinding> menu_bindings_;
   std::function<void(std::size_t)> wallpaper_request_;
   std::function<void()> apply_request_;
   std::function<void()> default_output_request_;
   plainroot_ui_context* context_ = nullptr;
   plainroot_toolkit_navigation_host* navigation_host_ = nullptr;
-  plainroot_ui_widget* source_dropdown_ = nullptr;
-  plainroot_ui_widget* profile_dropdown_ = nullptr;
-  plainroot_ui_widget* palette_strategy_dropdown_ = nullptr;
+  plainroot_ui_widget* theme_menu_ = nullptr;
+  plainroot_ui_widget* desktop_menu_ = nullptr;
+  plainroot_ui_widget* source_menu_ = nullptr;
+  plainroot_ui_widget* palette_strategy_menu_ = nullptr;
+  plainroot_ui_widget* profile_menu_ = nullptr;
   plainroot_ui_widget* output_dropdown_ = nullptr;
   plainroot_ui_widget* default_output_status_ = nullptr;
   plainroot_ui_widget* apply_status_ = nullptr;
-  plainroot_ui_widget* variants_ = nullptr;
   plainroot_ui_widget* pictures_scroll_ = nullptr;
   plainroot_ui_widget* pictures_list_ = nullptr;
   plainroot_ui_widget* wallpaper_preview_ = nullptr;

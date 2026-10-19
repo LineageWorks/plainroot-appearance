@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: plainroot-appearance 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-19 17:55+0300\n"
+"POT-Creation-Date: 2026-10-19 18:46+0300\n"
 "PO-Revision-Date: 2026-10-14 17:41+0300\n"
 "Last-Translator: PlainrootDE contributors\n"
 "Language-Team: Arabic\n"
@@ -16,6 +16,185 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 "
 "&& n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
+
+#: src/appearance_ui.cpp:117 src/appearance_ui.cpp:141
+#: src/appearance_ui.cpp:219 src/appearance_ui.cpp:235
+#: src/appearance_ui.cpp:256 src/appearance_ui.cpp:273
+#: src/appearance_ui.cpp:463
+msgid "Unable to assemble the appearance controls."
+msgstr "تعذر إنشاء عناصر التحكم الخاصة بالمظهر."
+
+#: src/appearance_ui.cpp:157 src/theme_model.cpp:163
+msgid "Light"
+msgstr "فاتح"
+
+#: src/appearance_ui.cpp:161 src/theme_model.cpp:163
+msgid "Dark"
+msgstr "داكن"
+
+#: src/appearance_ui.cpp:165
+msgid "Nord"
+msgstr "Nord"
+
+#: src/appearance_ui.cpp:169
+msgid "Solarized"
+msgstr "Solarized"
+
+#: src/appearance_ui.cpp:175
+msgid "Wallpaper image"
+msgstr "صورة الخلفية"
+
+#: src/appearance_ui.cpp:180 src/theme_model.cpp:92 src/theme_model.cpp:96
+msgid "Balanced"
+msgstr "متوازن"
+
+#: src/appearance_ui.cpp:181 src/theme_model.cpp:93
+msgid "Dominant colors"
+msgstr "الألوان السائدة"
+
+#: src/appearance_ui.cpp:182 src/theme_model.cpp:94
+msgid "Vivid colors"
+msgstr "ألوان زاهية"
+
+#: src/appearance_ui.cpp:190 src/theme_model.cpp:73
+msgid "Default"
+msgstr "الافتراضي"
+
+#: src/appearance_ui.cpp:191 src/theme_model.cpp:74
+msgid "Retro"
+msgstr "قديم"
+
+#: src/appearance_ui.cpp:192 src/theme_model.cpp:75
+msgid "Modern"
+msgstr "حديث"
+
+#: src/appearance_ui.cpp:193 src/theme_model.cpp:76
+msgid "Compact"
+msgstr "مضغوط"
+
+#: src/appearance_ui.cpp:208
+msgid "Palette source"
+msgstr "مصدر لوحة الألوان"
+
+#: src/appearance_ui.cpp:209
+msgid "Color strategy"
+msgstr "استراتيجية الألوان"
+
+#: src/appearance_ui.cpp:210
+msgid "Style profile"
+msgstr "ملف النمط"
+
+#: src/appearance_ui.cpp:215 src/appearance_ui.cpp:216
+msgid "Theme options"
+msgstr "خيارات السمة"
+
+#: src/appearance_ui.cpp:227 src/main.cpp:480
+msgid "PlainrootDE Appearance"
+msgstr "مظهر PlainrootDE"
+
+#: src/appearance_ui.cpp:239
+msgid "Open navigation"
+msgstr "فتح التنقل"
+
+#: src/appearance_ui.cpp:240
+msgid "Close navigation"
+msgstr "إغلاق التنقل"
+
+#: src/appearance_ui.cpp:278
+msgid "Loading wallpaper palette…"
+msgstr "جارٍ تحميل لوحة ألوان الخلفية…"
+
+#: src/appearance_ui.cpp:282
+msgid "Selected wallpaper preview"
+msgstr "معاينة الخلفية المحددة"
+
+#: src/appearance_ui.cpp:304
+msgid "The preview updates as you change these choices."
+msgstr "تتحدث المعاينة عند تغيير هذه الخيارات."
+
+#: src/appearance_ui.cpp:307
+msgid "Apply to desktop"
+msgstr "تطبيق على سطح المكتب"
+
+#: src/appearance_ui.cpp:310
+msgid "Settings are unchanged until you apply."
+msgstr "لن تتغير الإعدادات حتى تضغط على تطبيق."
+
+#: src/appearance_ui.cpp:334
+msgid "No wallpapers found."
+msgstr "لم يتم العثور على خلفيات."
+
+#: src/appearance_ui.cpp:348 src/theme_model.cpp:56
+msgid "Wallpaper"
+msgstr "الخلفية"
+
+#: src/appearance_ui.cpp:349
+msgid "Choose an image to sample its palette."
+msgstr "اختر صورة لاستخراج لوحة ألوانها."
+
+#: src/appearance_ui.cpp:385
+msgid "Palette preview"
+msgstr "معاينة لوحة الألوان"
+
+#: src/appearance_ui.cpp:386
+msgid "Compare light and dark color palettes."
+msgstr "قارن بين لوحتي الألوان الفاتحة والداكنة."
+
+#: src/appearance_ui.cpp:401 src/appearance_ui.cpp:410
+msgid "Target monitor"
+msgstr "الشاشة المستهدفة"
+
+#: src/appearance_ui.cpp:402
+msgid "Choose the monitor for wallpaper and theme changes."
+msgstr "اختر الشاشة لتغييرات الخلفية والمظهر."
+
+#: src/appearance_ui.cpp:414
+msgid "Choose a target monitor"
+msgstr "اختر الشاشة المستهدفة"
+
+#: src/appearance_ui.cpp:433 src/appearance_ui.cpp:434
+msgid "Set selected monitor as default"
+msgstr "اجعل الشاشة المحددة افتراضية"
+
+#: src/appearance_ui.cpp:437
+msgid "The default monitor is saved for future sessions."
+msgstr "تُحفظ الشاشة الافتراضية للجلسات القادمة."
+
+#: src/appearance_ui.cpp:446
+msgid "No monitor information is available."
+msgstr "لا تتوفر معلومات عن الشاشات."
+
+#: src/appearance_ui.cpp:452
+msgid "Desktop"
+msgstr "سطح المكتب"
+
+#: src/appearance_ui.cpp:454
+msgid "Display"
+msgstr "الشاشة"
+
+#: src/appearance_ui.cpp:458 src/appearance_ui.cpp:459
+msgid "Desktop options"
+msgstr "خيارات سطح المكتب"
+
+#: src/appearance_ui_selection.cpp:221
+msgid "Preview loaded; the saved theme uses a different wallpaper."
+msgstr "تم تحميل المعاينة؛ تستخدم السمة المحفوظة خلفية مختلفة."
+
+#: src/appearance_ui_selection.cpp:231
+msgid "Wallpaper palette ready."
+msgstr "لوحة ألوان الخلفية جاهزة."
+
+#: src/appearance_ui_selection.cpp:235
+msgid "Preview ready. Select Wallpaper image to use these colors."
+msgstr "المعاينة جاهزة. اختر صورة الخلفية لاستخدام ألوانها."
+
+#: src/appearance_ui_selection.cpp:282
+msgid "Apply changes the wallpaper."
+msgstr "سيؤدي التطبيق إلى تغيير الخلفية."
+
+#: src/appearance_ui_selection.cpp:283
+msgid "Apply keeps the wallpaper."
+msgstr "سيُبقي التطبيق الخلفية الحالية."
 
 #: src/appearance_ui_contrast.cpp:28
 msgid "Primary container"
@@ -48,208 +227,6 @@ msgstr "نوع السطح"
 #: src/appearance_ui_contrast.cpp:35
 msgid "Color role"
 msgstr "دور اللون"
-
-#: src/appearance_ui.cpp:113 src/appearance_ui.cpp:137
-#: src/appearance_ui.cpp:151 src/appearance_ui.cpp:172
-#: src/appearance_ui.cpp:181
-msgid "Unable to assemble the appearance controls."
-msgstr "تعذر إنشاء عناصر التحكم الخاصة بالمظهر."
-
-#: src/appearance_ui.cpp:143 src/main.cpp:480
-msgid "PlainrootDE Appearance"
-msgstr "مظهر PlainrootDE"
-
-#: src/appearance_ui.cpp:155
-msgid "Open navigation"
-msgstr "فتح التنقل"
-
-#: src/appearance_ui.cpp:156
-msgid "Close navigation"
-msgstr "إغلاق التنقل"
-
-#: src/appearance_ui.cpp:186 src/appearance_ui.cpp:494
-msgid "Desktop"
-msgstr "سطح المكتب"
-
-#: src/appearance_ui.cpp:187
-msgid "Review your desktop appearance before applying changes."
-msgstr "راجع مظهر سطح المكتب قبل تطبيق التغييرات."
-
-#: src/appearance_ui.cpp:192
-msgid "Loading wallpaper palette…"
-msgstr "جارٍ تحميل لوحة ألوان الخلفية…"
-
-#: src/appearance_ui.cpp:196
-msgid "Selected wallpaper preview"
-msgstr "معاينة الخلفية المحددة"
-
-#: src/appearance_ui.cpp:213
-msgid "The preview updates as you change these choices."
-msgstr "تتحدث المعاينة عند تغيير هذه الخيارات."
-
-#: src/appearance_ui.cpp:216
-msgid "Apply to desktop"
-msgstr "تطبيق على سطح المكتب"
-
-#: src/appearance_ui.cpp:219
-msgid "Settings are unchanged until you apply."
-msgstr "لن تتغير الإعدادات حتى تضغط على تطبيق."
-
-#: src/appearance_ui.cpp:235
-msgid "Wallpaper preview"
-msgstr "معاينة الخلفية"
-
-#: src/appearance_ui.cpp:242
-msgid "No wallpapers found."
-msgstr "لم يتم العثور على خلفيات."
-
-#: src/appearance_ui.cpp:263 src/theme_model.cpp:56
-msgid "Wallpaper"
-msgstr "الخلفية"
-
-#: src/appearance_ui.cpp:277
-msgid "Palette source"
-msgstr "مصدر لوحة الألوان"
-
-#: src/appearance_ui.cpp:282
-msgid "Color strategy"
-msgstr "استراتيجية الألوان"
-
-#: src/appearance_ui.cpp:288
-msgid "Choose a palette source"
-msgstr "اختر مصدر لوحة الألوان"
-
-#: src/appearance_ui.cpp:294
-msgid "Nord"
-msgstr "Nord"
-
-#: src/appearance_ui.cpp:295
-msgid "Solarized"
-msgstr "Solarized"
-
-#: src/appearance_ui.cpp:301
-msgid "Wallpaper image"
-msgstr "صورة الخلفية"
-
-#: src/appearance_ui.cpp:318
-msgid "Choose a palette generation strategy"
-msgstr "اختر طريقة إنشاء لوحة الألوان"
-
-#: src/appearance_ui.cpp:324 src/theme_model.cpp:92 src/theme_model.cpp:96
-msgid "Balanced"
-msgstr "متوازن"
-
-#: src/appearance_ui.cpp:325 src/theme_model.cpp:93
-msgid "Dominant colors"
-msgstr "الألوان السائدة"
-
-#: src/appearance_ui.cpp:326 src/theme_model.cpp:94
-msgid "Vivid colors"
-msgstr "ألوان زاهية"
-
-#: src/appearance_ui.cpp:339
-msgid "Pictures"
-msgstr "الصور"
-
-#: src/appearance_ui.cpp:340
-msgid "Choose an image to sample its palette."
-msgstr "اختر صورة لاستخراج لوحة ألوانها."
-
-#: src/appearance_ui.cpp:375
-msgid "Colors"
-msgstr "الألوان"
-
-#: src/appearance_ui.cpp:376
-msgid "Color variant"
-msgstr "تنويعة الألوان"
-
-#: src/appearance_ui.cpp:383 src/theme_model.cpp:163
-msgid "Light"
-msgstr "فاتح"
-
-#: src/appearance_ui.cpp:384 src/theme_model.cpp:163
-msgid "Dark"
-msgstr "داكن"
-
-#: src/appearance_ui.cpp:395
-msgid "Palette preview"
-msgstr "معاينة لوحة الألوان"
-
-#: src/appearance_ui.cpp:396
-msgid "Compare light and dark color palettes."
-msgstr "قارن بين لوحتي الألوان الفاتحة والداكنة."
-
-#: src/appearance_ui.cpp:405
-msgid "Style profile"
-msgstr "ملف النمط"
-
-#: src/appearance_ui.cpp:408
-msgid "Choose a style profile"
-msgstr "اختر ملف نمط"
-
-#: src/appearance_ui.cpp:414 src/theme_model.cpp:73
-msgid "Default"
-msgstr "الافتراضي"
-
-#: src/appearance_ui.cpp:415 src/theme_model.cpp:74
-msgid "Retro"
-msgstr "قديم"
-
-#: src/appearance_ui.cpp:416 src/theme_model.cpp:75
-msgid "Modern"
-msgstr "حديث"
-
-#: src/appearance_ui.cpp:417 src/theme_model.cpp:76
-msgid "Compact"
-msgstr "مضغوط"
-
-#: src/appearance_ui.cpp:443 src/appearance_ui.cpp:452
-msgid "Target monitor"
-msgstr "الشاشة المستهدفة"
-
-#: src/appearance_ui.cpp:444
-msgid "Choose the monitor for wallpaper and theme changes."
-msgstr "اختر الشاشة لتغييرات الخلفية والمظهر."
-
-#: src/appearance_ui.cpp:456
-msgid "Choose a target monitor"
-msgstr "اختر الشاشة المستهدفة"
-
-#: src/appearance_ui.cpp:475 src/appearance_ui.cpp:476
-msgid "Set selected monitor as default"
-msgstr "اجعل الشاشة المحددة افتراضية"
-
-#: src/appearance_ui.cpp:479
-msgid "The default monitor is saved for future sessions."
-msgstr "تُحفظ الشاشة الافتراضية للجلسات القادمة."
-
-#: src/appearance_ui.cpp:488
-msgid "No monitor information is available."
-msgstr "لا تتوفر معلومات عن الشاشات."
-
-#: src/appearance_ui.cpp:496
-msgid "Display"
-msgstr "الشاشة"
-
-#: src/appearance_ui_selection.cpp:134
-msgid "Preview loaded; the saved theme uses a different wallpaper."
-msgstr "تم تحميل المعاينة؛ تستخدم السمة المحفوظة خلفية مختلفة."
-
-#: src/appearance_ui_selection.cpp:144
-msgid "Wallpaper palette ready."
-msgstr "لوحة ألوان الخلفية جاهزة."
-
-#: src/appearance_ui_selection.cpp:148
-msgid "Preview ready. Select Wallpaper image to use these colors."
-msgstr "المعاينة جاهزة. اختر صورة الخلفية لاستخدام ألوانها."
-
-#: src/appearance_ui_selection.cpp:195
-msgid "Apply changes the wallpaper."
-msgstr "سيؤدي التطبيق إلى تغيير الخلفية."
-
-#: src/appearance_ui_selection.cpp:196
-msgid "Apply keeps the wallpaper."
-msgstr "سيُبقي التطبيق الخلفية الحالية."
 
 #: src/main.cpp:185 src/main.cpp:189
 msgid "Usage: plainroot-appearance [--debug] [FONT_PATH]"
@@ -347,6 +324,30 @@ msgstr "تعذر تحميل معاينة الخلفية."
 #: src/wallpaper_loader.cpp:209
 msgid "Unable to upload wallpaper preview."
 msgstr "تعذر تحميل معاينة الخلفية إلى مورد الرسومات."
+
+#~ msgid "Review your desktop appearance before applying changes."
+#~ msgstr "راجع مظهر سطح المكتب قبل تطبيق التغييرات."
+
+#~ msgid "Wallpaper preview"
+#~ msgstr "معاينة الخلفية"
+
+#~ msgid "Choose a palette source"
+#~ msgstr "اختر مصدر لوحة الألوان"
+
+#~ msgid "Choose a palette generation strategy"
+#~ msgstr "اختر طريقة إنشاء لوحة الألوان"
+
+#~ msgid "Pictures"
+#~ msgstr "الصور"
+
+#~ msgid "Colors"
+#~ msgstr "الألوان"
+
+#~ msgid "Color variant"
+#~ msgstr "تنويعة الألوان"
+
+#~ msgid "Choose a style profile"
+#~ msgstr "اختر ملف نمط"
 
 #~ msgid "Controls how colors are ranked when sampling wallpaper images."
 #~ msgstr "يحدد ترتيب أولوية الألوان عند تحليل صور الخلفية."
