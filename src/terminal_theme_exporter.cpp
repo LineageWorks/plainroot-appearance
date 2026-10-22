@@ -31,6 +31,11 @@ std::filesystem::path config_directory() {
   return std::filesystem::path(home == nullptr ? "." : home) / ".config";
 }
 
+std::filesystem::path home_directory() {
+  const char* home = std::getenv("HOME");
+  return home == nullptr || *home == '\0' ? std::filesystem::path{} : home;
+}
+
 Rgb color(const plainroot_ui_theme_v3& theme, std::size_t role) {
   return {theme.colors[role][0], theme.colors[role][1],
           theme.colors[role][2]};
@@ -254,17 +259,33 @@ bool export_terminal_themes(const ThemeSelection& selection,
           directory, "unable to create generated Terminal theme directory",
           error))
     return false;
+  const auto home = home_directory();
+  if (home.empty()) {
+    if (error != nullptr)
+      *error = "HOME is not set; unable to generate ~/.vim/color.vim";
+    return false;
+  }
+  const auto vim_directory = home / ".vim";
+  if (!detail::create_generated_directories(
+          vim_directory, "unable to create the Vim configuration directory",
+          error))
+    return false;
   const auto stem = theme_filename_stem(selection);
   const auto bash_file = directory / (stem + ".bash");
   const auto vim_file = directory / (stem + ".vim");
+  const auto vim_current_file = vim_directory / "color.vim";
   const auto starship_file = directory / (stem + ".starship.toml");
   const auto theme = make_ui_theme(selection);
   const auto starship = starship_config(selection, theme, stem, error);
   if (starship.empty()) return false;
+  const auto vim_colors = vim_colorscheme(theme, selection, stem);
+  const auto vim_current_colors =
+      vim_colorscheme(theme, selection, "plainroot_generated");
   if (!detail::write_generated_file(starship_file, starship, error) ||
       !detail::write_generated_file(bash_file, bash_prompt(theme), error) ||
-      !detail::write_generated_file(
-          vim_file, vim_colorscheme(theme, selection, stem), error))
+      !detail::write_generated_file(vim_file, vim_colors, error) ||
+      !detail::write_generated_file(vim_current_file, vim_current_colors,
+                                    error))
     return false;
   return true;
 }

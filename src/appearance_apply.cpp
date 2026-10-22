@@ -317,7 +317,8 @@ bool apply_appearance(const ThemeSelection& selection,
   if (message != nullptr) {
     *message = "Saved and selected " + generated_theme_label(selection) +
                "; generated GTK theme " + gtk_theme_name +
-               " plus Bash, Vim, Starship, and WezTerm themes";
+               " plus Bash, Vim (~/.vim/color.vim), Starship, and WezTerm "
+               "themes";
     if (selection.source == PaletteSource::wallpaper)
       *message += "; wallpaper will update on " + target.label;
   }
