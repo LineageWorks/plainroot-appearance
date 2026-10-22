@@ -196,35 +196,59 @@ msgstr ""
 msgid "Apply keeps the wallpaper."
 msgstr ""
 
-#: src/appearance_ui_contrast.cpp:28
+#: src/appearance_ui_contrast.cpp:37
 msgid "Primary container"
 msgstr ""
 
-#: src/appearance_ui_contrast.cpp:29
+#: src/appearance_ui_contrast.cpp:38
 msgid "Primary"
 msgstr ""
 
-#: src/appearance_ui_contrast.cpp:30
+#: src/appearance_ui_contrast.cpp:39
 msgid "Secondary"
 msgstr ""
 
-#: src/appearance_ui_contrast.cpp:31
+#: src/appearance_ui_contrast.cpp:40
 msgid "Tertiary"
 msgstr ""
 
-#: src/appearance_ui_contrast.cpp:32
+#: src/appearance_ui_contrast.cpp:41
 msgid "Error"
 msgstr ""
 
-#: src/appearance_ui_contrast.cpp:33
+#: src/appearance_ui_contrast.cpp:42
 msgid "Surface"
 msgstr ""
 
-#: src/appearance_ui_contrast.cpp:34
+#: src/appearance_ui_contrast.cpp:43
 msgid "Surface variant"
 msgstr ""
 
-#: src/appearance_ui_contrast.cpp:35
+#: src/appearance_ui_contrast.cpp:44
+msgid "Success"
+msgstr ""
+
+#: src/appearance_ui_contrast.cpp:45
+msgid "Success container"
+msgstr ""
+
+#: src/appearance_ui_contrast.cpp:46
+msgid "Warning"
+msgstr ""
+
+#: src/appearance_ui_contrast.cpp:47
+msgid "Warning container"
+msgstr ""
+
+#: src/appearance_ui_contrast.cpp:48
+msgid "Info"
+msgstr ""
+
+#: src/appearance_ui_contrast.cpp:49
+msgid "Info container"
+msgstr ""
+
+#: src/appearance_ui_contrast.cpp:50
 msgid "Color role"
 msgstr ""
 

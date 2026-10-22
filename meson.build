@@ -1,7 +1,7 @@
 project(
   'plainroot-appearance',
   'cpp',
-  version: '0.2.0',
+  version: '0.3.0',
   license: 'GPL-3.0-or-later',
   license_files: ['LICENSE'],
   meson_version: '>= 1.3.0',
@@ -11,8 +11,8 @@ project(
   ],
 )
 
-toolkit_dep = dependency('plainroot-toolkit', version: '>= 0.14.0')
-ui_dep = dependency('plainroot-ui', version: '>= 0.6.0')
+toolkit_dep = dependency('plainroot-toolkit', version: '>= 0.16.0')
+ui_dep = dependency('plainroot-ui', version: '>= 0.24.0')
 image_dep = dependency('plainroot-image', version: '>= 0.1.0')
 core_dep = dependency('plainroot-core', version: '>= 0.3.0')
 i18n_dep = dependency('plainroot-i18n', version: '>= 0.1.0')
@@ -44,6 +44,7 @@ mcu_include_arg = '-I' + mcu_source_dir
 mcu_library = static_library(
   'material-color-utilities-scheme',
   [
+    mcu_source_dir / 'cpp/blend/blend.cc',
     mcu_source_dir / 'cpp/cam/cam.cc',
     mcu_source_dir / 'cpp/cam/hct.cc',
     mcu_source_dir / 'cpp/cam/hct_solver.cc',

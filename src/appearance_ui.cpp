@@ -106,6 +106,12 @@ bool AppearanceUi::initialize(const std::string& font_path,
     set_error(error, "unable to create the appearance UI context");
     return false;
   }
+  const auto extended_theme = make_ui_theme_v5(selection_);
+  if (plainroot_ui_context_set_theme_v5(context_, &extended_theme) !=
+      PLAINROOT_UI_RESULT_OK) {
+    set_error(error, "unable to apply the appearance status color palette");
+    return false;
+  }
   return build(error);
 }
 

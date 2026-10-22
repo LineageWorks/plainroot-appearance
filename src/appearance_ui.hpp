@@ -162,7 +162,7 @@ class AppearanceUi final {
   plainroot_ui_widget* wallpaper_status_ = nullptr;
   plainroot_ui_widget* theme_name_ = nullptr;
   plainroot_ui_widget* theme_summary_ = nullptr;
-  std::array<ContrastPreview, 7> color_previews_{};
+  std::array<ContrastPreview, 13> color_previews_{};
   std::size_t selected_wallpaper_ = 0;
   std::size_t selected_output_ = 0;
   bool has_initial_selection_ = false;

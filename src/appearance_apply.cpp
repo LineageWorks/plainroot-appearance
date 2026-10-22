@@ -44,12 +44,15 @@ bool write_theme_bundle(const ThemeSelection& selection,
                         std::filesystem::path* saved_path,
                         std::string* error) {
   const auto theme = make_ui_theme(selection);
+  const auto status_theme = make_ui_theme_v5(selection);
   auto light_selection = selection;
   light_selection.variant = ColorVariant::light;
   const auto light_theme = make_ui_theme(light_selection);
+  const auto light_status_theme = make_ui_theme_v5(light_selection);
   auto dark_selection = selection;
   dark_selection.variant = ColorVariant::dark;
   const auto dark_theme = make_ui_theme(dark_selection);
+  const auto dark_status_theme = make_ui_theme_v5(dark_selection);
   const auto accent_palette = make_accent_palette(selection);
   const auto id = generated_theme_id(selection);
   const auto directory = data_directory() / "plainroot" / "appearance" / "themes";
@@ -113,7 +116,7 @@ bool write_theme_bundle(const ThemeSelection& selection,
           {"on_tertiary_fixed_variant", PLAINROOT_UI_COLOR_ON_TERTIARY_FIXED_VARIANT_V3},
       }};
   std::ostringstream output;
-  output << "{\n  \"schema_version\": 5,\n  \"id\": ";
+  output << "{\n  \"schema_version\": 6,\n  \"id\": ";
   write_json_string(output, id);
   output << ",\n  \"label\": ";
   write_json_string(output, generated_theme_label(selection));
@@ -151,6 +154,36 @@ bool write_theme_bundle(const ThemeSelection& selection,
            << theme.colors[role][3] << "]"
            << (index + 1 == material_roles.size() ? "\n" : ",\n");
   }
+  static constexpr std::array<std::pair<std::string_view, uint32_t>, 16>
+      status_roles{{
+          {"danger", PLAINROOT_UI_COLOR_ERROR_V3},
+          {"on_danger", PLAINROOT_UI_COLOR_ON_ERROR_V3},
+          {"danger_container", PLAINROOT_UI_COLOR_ERROR_CONTAINER_V3},
+          {"on_danger_container", PLAINROOT_UI_COLOR_ON_ERROR_CONTAINER_V3},
+          {"success", PLAINROOT_UI_COLOR_SUCCESS_V5},
+          {"on_success", PLAINROOT_UI_COLOR_ON_SUCCESS_V5},
+          {"success_container", PLAINROOT_UI_COLOR_SUCCESS_CONTAINER_V5},
+          {"on_success_container", PLAINROOT_UI_COLOR_ON_SUCCESS_CONTAINER_V5},
+          {"warning", PLAINROOT_UI_COLOR_WARNING_V5},
+          {"on_warning", PLAINROOT_UI_COLOR_ON_WARNING_V5},
+          {"warning_container", PLAINROOT_UI_COLOR_WARNING_CONTAINER_V5},
+          {"on_warning_container", PLAINROOT_UI_COLOR_ON_WARNING_CONTAINER_V5},
+          {"info", PLAINROOT_UI_COLOR_INFO_V5},
+          {"on_info", PLAINROOT_UI_COLOR_ON_INFO_V5},
+          {"info_container", PLAINROOT_UI_COLOR_INFO_CONTAINER_V5},
+          {"on_info_container", PLAINROOT_UI_COLOR_ON_INFO_CONTAINER_V5},
+      }};
+  output << "  },\n  \"status_roles\": {\n";
+  for (std::size_t index = 0; index < status_roles.size(); ++index) {
+    const auto [name, role] = status_roles[index];
+    const float* color = role < PLAINROOT_UI_COLOR_ROLE_COUNT_V3
+        ? theme.colors[role]
+        : status_theme.status_colors[role -
+                                     PLAINROOT_UI_COLOR_ROLE_COUNT_V3];
+    output << "    \"" << name << "\": [" << color[0] << ", "
+           << color[1] << ", " << color[2] << ", " << color[3] << "]"
+           << (index + 1 == status_roles.size() ? "\n" : ",\n");
+  }
   output << "  },\n  \"source_palette\": [\n";
   if (selection.source == PaletteSource::wallpaper) {
     for (std::size_t index = 0; index < selection.wallpaper_palette_size;
@@ -170,7 +203,9 @@ bool write_theme_bundle(const ThemeSelection& selection,
            << (index + 1 == accent_palette.size() ? "\n" : ",\n");
   }
   output << "  ],\n";
-  const auto write_ui_theme = [&output](const plainroot_ui_theme_v3& value) {
+  const auto write_ui_theme = [&output](
+      const plainroot_ui_theme_v3& value,
+      const plainroot_ui_theme_v5& status_value) {
     output << "{\n"
          << "    \"schema_version\": 1,\n"
          << "    \"font_size\": " << value.base.base.font_size << ",\n"
@@ -192,14 +227,24 @@ bool write_theme_bundle(const ThemeSelection& selection,
            << ", " << value.colors[role][3] << "]"
            << (role + 1 == PLAINROOT_UI_COLOR_ROLE_COUNT_V3 ? "\n" : ",\n");
   }
+  output << "    ],\n    \"status_colors\": [\n";
+  for (std::size_t role = 0;
+       role < PLAINROOT_UI_STATUS_COLOR_ROLE_COUNT_V5; ++role) {
+    output << "      [" << status_value.status_colors[role][0] << ", "
+           << status_value.status_colors[role][1] << ", "
+           << status_value.status_colors[role][2] << ", "
+           << status_value.status_colors[role][3] << "]"
+           << (role + 1 == PLAINROOT_UI_STATUS_COLOR_ROLE_COUNT_V5
+                   ? "\n" : ",\n");
+  }
   output << "    ]\n  }";
   };
   output << ",\n  \"ui_theme\": ";
-  write_ui_theme(theme);
+  write_ui_theme(theme, status_theme);
   output << ",\n  \"ui_theme_light\": ";
-  write_ui_theme(light_theme);
+  write_ui_theme(light_theme, light_status_theme);
   output << ",\n  \"ui_theme_dark\": ";
-  write_ui_theme(dark_theme);
+  write_ui_theme(dark_theme, dark_status_theme);
   output << ",\n  \"metrics\": {\n"
          << "    \"font_size\": " << theme.base.base.font_size << ",\n"
          << "    \"line_height\": " << theme.base.base.line_height << ",\n"

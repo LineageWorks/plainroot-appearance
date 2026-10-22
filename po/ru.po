@@ -198,35 +198,59 @@ msgstr "При применении обои будут изменены."
 msgid "Apply keeps the wallpaper."
 msgstr "При применении обои останутся без изменений."
 
-#: src/appearance_ui_contrast.cpp:28
+#: src/appearance_ui_contrast.cpp:37
 msgid "Primary container"
 msgstr "Основной контейнер"
 
-#: src/appearance_ui_contrast.cpp:29
+#: src/appearance_ui_contrast.cpp:38
 msgid "Primary"
 msgstr "Основной"
 
-#: src/appearance_ui_contrast.cpp:30
+#: src/appearance_ui_contrast.cpp:39
 msgid "Secondary"
 msgstr "Вторичный"
 
-#: src/appearance_ui_contrast.cpp:31
+#: src/appearance_ui_contrast.cpp:40
 msgid "Tertiary"
 msgstr "Третичный"
 
-#: src/appearance_ui_contrast.cpp:32
+#: src/appearance_ui_contrast.cpp:41
 msgid "Error"
 msgstr "Ошибка"
 
-#: src/appearance_ui_contrast.cpp:33
+#: src/appearance_ui_contrast.cpp:42
 msgid "Surface"
 msgstr "Поверхность"
 
-#: src/appearance_ui_contrast.cpp:34
+#: src/appearance_ui_contrast.cpp:43
 msgid "Surface variant"
 msgstr "Вариант поверхности"
 
-#: src/appearance_ui_contrast.cpp:35
+#: src/appearance_ui_contrast.cpp:44
+msgid "Success"
+msgstr "Успех"
+
+#: src/appearance_ui_contrast.cpp:45
+msgid "Success container"
+msgstr "Контейнер успеха"
+
+#: src/appearance_ui_contrast.cpp:46
+msgid "Warning"
+msgstr "Предупреждение"
+
+#: src/appearance_ui_contrast.cpp:47
+msgid "Warning container"
+msgstr "Контейнер предупреждения"
+
+#: src/appearance_ui_contrast.cpp:48
+msgid "Info"
+msgstr "Информация"
+
+#: src/appearance_ui_contrast.cpp:49
+msgid "Info container"
+msgstr "Контейнер информации"
+
+#: src/appearance_ui_contrast.cpp:50
 msgid "Color role"
 msgstr "Цветовая роль"
 

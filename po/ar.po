@@ -196,35 +196,59 @@ msgstr "سيؤدي التطبيق إلى تغيير الخلفية."
 msgid "Apply keeps the wallpaper."
 msgstr "سيُبقي التطبيق الخلفية الحالية."
 
-#: src/appearance_ui_contrast.cpp:28
+#: src/appearance_ui_contrast.cpp:37
 msgid "Primary container"
 msgstr "الحاوية الأساسية"
 
-#: src/appearance_ui_contrast.cpp:29
+#: src/appearance_ui_contrast.cpp:38
 msgid "Primary"
 msgstr "الأساسي"
 
-#: src/appearance_ui_contrast.cpp:30
+#: src/appearance_ui_contrast.cpp:39
 msgid "Secondary"
 msgstr "الثانوي"
 
-#: src/appearance_ui_contrast.cpp:31
+#: src/appearance_ui_contrast.cpp:40
 msgid "Tertiary"
 msgstr "الثالثي"
 
-#: src/appearance_ui_contrast.cpp:32
+#: src/appearance_ui_contrast.cpp:41
 msgid "Error"
 msgstr "الخطأ"
 
-#: src/appearance_ui_contrast.cpp:33
+#: src/appearance_ui_contrast.cpp:42
 msgid "Surface"
 msgstr "السطح"
 
-#: src/appearance_ui_contrast.cpp:34
+#: src/appearance_ui_contrast.cpp:43
 msgid "Surface variant"
 msgstr "نوع السطح"
 
-#: src/appearance_ui_contrast.cpp:35
+#: src/appearance_ui_contrast.cpp:44
+msgid "Success"
+msgstr "نجاح"
+
+#: src/appearance_ui_contrast.cpp:45
+msgid "Success container"
+msgstr "حاوية النجاح"
+
+#: src/appearance_ui_contrast.cpp:46
+msgid "Warning"
+msgstr "تحذير"
+
+#: src/appearance_ui_contrast.cpp:47
+msgid "Warning container"
+msgstr "حاوية التحذير"
+
+#: src/appearance_ui_contrast.cpp:48
+msgid "Info"
+msgstr "معلومات"
+
+#: src/appearance_ui_contrast.cpp:49
+msgid "Info container"
+msgstr "حاوية المعلومات"
+
+#: src/appearance_ui_contrast.cpp:50
 msgid "Color role"
 msgstr "دور اللون"
 

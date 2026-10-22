@@ -21,6 +21,15 @@ constexpr uint32_t kPairs[][2] = {
     {PLAINROOT_UI_COLOR_SURFACE_V3, PLAINROOT_UI_COLOR_ON_SURFACE_V3},
     {PLAINROOT_UI_COLOR_SURFACE_VARIANT_V3,
      PLAINROOT_UI_COLOR_ON_SURFACE_VARIANT_V3},
+    {PLAINROOT_UI_COLOR_SUCCESS_V5, PLAINROOT_UI_COLOR_ON_SUCCESS_V5},
+    {PLAINROOT_UI_COLOR_SUCCESS_CONTAINER_V5,
+     PLAINROOT_UI_COLOR_ON_SUCCESS_CONTAINER_V5},
+    {PLAINROOT_UI_COLOR_WARNING_V5, PLAINROOT_UI_COLOR_ON_WARNING_V5},
+    {PLAINROOT_UI_COLOR_WARNING_CONTAINER_V5,
+     PLAINROOT_UI_COLOR_ON_WARNING_CONTAINER_V5},
+    {PLAINROOT_UI_COLOR_INFO_V5, PLAINROOT_UI_COLOR_ON_INFO_V5},
+    {PLAINROOT_UI_COLOR_INFO_CONTAINER_V5,
+     PLAINROOT_UI_COLOR_ON_INFO_CONTAINER_V5},
 };
 
 const char* pair_name(std::size_t index) {
@@ -32,6 +41,12 @@ const char* pair_name(std::size_t index) {
     case 4: return tr("Error");
     case 5: return tr("Surface");
     case 6: return tr("Surface variant");
+    case 7: return tr("Success");
+    case 8: return tr("Success container");
+    case 9: return tr("Warning");
+    case 10: return tr("Warning container");
+    case 11: return tr("Info");
+    case 12: return tr("Info container");
     default: return tr("Color role");
   }
 }
@@ -39,13 +54,14 @@ const char* pair_name(std::size_t index) {
 const char* pair_key(std::size_t index) {
   constexpr const char* keys[] = {
       "primary_container", "primary", "secondary", "tertiary", "error",
-      "surface", "surface_variant"};
+      "surface", "surface_variant", "success", "success_container",
+      "warning", "warning_container", "info", "info_container"};
   return index < std::size(keys) ? keys[index] : "unknown";
 }
 
-void copy_color(const plainroot_ui_theme_v3& theme, uint32_t role,
+void copy_color(const plainroot_ui_theme_v5& theme, uint32_t role,
                 std::array<float, 4>* output) {
-  std::copy_n(theme.colors[role], output->size(), output->begin());
+  (void)plainroot_ui_theme_color_v5(&theme, role, output->data());
 }
 
 bool emit_rectangle(plainroot_render_command_list_v2* commands,
@@ -119,8 +135,8 @@ void AppearanceUi::update_color_previews() {
   light_selection.variant = ColorVariant::light;
   auto dark_selection = selection_;
   dark_selection.variant = ColorVariant::dark;
-  const auto light = make_ui_theme(light_selection);
-  const auto dark = make_ui_theme(dark_selection);
+  const auto light = make_ui_theme_v5(light_selection);
+  const auto dark = make_ui_theme_v5(dark_selection);
 
   for (std::size_t index = 0; index < color_previews_.size(); ++index) {
     auto& preview = color_previews_[index];

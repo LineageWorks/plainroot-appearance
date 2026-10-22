@@ -1,6 +1,8 @@
 #include "theme_model.hpp"
 
+#include <cpp/blend/blend.h>
 #include <cpp/cam/hct.h>
+#include <cpp/palettes/tones.h>
 #include <cpp/scheme/scheme_tonal_spot.h>
 
 #include <algorithm>
@@ -13,6 +15,7 @@ namespace {
 
 using material_color_utilities::Argb;
 using material_color_utilities::SchemeTonalSpot;
+using material_color_utilities::TonalPalette;
 
 constexpr std::string_view scheme_variant = "tonal_spot";
 constexpr double scheme_contrast_level = 0.0;
@@ -61,6 +64,52 @@ std::array<float, 3> rgb(Argb argb) {
 void set_color(plainroot_ui_theme_v3* theme, std::uint32_t role, Argb color) {
   const auto channels = rgba(color);
   std::copy(channels.begin(), channels.end(), theme->colors[role]);
+}
+
+void set_status_color(plainroot_ui_theme_v5* theme, std::uint32_t role,
+                      Argb color) {
+  const auto channels = rgba(color);
+  std::copy(channels.begin(), channels.end(),
+            theme->status_colors[role - PLAINROOT_UI_COLOR_ROLE_COUNT_V3]);
+}
+
+void set_status_palette(plainroot_ui_theme_v5* theme,
+                        const ThemeSelection& selection) {
+  struct StatusSeed {
+    Argb color;
+    std::uint32_t color_role;
+    std::uint32_t on_color_role;
+    std::uint32_t container_role;
+    std::uint32_t on_container_role;
+  };
+  constexpr StatusSeed status_seeds[]{
+      {0xff006e1cU, PLAINROOT_UI_COLOR_SUCCESS_V5,
+       PLAINROOT_UI_COLOR_ON_SUCCESS_V5,
+       PLAINROOT_UI_COLOR_SUCCESS_CONTAINER_V5,
+       PLAINROOT_UI_COLOR_ON_SUCCESS_CONTAINER_V5},
+      {0xff795900U, PLAINROOT_UI_COLOR_WARNING_V5,
+       PLAINROOT_UI_COLOR_ON_WARNING_V5,
+       PLAINROOT_UI_COLOR_WARNING_CONTAINER_V5,
+       PLAINROOT_UI_COLOR_ON_WARNING_CONTAINER_V5},
+      {0xff0061a4U, PLAINROOT_UI_COLOR_INFO_V5,
+       PLAINROOT_UI_COLOR_ON_INFO_V5,
+       PLAINROOT_UI_COLOR_INFO_CONTAINER_V5,
+       PLAINROOT_UI_COLOR_ON_INFO_CONTAINER_V5},
+  };
+  const bool dark = selection.variant == ColorVariant::dark;
+  const auto source = seed_color(selection);
+  for (const auto& status : status_seeds) {
+    const auto harmonized =
+        material_color_utilities::BlendHarmonize(status.color, source);
+    const TonalPalette tones{material_color_utilities::Hct(harmonized)};
+    set_status_color(theme, status.color_role, tones.get(dark ? 80.0 : 40.0));
+    set_status_color(theme, status.on_color_role,
+                     tones.get(dark ? 20.0 : 100.0));
+    set_status_color(theme, status.container_role,
+                     tones.get(dark ? 30.0 : 90.0));
+    set_status_color(theme, status.on_container_role,
+                     tones.get(dark ? 90.0 : 10.0));
+  }
 }
 
 void project_legacy(plainroot_ui_theme_v3* theme, std::uint32_t legacy_role,
@@ -196,6 +245,17 @@ plainroot_ui_theme_v3 make_ui_theme(const ThemeSelection& selection) {
       0.0F, 0.5F, 1.0F, 1.5F, 2.0F, 3.0F, 4.0F, 6.0F};
   for (std::size_t index = 0; index < spacing_scale.size(); ++index)
     theme.base.spacing[index] = theme.base.base.spacing * spacing_scale[index];
+  return theme;
+}
+
+plainroot_ui_theme_v5 make_ui_theme_v5(const ThemeSelection& selection) {
+  plainroot_ui_theme_v5 theme{};
+  theme.struct_size = sizeof(theme);
+  const auto preset = selection.variant == ColorVariant::dark
+      ? PLAINROOT_UI_THEME_DARK : PLAINROOT_UI_THEME_LIGHT;
+  (void)plainroot_ui_theme_default_v5(preset, &theme);
+  theme.base.base = make_ui_theme(selection);
+  set_status_palette(&theme, selection);
   return theme;
 }
 

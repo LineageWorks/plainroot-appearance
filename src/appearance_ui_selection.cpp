@@ -267,8 +267,8 @@ void AppearanceUi::update_preview() {
       selection_.source != PaletteSource::wallpaper ||
       selection_.wallpaper_palette_size > 0;
   if (context_ != nullptr && has_preview_palette) {
-    const auto theme = make_ui_theme(selection_);
-    (void)plainroot_ui_context_set_theme_v3(context_, &theme);
+    const auto theme = make_ui_theme_v5(selection_);
+    (void)plainroot_ui_context_set_theme_v5(context_, &theme);
   }
 
   const auto label = generated_theme_label(selection_);
