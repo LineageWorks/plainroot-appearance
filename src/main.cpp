@@ -5,6 +5,7 @@
 #include "wallpaper_loader.hpp"
 
 #include <plainroot/core/log.hpp>
+#include <plainroot/core/filesystem.hpp>
 #include <plainroot/i18n/i18n.h>
 #include <plainroot/settings/client.h>
 #include <plainroot/toolkit/toolkit.h>
@@ -18,7 +19,6 @@
 #include <cstdlib>
 #include <cstdio>
 #include <filesystem>
-#include <fstream>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -69,19 +69,15 @@ bool read_theme_bundle(std::string_view id, std::string* contents) {
     if (home == nullptr || home[0] != '/') return false;
     data_home = std::filesystem::path(home) / ".local" / "share";
   }
-  std::ifstream file(data_home / "plainroot" / "appearance" / "themes" /
-                         (std::string(id) + ".json"),
-                     std::ios::binary);
-  if (!file) return false;
-  file.seekg(0, std::ios::end);
-  const auto size = file.tellg();
-  if (size <= 0 || size > 1024 * 1024) return false;
-  contents->resize(static_cast<std::size_t>(size));
-  file.seekg(0, std::ios::beg);
-  file.read(contents->data(), static_cast<std::streamsize>(contents->size()));
-  return file.good() ||
-         (file.eof() && static_cast<std::size_t>(file.gcount()) ==
-                            contents->size());
+  const auto path = data_home / "plainroot" / "appearance" / "themes" /
+                    (std::string(id) + ".json");
+  plainroot::core::filesystem::Buffer buffer;
+  if (plainroot::core::filesystem::read_utf8(
+          path.native(), buffer, {1024 * 1024}) != PLAINROOT_CORE_FS_OK ||
+      buffer.bytes().empty())
+    return false;
+  contents->assign(buffer.text());
+  return true;
 }
 
 bool restore_selected_theme(plainroot_settings_client* settings_client,
