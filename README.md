@@ -41,9 +41,16 @@ independent of its selected output. Future multi-monitor palette sampling
 will keep the default monitor as its strongest influence.
 
 The same wallpaper catalog is available through the versioned operations C
-API and `plainroot-ctl appearance wallpapers`. The command lists all catalog
-locations by default and accepts `--location system` or `--location home` to
-filter the results without contacting the settings service.
+API, the standalone `plainroot-appearance wallpapers` command, and
+`plainroot-ctl appearance wallpapers`. Both commands list all catalog locations
+by default and accept `--location system` or `--location home` to filter the
+results without contacting the settings service or starting the UI.
+
+```sh
+just run-appearance wallpapers
+just run-appearance wallpapers --location home
+just run-appearance wallpapers --json --location system
+```
 
 Changing the preview has no desktop side effects. **Apply to desktop** writes
 the generated semantic theme manifest under

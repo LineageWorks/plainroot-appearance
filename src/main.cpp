@@ -3,6 +3,7 @@
 #include "i18n.hpp"
 #include "theme_model.hpp"
 #include "wallpaper_loader.hpp"
+#include "wallpaper_command.hpp"
 
 #include <plainroot/core/log.hpp>
 #include <plainroot/core/filesystem.hpp>
@@ -232,6 +233,15 @@ int main(int argc, char** argv) {
       PLAINROOT_I18N_RESULT_OK) {
     std::fprintf(stderr, "plainroot-appearance: %s\n", i18n_error.data());
     return 1;
+  }
+
+  bool only_global_options = true;
+  for (int index = 1; index < argc; ++index) {
+    const std::string_view argument(argv[index]);
+    if (argument == "wallpapers" && only_global_options)
+      return run_wallpaper_command(argc, argv);
+    if (argument != "--debug" && argument != "--json")
+      only_global_options = false;
   }
 
   std::string font_path;

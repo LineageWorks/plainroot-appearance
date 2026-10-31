@@ -4,4 +4,5 @@ src/appearance_ui_contrast.cpp
 src/main.cpp
 src/theme_model.cpp
 src/wallpaper_catalog.cpp
+src/wallpaper_command.cpp
 src/wallpaper_loader.cpp

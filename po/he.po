@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: plainroot-appearance 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-19 18:46+0300\n"
+"POT-Creation-Date: 2026-10-31 08:59+0200\n"
 "PO-Revision-Date: 2026-10-14 17:41+0300\n"
 "Last-Translator: PlainrootDE contributors\n"
 "Language-Team: Hebrew\n"
@@ -17,182 +17,182 @@ msgstr ""
 "Plural-Forms: nplurals=4; plural=(n==1 ? 0 : n==2 ? 1 : n!=0 && n%10==0 ? "
 "2 : 3);\n"
 
-#: src/appearance_ui.cpp:117 src/appearance_ui.cpp:141
-#: src/appearance_ui.cpp:219 src/appearance_ui.cpp:235
-#: src/appearance_ui.cpp:256 src/appearance_ui.cpp:273
-#: src/appearance_ui.cpp:463
+#: src/appearance_ui.cpp:123 src/appearance_ui.cpp:147
+#: src/appearance_ui.cpp:225 src/appearance_ui.cpp:241
+#: src/appearance_ui.cpp:262 src/appearance_ui.cpp:279
+#: src/appearance_ui.cpp:469
 msgid "Unable to assemble the appearance controls."
 msgstr "לא ניתן ליצור את פקדי המראה."
 
-#: src/appearance_ui.cpp:157 src/theme_model.cpp:163
+#: src/appearance_ui.cpp:163 src/theme_model.cpp:162
 msgid "Light"
 msgstr "בהיר"
 
-#: src/appearance_ui.cpp:161 src/theme_model.cpp:163
+#: src/appearance_ui.cpp:167 src/theme_model.cpp:162
 msgid "Dark"
 msgstr "כהה"
 
-#: src/appearance_ui.cpp:165
+#: src/appearance_ui.cpp:171
 msgid "Nord"
 msgstr "Nord"
 
-#: src/appearance_ui.cpp:169
+#: src/appearance_ui.cpp:175
 msgid "Solarized"
 msgstr "Solarized"
 
-#: src/appearance_ui.cpp:175
+#: src/appearance_ui.cpp:181
 msgid "Wallpaper image"
 msgstr "תמונת רקע"
 
-#: src/appearance_ui.cpp:180 src/theme_model.cpp:92 src/theme_model.cpp:96
+#: src/appearance_ui.cpp:186 src/theme_model.cpp:110 src/theme_model.cpp:114
 msgid "Balanced"
 msgstr "מאוזן"
 
-#: src/appearance_ui.cpp:181 src/theme_model.cpp:93
+#: src/appearance_ui.cpp:187 src/theme_model.cpp:111
 msgid "Dominant colors"
 msgstr "צבעים דומיננטיים"
 
-#: src/appearance_ui.cpp:182 src/theme_model.cpp:94
+#: src/appearance_ui.cpp:188 src/theme_model.cpp:112
 msgid "Vivid colors"
 msgstr "צבעים עזים"
 
-#: src/appearance_ui.cpp:190 src/theme_model.cpp:73
+#: src/appearance_ui.cpp:196 src/theme_model.cpp:94
 msgid "Default"
 msgstr "ברירת מחדל"
 
-#: src/appearance_ui.cpp:191 src/theme_model.cpp:74
+#: src/appearance_ui.cpp:197 src/theme_model.cpp:95
 msgid "Retro"
 msgstr "רטרו"
 
-#: src/appearance_ui.cpp:192 src/theme_model.cpp:75
+#: src/appearance_ui.cpp:198 src/theme_model.cpp:96
 msgid "Modern"
 msgstr "מודרני"
 
-#: src/appearance_ui.cpp:193 src/theme_model.cpp:76
+#: src/appearance_ui.cpp:199 src/theme_model.cpp:97
 msgid "Compact"
 msgstr "קומפקטי"
 
-#: src/appearance_ui.cpp:208
+#: src/appearance_ui.cpp:214
 msgid "Palette source"
 msgstr "מקור פלטת הצבעים"
 
-#: src/appearance_ui.cpp:209
+#: src/appearance_ui.cpp:215
 msgid "Color strategy"
 msgstr "אסטרטגיית צבעים"
 
-#: src/appearance_ui.cpp:210
+#: src/appearance_ui.cpp:216
 msgid "Style profile"
 msgstr "פרופיל סגנון"
 
-#: src/appearance_ui.cpp:215 src/appearance_ui.cpp:216
+#: src/appearance_ui.cpp:221 src/appearance_ui.cpp:222
 msgid "Theme options"
 msgstr "אפשרויות ערכת נושא"
 
-#: src/appearance_ui.cpp:227 src/main.cpp:480
+#: src/appearance_ui.cpp:233 src/main.cpp:486
 msgid "PlainrootDE Appearance"
 msgstr "המראה של PlainrootDE"
 
-#: src/appearance_ui.cpp:239
+#: src/appearance_ui.cpp:245
 msgid "Open navigation"
 msgstr "פתיחת הניווט"
 
-#: src/appearance_ui.cpp:240
+#: src/appearance_ui.cpp:246
 msgid "Close navigation"
 msgstr "סגירת הניווט"
 
-#: src/appearance_ui.cpp:278
+#: src/appearance_ui.cpp:284
 msgid "Loading wallpaper palette…"
 msgstr "טוען את פלטת הצבעים של תמונת הרקע…"
 
-#: src/appearance_ui.cpp:282
+#: src/appearance_ui.cpp:288
 msgid "Selected wallpaper preview"
 msgstr "תצוגה מקדימה של תמונת הרקע שנבחרה"
 
-#: src/appearance_ui.cpp:304
+#: src/appearance_ui.cpp:310
 msgid "The preview updates as you change these choices."
 msgstr "התצוגה המקדימה מתעדכנת עם שינוי הבחירות."
 
-#: src/appearance_ui.cpp:307
+#: src/appearance_ui.cpp:313
 msgid "Apply to desktop"
 msgstr "החלה על שולחן העבודה"
 
-#: src/appearance_ui.cpp:310
+#: src/appearance_ui.cpp:316
 msgid "Settings are unchanged until you apply."
 msgstr "ההגדרות לא ישתנו עד להחלה."
 
-#: src/appearance_ui.cpp:334
+#: src/appearance_ui.cpp:339 src/wallpaper_command.cpp:183
 msgid "No wallpapers found."
 msgstr "לא נמצאו תמונות רקע."
 
-#: src/appearance_ui.cpp:348 src/theme_model.cpp:56
+#: src/appearance_ui.cpp:354 src/theme_model.cpp:81
 msgid "Wallpaper"
 msgstr "תמונת רקע"
 
-#: src/appearance_ui.cpp:349
+#: src/appearance_ui.cpp:355
 msgid "Choose an image to sample its palette."
 msgstr "יש לבחור תמונה כדי לדגום את פלטת הצבעים שלה."
 
-#: src/appearance_ui.cpp:385
+#: src/appearance_ui.cpp:391
 msgid "Palette preview"
 msgstr "תצוגה מקדימה של פלטת הצבעים"
 
-#: src/appearance_ui.cpp:386
+#: src/appearance_ui.cpp:392
 msgid "Compare light and dark color palettes."
 msgstr "השוואת פלטות צבעים בהירות וכהות."
 
-#: src/appearance_ui.cpp:401 src/appearance_ui.cpp:410
+#: src/appearance_ui.cpp:407 src/appearance_ui.cpp:416
 msgid "Target monitor"
 msgstr "צג יעד"
 
-#: src/appearance_ui.cpp:402
+#: src/appearance_ui.cpp:408
 msgid "Choose the monitor for wallpaper and theme changes."
 msgstr "בחירת הצג לשינויים בתמונת הרקע ובערכת הנושא."
 
-#: src/appearance_ui.cpp:414
+#: src/appearance_ui.cpp:420
 msgid "Choose a target monitor"
 msgstr "בחירת צג יעד"
 
-#: src/appearance_ui.cpp:433 src/appearance_ui.cpp:434
+#: src/appearance_ui.cpp:439 src/appearance_ui.cpp:440
 msgid "Set selected monitor as default"
 msgstr "הגדרת הצג שנבחר כברירת מחדל"
 
-#: src/appearance_ui.cpp:437
+#: src/appearance_ui.cpp:443
 msgid "The default monitor is saved for future sessions."
 msgstr "צג ברירת המחדל יישמר להפעלות הבאות."
 
-#: src/appearance_ui.cpp:446
+#: src/appearance_ui.cpp:452
 msgid "No monitor information is available."
 msgstr "אין מידע זמין על צגים."
 
-#: src/appearance_ui.cpp:452
+#: src/appearance_ui.cpp:458
 msgid "Desktop"
 msgstr "שולחן העבודה"
 
-#: src/appearance_ui.cpp:454
+#: src/appearance_ui.cpp:460
 msgid "Display"
 msgstr "צג"
 
-#: src/appearance_ui.cpp:458 src/appearance_ui.cpp:459
+#: src/appearance_ui.cpp:464 src/appearance_ui.cpp:465
 msgid "Desktop options"
 msgstr "אפשרויות שולחן העבודה"
 
-#: src/appearance_ui_selection.cpp:221
+#: src/appearance_ui_selection.cpp:220
 msgid "Preview loaded; the saved theme uses a different wallpaper."
 msgstr "התצוגה המקדימה נטענה; ערכת הנושא השמורה משתמשת בתמונת רקע אחרת."
 
-#: src/appearance_ui_selection.cpp:231
+#: src/appearance_ui_selection.cpp:230
 msgid "Wallpaper palette ready."
 msgstr "פלטת הצבעים של תמונת הרקע מוכנה."
 
-#: src/appearance_ui_selection.cpp:235
+#: src/appearance_ui_selection.cpp:234
 msgid "Preview ready. Select Wallpaper image to use these colors."
 msgstr "התצוגה המקדימה מוכנה. בחרו תמונת רקע כדי להשתמש בצבעים שלה."
 
-#: src/appearance_ui_selection.cpp:282
+#: src/appearance_ui_selection.cpp:281
 msgid "Apply changes the wallpaper."
 msgstr "ההחלה תשנה את תמונת הרקע."
 
-#: src/appearance_ui_selection.cpp:283
+#: src/appearance_ui_selection.cpp:282
 msgid "Apply keeps the wallpaper."
 msgstr "ההחלה תשאיר את תמונת הרקע הנוכחית."
 
@@ -252,82 +252,113 @@ msgstr "מכל מידע"
 msgid "Color role"
 msgstr "תפקיד צבע"
 
-#: src/main.cpp:185 src/main.cpp:189
+#: src/main.cpp:182 src/main.cpp:186
 msgid "Usage: plainroot-appearance [--debug] [FONT_PATH]"
 msgstr "שימוש: plainroot-appearance [--debug] [FONT_PATH]"
 
-#: src/main.cpp:308
+#: src/main.cpp:314
 #, c-format
 msgid "Display %u"
 msgstr "צג %u"
 
-#: src/main.cpp:399
+#: src/main.cpp:405
 msgid "Choose a wallpaper matching the selected theme before applying."
 msgstr "בחרו טפט התואם לערכת הנושא שנבחרה לפני ההחלה."
 
-#: src/main.cpp:405
+#: src/main.cpp:411
 msgid "No monitor is available."
 msgstr "אין צג זמין."
 
-#: src/main.cpp:419
+#: src/main.cpp:425
 msgid "Appearance applied."
 msgstr "המראה הוחל."
 
-#: src/main.cpp:420
+#: src/main.cpp:426
 msgid "Apply failed; see the log."
 msgstr "ההחלה נכשלה; יש לעיין ביומן."
 
-#: src/main.cpp:429
+#: src/main.cpp:435
 msgid "The selected monitor has no stable output name."
 msgstr "לצג שנבחר אין שם יציאה קבוע."
 
-#: src/main.cpp:440
+#: src/main.cpp:446
 msgid "settings service is unavailable"
 msgstr "שירות ההגדרות אינו זמין."
 
-#: src/main.cpp:443
+#: src/main.cpp:449
 #, c-format
 msgid "Unable to save default monitor: %s"
 msgstr "לא ניתן לשמור את צג ברירת המחדל: %s"
 
-#: src/main.cpp:459
+#: src/main.cpp:465
 #, c-format
 msgid "Default monitor and palette source saved: %s"
 msgstr "צג ברירת המחדל ומקור פלטת הצבעים נשמרו: %s"
 
-#: src/main.cpp:463
+#: src/main.cpp:469
 msgid "Default monitor saved, but its assigned wallpaper could not be loaded."
 msgstr "צג ברירת המחדל נשמר, אך לא ניתן לטעון את תמונת הרקע שהוקצתה לו."
 
-#: src/main.cpp:467
+#: src/main.cpp:473
 msgid ""
 "Default monitor saved; it has no assigned wallpaper. Choose a palette image."
 msgstr "צג ברירת המחדל נשמר ללא תמונת רקע משויכת. יש לבחור תמונה לפלטת הצבעים."
 
-#: src/main.cpp:470
+#: src/main.cpp:476
 msgid "Default monitor saved, but its wallpaper assignment could not be read."
 msgstr "צג ברירת המחדל נשמר, אך לא ניתן לקרוא את שיוך תמונת הרקע שלו."
 
-#: src/theme_model.cpp:54
+#: src/theme_model.cpp:79
 msgid "Nord palette"
 msgstr "פלטת Nord"
 
-#: src/theme_model.cpp:55
+#: src/theme_model.cpp:80
 msgid "Solarized palette"
 msgstr "פלטת Solarized"
 
-#: src/theme_model.cpp:58
+#: src/theme_model.cpp:83
 msgid "Unknown palette"
 msgstr "פלטת צבעים לא מוכרת"
 
-#: src/theme_model.cpp:78
+#: src/theme_model.cpp:99 src/wallpaper_command.cpp:30
 msgid "Unknown"
 msgstr "לא ידוע"
 
-#: src/wallpaper_catalog.cpp:94 src/wallpaper_catalog.cpp:106
+#: src/wallpaper_catalog.cpp:83 src/wallpaper_catalog.cpp:95
 #, c-format
 msgid "Assigned monitor wallpaper · %s"
 msgstr "תמונת הרקע של הצג · %s"
+
+#: src/wallpaper_command.cpp:27
+msgid "Home"
+msgstr "תיקיית הבית"
+
+#: src/wallpaper_command.cpp:29
+msgid "System"
+msgstr "מערכת"
+
+#: src/wallpaper_command.cpp:105
+msgid ""
+"Usage: plainroot-appearance wallpapers [--location all|system|home] [--json]"
+msgstr ""
+"שימוש: plainroot-appearance wallpapers [--location all|system|home] [--json]"
+
+#: src/wallpaper_command.cpp:159
+msgid "Invalid location. Choose all, system, or home."
+msgstr "מיקום לא תקין. יש לבחור all, system או home."
+
+#: src/wallpaper_command.cpp:164
+msgid "Invalid arguments. Use --help for command usage."
+msgstr "ארגומנטים לא תקינים. השתמש ב--help להצגת תחביר הפקודה."
+
+#: src/wallpaper_command.cpp:175
+msgid "Could not list available wallpapers."
+msgstr "לא ניתן להציג את תמונות הרקע הזמינות."
+
+#: src/wallpaper_command.cpp:185
+#, c-format
+msgid "Available wallpapers: %zu\n"
+msgstr "תמונות רקע זמינות: %zu\n"
 
 #: src/wallpaper_loader.cpp:39
 msgid "Loading wallpaper preview and palette…"

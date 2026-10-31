@@ -136,6 +136,7 @@ executable(
     'src/theme_model.cpp',
     'src/theme_contrast.cpp',
     'src/wallpaper_catalog.cpp',
+    'src/wallpaper_command.cpp',
     'src/wallpaper_loader.cpp',
   ],
   include_directories: include_directories('include', 'src'),
