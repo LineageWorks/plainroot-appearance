@@ -11,7 +11,7 @@ its preview on a worker thread and samples up to five perceptually distinct,
 visible colors. Material 3 Tonal Spot turns the seed into semantic roles for
 primary, secondary, tertiary, error, and surfaces in light and dark variants.
 The generated theme preview shows paired role colors and their WCAG contrast
-ratios. The version 4 manifest keeps the complete Material role set, sampled
+ratios. The version 6 manifest keeps the complete Material role set, sampled
 colors, and the previous accent palette field for compatibility. Nord and
 Solarized remain built-in palette sources; Default, Retro, Modern, and Compact
 are style profiles. Changing a preview updates the theme summary and light/dark
@@ -89,11 +89,22 @@ meson setup builddir --prefix=/usr \
 meson compile -C builddir
 ```
 
-Appearance generates Material 3 Tonal Spot schemes through the pinned
-Material Color Utilities C++ source. Wallpaper palette extraction remains
-local to Appearance and supplies the seed color. The build requires the
-Abseil strings development package used by upstream Material Color Utilities,
-and installed applications need its runtime libraries.
+`plainroot-appearance-operations` is a versioned shared library built and
+installed with the application. Its C-compatible API provides headless theme
+generation, wallpaper palette extraction, stable theme identity parsing, and
+an owned prepare/apply plan. Preparation validates and copies the request but
+does not write files or contact `plainroot-settingsd`; applying the plan writes
+the theme artifacts and then updates settings. The plan uses the stable output
+name for wallpaper assignment. Preview upload, window events, and the user's
+explicit Apply action remain owned by the GUI. Public headers expose no UI,
+toolkit, Wayland, or Vulkan types. The generated theme implementation retains a
+private `plainroot-ui` semantic theme dependency for compatibility.
+
+Material 3 Tonal Spot schemes are generated through the pinned Material Color
+Utilities C++ source. The operations library also owns wallpaper palette
+extraction, which supplies the seed color. The build requires the Abseil
+strings development package used by upstream Material Color Utilities, and
+installed applications need its runtime libraries.
 
 Run `./builddir/plainroot-appearance`. Pass `--debug` to include debug-level
 startup and wallpaper loading records. Pass an alternate font as a positional

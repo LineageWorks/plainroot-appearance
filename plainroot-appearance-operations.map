@@ -1,0 +1,5 @@
+PLAINROOT_APPEARANCE_OPERATIONS_0.1 {
+  global:
+    plainroot_appearance_*;
+  local: *;
+};

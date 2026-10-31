@@ -69,6 +69,54 @@ mcu_dep = declare_dependency(
   dependencies: [absl_strings_dep],
 )
 
+appearance_operations_library = shared_library(
+  'plainroot-appearance-operations',
+  [
+    'src/appearance_operations.cpp',
+    'src/appearance_operations_apply.cpp',
+    'src/gtk_theme_exporter.cpp',
+    'src/terminal_theme_exporter.cpp',
+    'src/wezterm_theme_exporter.cpp',
+    'src/operations_theme_model.cpp',
+    'src/material_theme_generator.cpp',
+    'src/wallpaper_palette.cpp',
+  ],
+  include_directories: include_directories('include', 'src'),
+  dependencies: [ui_dep, core_dep, i18n_dep, settings_client_dep,
+                 openssl_dep, mcu_dep],
+  cpp_args: ['-DPLAINROOT_APPEARANCE_OPERATIONS_BUILD',
+             '-fvisibility-inlines-hidden'],
+  version: '0.1.0',
+  soversion: '0',
+  gnu_symbol_visibility: 'hidden',
+  link_args: ['-Wl,--version-script=' +
+    (meson.current_source_dir() / 'plainroot-appearance-operations.map')],
+  link_depends: files('plainroot-appearance-operations.map'),
+  install: true,
+)
+
+install_headers(
+  'include/plainroot/appearance/operations.h',
+  subdir: 'plainroot/appearance',
+)
+
+pkg = import('pkgconfig')
+pkg.generate(
+  appearance_operations_library,
+  name: 'plainroot-appearance-operations',
+  description: 'Headless theme preparation and appearance operations for PlainrootDE',
+  version: '0.1.0',
+  subdirs: '.',
+  requires_private: [
+    'plainroot-ui >= 0.24.0',
+    'plainroot-core >= 0.5.0',
+    'plainroot-i18n >= 0.1.0',
+    'plainroot-settings-client >= 0.1.0',
+    'openssl >= 3.0',
+    'absl_strings',
+  ],
+)
+
 install_data(
   mcu_source_dir / 'LICENSE',
   install_dir: join_paths(get_option('datadir'), 'licenses',
@@ -80,22 +128,17 @@ executable(
   [
     'src/main.cpp',
     'src/appearance_apply.cpp',
-    'src/gtk_theme_exporter.cpp',
-    'src/terminal_theme_exporter.cpp',
-    'src/wezterm_theme_exporter.cpp',
     'src/appearance_ui.cpp',
     'src/appearance_ui_selection.cpp',
     'src/appearance_ui_contrast.cpp',
     'src/theme_model.cpp',
-    'src/material_theme_generator.cpp',
     'src/theme_contrast.cpp',
-    'src/wallpaper_palette.cpp',
     'src/wallpaper_catalog.cpp',
     'src/wallpaper_loader.cpp',
   ],
-  include_directories: include_directories('src'),
+  include_directories: include_directories('include', 'src'),
+  link_with: appearance_operations_library,
   dependencies: [toolkit_dep, ui_dep, image_dep, core_dep,
-                 i18n_dep, settings_client_dep, threads_dep, openssl_dep,
-                 json_glib_dep, mcu_dep],
+                 i18n_dep, settings_client_dep, threads_dep, json_glib_dep],
   install: true,
 )
