@@ -10,6 +10,7 @@ namespace plainroot::appearance {
 
 plainroot_appearance_result_v1 apply_prepared_appearance(
     const ThemeSelection& selection, const std::string& output_name,
-    const std::string& wallpaper_path, std::string* message);
+    const std::string& wallpaper_path,
+    plainroot_appearance_apply_report_v1* report, std::string* message);
 
 }  // namespace plainroot::appearance

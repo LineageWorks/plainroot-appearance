@@ -38,7 +38,42 @@ typedef enum plainroot_appearance_result_v1 {
   PLAINROOT_APPEARANCE_RESULT_IO_ERROR = 7,
   PLAINROOT_APPEARANCE_RESULT_SETTINGS_ERROR = 8,
   PLAINROOT_APPEARANCE_RESULT_INTERNAL_ERROR = 9,
+  PLAINROOT_APPEARANCE_RESULT_CONFLICT = 10,
 } plainroot_appearance_result_v1;
+
+typedef enum plainroot_appearance_apply_target_v1 {
+  PLAINROOT_APPEARANCE_APPLY_TARGET_THEME_BUNDLE = 1,
+  PLAINROOT_APPEARANCE_APPLY_TARGET_GTK_THEME = 2,
+  PLAINROOT_APPEARANCE_APPLY_TARGET_TERMINAL_THEMES = 3,
+  PLAINROOT_APPEARANCE_APPLY_TARGET_WEZTERM_THEME = 4,
+  PLAINROOT_APPEARANCE_APPLY_TARGET_SETTINGS = 5,
+  PLAINROOT_APPEARANCE_APPLY_TARGET_WALLPAPER = 6,
+} plainroot_appearance_apply_target_v1;
+
+typedef enum plainroot_appearance_apply_status_v1 {
+  PLAINROOT_APPEARANCE_APPLY_NOT_ATTEMPTED = 0,
+  PLAINROOT_APPEARANCE_APPLY_SUCCEEDED = 1,
+  PLAINROOT_APPEARANCE_APPLY_FAILED = 2,
+  PLAINROOT_APPEARANCE_APPLY_NOT_REQUESTED = 3,
+} plainroot_appearance_apply_status_v1;
+
+#define PLAINROOT_APPEARANCE_APPLY_OUTCOME_COUNT_V1 6u
+typedef struct plainroot_appearance_apply_outcome_v1 {
+  uint32_t target;
+  uint32_t status;
+} plainroot_appearance_apply_outcome_v1;
+
+/* A fixed-size report lets callers identify completed side effects after a
+ * partial filesystem or settings failure. Initialize struct_size first.
+ * Target statuses describe artifact groups; error_buffer includes a failed
+ * file path or service diagnostic. */
+typedef struct plainroot_appearance_apply_report_v1 {
+  uint32_t struct_size;
+  uint32_t result;
+  uint32_t outcome_count;
+  plainroot_appearance_apply_outcome_v1
+      outcomes[PLAINROOT_APPEARANCE_APPLY_OUTCOME_COUNT_V1];
+} plainroot_appearance_apply_report_v1;
 
 typedef enum plainroot_appearance_palette_source_v1 {
   PLAINROOT_APPEARANCE_PALETTE_NORD_V1 = 1,
@@ -225,10 +260,12 @@ plainroot_appearance_extract_wallpaper_palette_v1(
 /* Plan handles are not thread-safe; serialize apply and destroy operations on
  * each handle. Prepare validates and copies the request into an owned plan. It
  * creates no files and does not contact settingsd. A wallpaper selection
- * requires an absolute source path and a stable output identity. Apply may
- * write generated artifacts and then update settings. It is a one-shot
- * operation; a failure can leave generated files or earlier sequential
- * settings updates in place. */
+ * requires an absolute source path and a stable output identity. Apply
+ * captures the settings snapshot, writes generated artifacts, then commits
+ * related settings and the optional wallpaper assignment together. Generated
+ * files are separate filesystem effects and can remain after a later failure.
+ * Overlapping applies are serialized across processes and stale snapshots
+ * report a conflict before artifact generation when detected. */
 PLAINROOT_APPEARANCE_OPERATIONS_API plainroot_appearance_result_v1
 plainroot_appearance_prepare_v1(
     const plainroot_appearance_selection_v1 *selection,
@@ -239,6 +276,11 @@ PLAINROOT_APPEARANCE_OPERATIONS_API plainroot_appearance_result_v1
 plainroot_appearance_apply_v1(plainroot_appearance_plan *plan,
                               char *error_buffer,
                               size_t error_buffer_size);
+PLAINROOT_APPEARANCE_OPERATIONS_API plainroot_appearance_result_v1
+plainroot_appearance_apply_with_report_v1(
+    plainroot_appearance_plan *plan,
+    plainroot_appearance_apply_report_v1 *report,
+    char *error_buffer, size_t error_buffer_size);
 PLAINROOT_APPEARANCE_OPERATIONS_API void
 plainroot_appearance_plan_destroy_v1(plainroot_appearance_plan *plan);
 

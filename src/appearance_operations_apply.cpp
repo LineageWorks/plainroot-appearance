@@ -7,11 +7,17 @@
 #include <plainroot/settings/client.h>
 
 #include <array>
+#include <cerrno>
 #include <cstdlib>
+#include <cstring>
+#include <fcntl.h>
 #include <filesystem>
 #include <iomanip>
 #include <sstream>
 #include <string_view>
+#include <system_error>
+#include <sys/file.h>
+#include <unistd.h>
 #include <utility>
 
 namespace plainroot::appearance {
@@ -259,11 +265,63 @@ bool write_theme_bundle(const ThemeSelection& selection,
   return true;
 }
 
+class AppearanceApplyLock {
+ public:
+  ~AppearanceApplyLock() {
+    if (descriptor_ >= 0) close(descriptor_);
+  }
+
+  bool acquire(std::string* error) {
+    const auto directory = data_directory() / "plainroot" / "appearance";
+    if (!detail::create_generated_directories(
+            directory, "unable to create the Appearance coordination directory",
+            error))
+      return false;
+    const auto path = directory / ".apply.lock";
+    descriptor_ = open(path.c_str(), O_CREAT | O_CLOEXEC | O_NOFOLLOW | O_RDWR,
+                       S_IRUSR | S_IWUSR);
+    if (descriptor_ < 0) {
+      if (error != nullptr)
+        *error = "unable to open Appearance apply lock " + path.string() +
+                 ": " + std::error_code(errno, std::generic_category()).message();
+      return false;
+    }
+    while (flock(descriptor_, LOCK_EX) != 0) {
+      if (errno == EINTR) continue;
+      if (error != nullptr)
+        *error = "unable to lock Appearance apply: " +
+                 std::error_code(errno, std::generic_category()).message();
+      return false;
+    }
+    return true;
+  }
+
+ private:
+  int descriptor_ = -1;
+};
+
+}  // namespace
+
+namespace {
+
+void set_outcome(plainroot_appearance_apply_report_v1* report,
+                 plainroot_appearance_apply_target_v1 target,
+                 plainroot_appearance_apply_status_v1 status) {
+  if (report == nullptr) return;
+  for (uint32_t index = 0; index < report->outcome_count; ++index) {
+    if (report->outcomes[index].target == static_cast<uint32_t>(target)) {
+      report->outcomes[index].status = static_cast<uint32_t>(status);
+      return;
+    }
+  }
+}
+
 }  // namespace
 
 plainroot_appearance_result_v1 apply_prepared_appearance(
     const ThemeSelection& selection, const std::string& output_name,
-    const std::string& wallpaper_path, std::string* message) {
+    const std::string& wallpaper_path,
+    plainroot_appearance_apply_report_v1* report, std::string* message) {
   if (selection.source == PaletteSource::wallpaper &&
       selection.wallpaper_content_id.empty()) {
     if (message != nullptr)
@@ -277,87 +335,168 @@ plainroot_appearance_result_v1 apply_prepared_appearance(
     return PLAINROOT_APPEARANCE_RESULT_OUTPUT_REQUIRED;
   }
 
-  if (!write_theme_bundle(selection, nullptr, message))
-    return PLAINROOT_APPEARANCE_RESULT_IO_ERROR;
-  std::string gtk_theme_name;
-  if (!export_gtk_theme(selection, &gtk_theme_name, message)) {
-    if (message != nullptr)
-      *message = "theme bundle saved, but GTK theme generation failed: " +
-                 *message;
-    return PLAINROOT_APPEARANCE_RESULT_IO_ERROR;
-  }
-  if (!export_terminal_themes(selection, message)) {
-    if (message != nullptr)
-      *message = "GTK theme saved, but terminal theme generation failed: " +
-                 *message;
-    return PLAINROOT_APPEARANCE_RESULT_IO_ERROR;
-  }
-  if (!export_wezterm_theme(selection, message)) {
-    if (message != nullptr)
-      *message = "GTK and terminal themes saved, but WezTerm theme generation failed: " +
-                 *message;
-    return PLAINROOT_APPEARANCE_RESULT_IO_ERROR;
-  }
-
   std::array<char, 512> error{};
+  std::string operation_error;
   plainroot_settings_client* client =
       plainroot_settings_client_create_v1(error.data(), error.size());
   if (client == nullptr) {
+    set_outcome(report, PLAINROOT_APPEARANCE_APPLY_TARGET_SETTINGS,
+                PLAINROOT_APPEARANCE_APPLY_FAILED);
     if (message != nullptr)
-      *message = "theme saved, but settings service is unavailable: " +
+      *message = "settings service is unavailable: " +
                  std::string(error.data());
     return PLAINROOT_APPEARANCE_RESULT_SETTINGS_ERROR;
   }
-  error.fill('\0');
-  const auto destroy_client = [&client] {
-    plainroot_settings_client_destroy(client);
-  };
 
-  auto result = plainroot_settings_client_set_active_theme_v1(
-      client, generated_theme_id(selection).c_str(), error.data(), error.size());
-  if (result != PLAINROOT_SETTINGS_RESULT_OK) {
-    destroy_client();
+  std::array<char, 512> expected_active{};
+  std::array<char, 512> expected_gtk{};
+  std::array<char, 64> expected_scheme{};
+  std::array<char, 4096> expected_wallpaper{};
+  const std::string snapshot_output =
+      selection.source == PaletteSource::wallpaper ? output_name : "";
+  auto settings_result = plainroot_settings_client_get_appearance_snapshot_v1(
+      client, snapshot_output.c_str(), expected_active.data(),
+      expected_active.size(), expected_gtk.data(), expected_gtk.size(),
+      expected_scheme.data(), expected_scheme.size(), expected_wallpaper.data(),
+      expected_wallpaper.size(), error.data(), error.size());
+  if (settings_result != PLAINROOT_SETTINGS_RESULT_OK) {
+    plainroot_settings_client_destroy(client);
+    set_outcome(report, PLAINROOT_APPEARANCE_APPLY_TARGET_SETTINGS,
+                PLAINROOT_APPEARANCE_APPLY_FAILED);
     if (message != nullptr)
-      *message = "theme saved, but its active selection failed: " +
+      *message = "unable to capture current appearance settings: " +
                  std::string(error.data());
     return PLAINROOT_APPEARANCE_RESULT_SETTINGS_ERROR;
   }
+
+  AppearanceApplyLock apply_lock;
+  if (!apply_lock.acquire(&operation_error)) {
+    plainroot_settings_client_destroy(client);
+    if (message != nullptr) *message = operation_error;
+    return PLAINROOT_APPEARANCE_RESULT_IO_ERROR;
+  }
+
+  std::array<char, 512> latest_active{};
+  std::array<char, 512> latest_gtk{};
+  std::array<char, 64> latest_scheme{};
+  std::array<char, 4096> latest_wallpaper{};
   error.fill('\0');
-  result = plainroot_settings_client_set_gtk_theme_v1(
-      client, gtk_theme_name.c_str(), error.data(), error.size());
-  if (result != PLAINROOT_SETTINGS_RESULT_OK) {
-    destroy_client();
+  settings_result = plainroot_settings_client_get_appearance_snapshot_v1(
+      client, snapshot_output.c_str(), latest_active.data(),
+      latest_active.size(), latest_gtk.data(), latest_gtk.size(),
+      latest_scheme.data(), latest_scheme.size(), latest_wallpaper.data(),
+      latest_wallpaper.size(), error.data(), error.size());
+  if (settings_result != PLAINROOT_SETTINGS_RESULT_OK) {
+    plainroot_settings_client_destroy(client);
+    set_outcome(report, PLAINROOT_APPEARANCE_APPLY_TARGET_SETTINGS,
+                PLAINROOT_APPEARANCE_APPLY_FAILED);
     if (message != nullptr)
-      *message = "theme selected, but GTK theme selection failed: " +
+      *message = "unable to verify current appearance settings: " +
                  std::string(error.data());
     return PLAINROOT_APPEARANCE_RESULT_SETTINGS_ERROR;
   }
+  if (std::strcmp(expected_active.data(), latest_active.data()) != 0 ||
+      std::strcmp(expected_gtk.data(), latest_gtk.data()) != 0 ||
+      std::strcmp(expected_scheme.data(), latest_scheme.data()) != 0 ||
+      std::strcmp(expected_wallpaper.data(), latest_wallpaper.data()) != 0) {
+    plainroot_settings_client_destroy(client);
+    set_outcome(report, PLAINROOT_APPEARANCE_APPLY_TARGET_SETTINGS,
+                PLAINROOT_APPEARANCE_APPLY_FAILED);
+    if (selection.source == PaletteSource::wallpaper)
+      set_outcome(report, PLAINROOT_APPEARANCE_APPLY_TARGET_WALLPAPER,
+                  PLAINROOT_APPEARANCE_APPLY_FAILED);
+    if (message != nullptr)
+      *message = "appearance changed before this apply could start; review "
+                 "the current selection and apply again";
+    return PLAINROOT_APPEARANCE_RESULT_CONFLICT;
+  }
+
+  if (!write_theme_bundle(selection, nullptr, &operation_error)) {
+    plainroot_settings_client_destroy(client);
+    set_outcome(report, PLAINROOT_APPEARANCE_APPLY_TARGET_THEME_BUNDLE,
+                PLAINROOT_APPEARANCE_APPLY_FAILED);
+    if (message != nullptr) *message = operation_error;
+    return PLAINROOT_APPEARANCE_RESULT_IO_ERROR;
+  }
+  set_outcome(report, PLAINROOT_APPEARANCE_APPLY_TARGET_THEME_BUNDLE,
+              PLAINROOT_APPEARANCE_APPLY_SUCCEEDED);
+
+  std::string gtk_theme_name;
+  operation_error.clear();
+  if (!export_gtk_theme(selection, &gtk_theme_name, &operation_error)) {
+    plainroot_settings_client_destroy(client);
+    set_outcome(report, PLAINROOT_APPEARANCE_APPLY_TARGET_GTK_THEME,
+                PLAINROOT_APPEARANCE_APPLY_FAILED);
+    if (message != nullptr)
+      *message = "theme bundle saved, but GTK theme generation failed: " +
+                 operation_error;
+    return PLAINROOT_APPEARANCE_RESULT_IO_ERROR;
+  }
+  set_outcome(report, PLAINROOT_APPEARANCE_APPLY_TARGET_GTK_THEME,
+              PLAINROOT_APPEARANCE_APPLY_SUCCEEDED);
+
+  operation_error.clear();
+  if (!export_terminal_themes(selection, &operation_error)) {
+    plainroot_settings_client_destroy(client);
+    set_outcome(report, PLAINROOT_APPEARANCE_APPLY_TARGET_TERMINAL_THEMES,
+                PLAINROOT_APPEARANCE_APPLY_FAILED);
+    if (message != nullptr)
+      *message = "GTK theme saved, but terminal theme generation failed: " +
+                 operation_error;
+    return PLAINROOT_APPEARANCE_RESULT_IO_ERROR;
+  }
+  set_outcome(report, PLAINROOT_APPEARANCE_APPLY_TARGET_TERMINAL_THEMES,
+              PLAINROOT_APPEARANCE_APPLY_SUCCEEDED);
+
+  operation_error.clear();
+  if (!export_wezterm_theme(selection, &operation_error)) {
+    plainroot_settings_client_destroy(client);
+    set_outcome(report, PLAINROOT_APPEARANCE_APPLY_TARGET_WEZTERM_THEME,
+                PLAINROOT_APPEARANCE_APPLY_FAILED);
+    if (message != nullptr)
+      *message = "GTK and terminal themes saved, but WezTerm theme generation failed: " +
+                 operation_error;
+    return PLAINROOT_APPEARANCE_RESULT_IO_ERROR;
+  }
+  set_outcome(report, PLAINROOT_APPEARANCE_APPLY_TARGET_WEZTERM_THEME,
+              PLAINROOT_APPEARANCE_APPLY_SUCCEEDED);
+
   error.fill('\0');
   const char* color_scheme = selection.variant == ColorVariant::dark
       ? "prefer-dark" : "prefer-light";
-  result = plainroot_settings_client_set_color_scheme_v1(
-      client, color_scheme, error.data(), error.size());
-  if (result != PLAINROOT_SETTINGS_RESULT_OK) {
-    destroy_client();
-    if (message != nullptr)
-      *message = "theme selected, but color mode update failed: " +
-                 std::string(error.data());
-    return PLAINROOT_APPEARANCE_RESULT_SETTINGS_ERROR;
-  }
-  if (selection.source == PaletteSource::wallpaper) {
-    error.fill('\0');
-    result = plainroot_settings_client_set_wallpaper_for_output_v1(
-        client, output_name.c_str(), wallpaper_path.c_str(), error.data(),
-        error.size());
-    if (result != PLAINROOT_SETTINGS_RESULT_OK) {
-      destroy_client();
-      if (message != nullptr)
-        *message = "theme selected, but wallpaper assignment failed: " +
-                   std::string(error.data());
-      return PLAINROOT_APPEARANCE_RESULT_SETTINGS_ERROR;
+  settings_result = plainroot_settings_client_apply_appearance_v1(
+      client, expected_active.data(), expected_gtk.data(),
+      expected_scheme.data(), expected_wallpaper.data(),
+      generated_theme_id(selection).c_str(), gtk_theme_name.c_str(),
+      color_scheme, snapshot_output.c_str(),
+      selection.source == PaletteSource::wallpaper ? wallpaper_path.c_str()
+                                                   : "",
+      error.data(), error.size());
+  plainroot_settings_client_destroy(client);
+  if (settings_result != PLAINROOT_SETTINGS_RESULT_OK) {
+    set_outcome(report, PLAINROOT_APPEARANCE_APPLY_TARGET_SETTINGS,
+                PLAINROOT_APPEARANCE_APPLY_FAILED);
+    if (selection.source == PaletteSource::wallpaper)
+      set_outcome(report, PLAINROOT_APPEARANCE_APPLY_TARGET_WALLPAPER,
+                  PLAINROOT_APPEARANCE_APPLY_FAILED);
+    if (message != nullptr) {
+      if (settings_result == PLAINROOT_SETTINGS_RESULT_CONFLICT) {
+        *message = "appearance changed while this apply was in progress; "
+                   "review the current selection and apply again";
+      } else {
+        *message = "theme artifacts were saved, but the appearance settings "
+                   "transaction failed: " + std::string(error.data());
+      }
     }
+    return settings_result == PLAINROOT_SETTINGS_RESULT_CONFLICT
+        ? PLAINROOT_APPEARANCE_RESULT_CONFLICT
+        : PLAINROOT_APPEARANCE_RESULT_SETTINGS_ERROR;
   }
-  destroy_client();
+  set_outcome(report, PLAINROOT_APPEARANCE_APPLY_TARGET_SETTINGS,
+              PLAINROOT_APPEARANCE_APPLY_SUCCEEDED);
+  if (selection.source == PaletteSource::wallpaper)
+    set_outcome(report, PLAINROOT_APPEARANCE_APPLY_TARGET_WALLPAPER,
+                PLAINROOT_APPEARANCE_APPLY_SUCCEEDED);
   return PLAINROOT_APPEARANCE_RESULT_OK;
 }
 

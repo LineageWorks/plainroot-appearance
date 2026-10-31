@@ -370,29 +370,66 @@ plainroot_appearance_result_v1 plainroot_appearance_prepare_v1(
 plainroot_appearance_result_v1 plainroot_appearance_apply_v1(
     plainroot_appearance_plan* plan, char* error_buffer,
     size_t error_buffer_size) {
+  return plainroot_appearance_apply_with_report_v1(
+      plan, nullptr, error_buffer, error_buffer_size);
+}
+
+plainroot_appearance_result_v1 plainroot_appearance_apply_with_report_v1(
+    plainroot_appearance_plan* plan,
+    plainroot_appearance_apply_report_v1* report, char* error_buffer,
+    size_t error_buffer_size) {
   if (error_buffer != nullptr && error_buffer_size > 0) error_buffer[0] = '\0';
+  if (report != nullptr) {
+    if (!has_size(report->struct_size, sizeof(*report)))
+      return PLAINROOT_APPEARANCE_RESULT_INVALID_ARGUMENT;
+    const uint32_t caller_size = report->struct_size;
+    *report = {};
+    report->struct_size = caller_size;
+    report->outcome_count = PLAINROOT_APPEARANCE_APPLY_OUTCOME_COUNT_V1;
+    static constexpr uint32_t targets[] = {
+        PLAINROOT_APPEARANCE_APPLY_TARGET_THEME_BUNDLE,
+        PLAINROOT_APPEARANCE_APPLY_TARGET_GTK_THEME,
+        PLAINROOT_APPEARANCE_APPLY_TARGET_TERMINAL_THEMES,
+        PLAINROOT_APPEARANCE_APPLY_TARGET_WEZTERM_THEME,
+        PLAINROOT_APPEARANCE_APPLY_TARGET_SETTINGS,
+        PLAINROOT_APPEARANCE_APPLY_TARGET_WALLPAPER};
+    for (std::size_t index = 0; index < std::size(targets); ++index)
+      report->outcomes[index].target = targets[index];
+  }
   if (plan == nullptr) {
     set_error(error_buffer, error_buffer_size, "appearance plan is null");
+    if (report != nullptr)
+      report->result = PLAINROOT_APPEARANCE_RESULT_INVALID_ARGUMENT;
     return PLAINROOT_APPEARANCE_RESULT_INVALID_ARGUMENT;
   }
+  if (report != nullptr && plan->selection.source != PaletteSource::wallpaper)
+    report->outcomes[5].status = PLAINROOT_APPEARANCE_APPLY_NOT_REQUESTED;
   if (plan->attempted) {
     set_error(error_buffer, error_buffer_size,
               "appearance plan has already been applied");
+    if (report != nullptr)
+      report->result = PLAINROOT_APPEARANCE_RESULT_INVALID_STATE;
     return PLAINROOT_APPEARANCE_RESULT_INVALID_STATE;
   }
   plan->attempted = true;
   try {
     std::string message;
     const auto result = plainroot::appearance::apply_prepared_appearance(
-        plan->selection, plan->output_name, plan->wallpaper_path, &message);
+        plan->selection, plan->output_name, plan->wallpaper_path, report,
+        &message);
     if (result != PLAINROOT_APPEARANCE_RESULT_OK)
       set_error(error_buffer, error_buffer_size, message);
+    if (report != nullptr) report->result = result;
     return result;
   } catch (const std::exception& exception) {
     set_error(error_buffer, error_buffer_size, exception.what());
+    if (report != nullptr)
+      report->result = PLAINROOT_APPEARANCE_RESULT_INTERNAL_ERROR;
     return PLAINROOT_APPEARANCE_RESULT_INTERNAL_ERROR;
   } catch (...) {
     set_error(error_buffer, error_buffer_size, "appearance apply failed");
+    if (report != nullptr)
+      report->result = PLAINROOT_APPEARANCE_RESULT_INTERNAL_ERROR;
     return PLAINROOT_APPEARANCE_RESULT_INTERNAL_ERROR;
   }
 }
