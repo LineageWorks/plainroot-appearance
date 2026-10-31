@@ -1,16 +1,23 @@
 #include "wallpaper_catalog.hpp"
 #include "i18n.hpp"
 
+#include <plainroot/appearance/operations.h>
+
 #include <algorithm>
 #include <cctype>
-#include <cstdlib>
-#include <set>
+#include <memory>
+#include <stdexcept>
 #include <utility>
 
 namespace plainroot::appearance {
 namespace {
 
-constexpr std::size_t k_max_sources = 128;
+struct CatalogDeleter {
+  void operator()(
+      plainroot_appearance_wallpaper_catalog_v1* catalog) const noexcept {
+    plainroot_appearance_wallpaper_catalog_destroy_v1(catalog);
+  }
+};
 
 bool supported_image(const std::filesystem::path& path) {
   auto extension = path.extension().string();
@@ -19,20 +26,6 @@ bool supported_image(const std::filesystem::path& path) {
                    return static_cast<char>(std::tolower(ch));
                  });
   return extension == ".png" || extension == ".jpg" || extension == ".jpeg";
-}
-
-std::vector<std::filesystem::path> search_roots() {
-  std::vector<std::filesystem::path> roots;
-  if (const char* home = std::getenv("HOME"); home != nullptr && *home != '\0')
-    roots.emplace_back(std::filesystem::path(home) / "Pictures");
-  if (const char* pictures = std::getenv("XDG_PICTURES_DIR");
-      pictures != nullptr && *pictures != '\0')
-    roots.emplace_back(pictures);
-  if (const char* custom = std::getenv("PLAINROOT_APPEARANCE_WALLPAPER_DIR");
-      custom != nullptr && *custom != '\0')
-    roots.emplace_back(custom);
-  roots.emplace_back("/usr/share/backgrounds");
-  return roots;
 }
 
 std::string display_label(const std::filesystem::path& path) {
@@ -44,34 +37,30 @@ std::string display_label(const std::filesystem::path& path) {
 }  // namespace
 
 std::vector<WallpaperSource> discover_wallpapers() {
-  std::set<std::filesystem::path> unique_paths;
-  for (const auto& root : search_roots()) {
-    std::error_code error;
-    if (!std::filesystem::is_directory(root, error)) continue;
-    std::filesystem::recursive_directory_iterator current(
-        root, std::filesystem::directory_options::skip_permission_denied,
-        error);
-    const std::filesystem::recursive_directory_iterator end;
-    while (!error && current != end && unique_paths.size() < k_max_sources) {
-      const auto& entry = *current;
-      if (entry.is_directory(error) && current.depth() >= 2)
-        current.disable_recursion_pending();
-      else if (!error && entry.is_regular_file(error) &&
-               supported_image(entry.path()))
-        unique_paths.insert(entry.path().lexically_normal());
-      current.increment(error);
-      if (error) error.clear();
-    }
-  }
+  plainroot_appearance_wallpaper_catalog_v1* raw_catalog = nullptr;
+  char error[512] = {};
+  const auto result = plainroot_appearance_wallpaper_catalog_create_v1(
+      PLAINROOT_APPEARANCE_WALLPAPER_LOCATION_ALL_V1, &raw_catalog, error,
+      sizeof(error));
+  if (result != PLAINROOT_APPEARANCE_RESULT_OK)
+    throw std::runtime_error(error[0] == '\0' ? "wallpaper discovery failed"
+                                              : error);
+  std::unique_ptr<plainroot_appearance_wallpaper_catalog_v1, CatalogDeleter>
+      catalog(raw_catalog);
 
   std::vector<WallpaperSource> sources;
-  sources.reserve(unique_paths.size());
-  for (const auto& path : unique_paths)
-    sources.push_back({path, display_label(path)});
-  std::sort(sources.begin(), sources.end(), [](const auto& first,
-                                                const auto& second) {
-    return first.label < second.label;
-  });
+  const auto count = plainroot_appearance_wallpaper_catalog_count_v1(
+      catalog.get());
+  sources.reserve(count);
+  for (std::size_t index = 0; index < count; ++index) {
+    plainroot_appearance_wallpaper_v1 item = {};
+    item.struct_size = sizeof(item);
+    if (plainroot_appearance_wallpaper_catalog_get_v1(
+            catalog.get(), index, &item) != PLAINROOT_APPEARANCE_RESULT_OK ||
+        item.path == nullptr || item.label == nullptr)
+      throw std::runtime_error("wallpaper discovery returned an invalid entry");
+    sources.push_back({item.path, item.label});
+  }
   return sources;
 }
 

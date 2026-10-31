@@ -220,9 +220,44 @@ typedef struct plainroot_appearance_theme_identity_v1 {
 } plainroot_appearance_theme_identity_v1;
 
 typedef struct plainroot_appearance_plan plainroot_appearance_plan;
+typedef struct plainroot_appearance_wallpaper_catalog_v1
+    plainroot_appearance_wallpaper_catalog_v1;
+
+typedef enum plainroot_appearance_wallpaper_location_v1 {
+  PLAINROOT_APPEARANCE_WALLPAPER_LOCATION_ALL_V1 = 0,
+  PLAINROOT_APPEARANCE_WALLPAPER_LOCATION_HOME_V1 = 1,
+  PLAINROOT_APPEARANCE_WALLPAPER_LOCATION_SYSTEM_V1 = 2,
+} plainroot_appearance_wallpaper_location_v1;
+
+typedef struct plainroot_appearance_wallpaper_v1 {
+  uint32_t struct_size;
+  uint32_t location;
+  const char *path;
+  const char *label;
+} plainroot_appearance_wallpaper_v1;
 
 PLAINROOT_APPEARANCE_OPERATIONS_API uint32_t
 plainroot_appearance_operations_abi_version(void);
+
+/* Wallpaper catalog strings are borrowed and remain valid until the catalog
+ * is destroyed. HOME searches user picture directories and the optional
+ * PLAINROOT_APPEARANCE_WALLPAPER_DIR; SYSTEM searches
+ * /usr/share/backgrounds. ALL combines both locations. */
+PLAINROOT_APPEARANCE_OPERATIONS_API plainroot_appearance_result_v1
+plainroot_appearance_wallpaper_catalog_create_v1(
+    uint32_t location,
+    plainroot_appearance_wallpaper_catalog_v1 **catalog,
+    char *error_buffer, size_t error_buffer_size);
+PLAINROOT_APPEARANCE_OPERATIONS_API size_t
+plainroot_appearance_wallpaper_catalog_count_v1(
+    const plainroot_appearance_wallpaper_catalog_v1 *catalog);
+PLAINROOT_APPEARANCE_OPERATIONS_API plainroot_appearance_result_v1
+plainroot_appearance_wallpaper_catalog_get_v1(
+    const plainroot_appearance_wallpaper_catalog_v1 *catalog, size_t index,
+    plainroot_appearance_wallpaper_v1 *wallpaper);
+PLAINROOT_APPEARANCE_OPERATIONS_API void
+plainroot_appearance_wallpaper_catalog_destroy_v1(
+    plainroot_appearance_wallpaper_catalog_v1 *catalog);
 
 /* IDs are stable ASCII values suitable for settings and serialized data. The
  * returned strings are immutable library-owned values; callers must not free

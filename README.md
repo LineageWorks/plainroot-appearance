@@ -40,6 +40,11 @@ not yet refresh after monitor hotplug. Generated theme identity remains
 independent of its selected output. Future multi-monitor palette sampling
 will keep the default monitor as its strongest influence.
 
+The same wallpaper catalog is available through the versioned operations C
+API and `plainroot-ctl appearance wallpapers`. The command lists all catalog
+locations by default and accepts `--location system` or `--location home` to
+filter the results without contacting the settings service.
+
 Changing the preview has no desktop side effects. **Apply to desktop** writes
 the generated semantic theme manifest under
 `$XDG_DATA_HOME/plainroot/appearance/themes/` (or
@@ -92,7 +97,8 @@ meson compile -C builddir
 `plainroot-appearance-operations` is a versioned shared library built and
 installed with the application. Its C-compatible API provides headless theme
 generation, wallpaper palette extraction, stable theme identity parsing, and
-an owned prepare/apply plan. Preparation validates and copies the request but
+an owned prepare/apply plan, plus a wallpaper catalog query for enumerating
+home and system image sources. Preparation validates and copies the request but
 does not write files or contact `plainroot-settingsd`; applying the plan writes
 the theme artifacts and then updates settings. The plan uses the stable output
 name for wallpaper assignment. Preview upload, window events, and the user's

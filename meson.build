@@ -80,6 +80,8 @@ appearance_operations_library = shared_library(
     'src/operations_theme_model.cpp',
     'src/material_theme_generator.cpp',
     'src/wallpaper_palette.cpp',
+    'src/wallpaper_catalog_discovery.cpp',
+    'src/wallpaper_catalog_api.cpp',
   ],
   include_directories: include_directories('include', 'src'),
   dependencies: [ui_dep, core_dep, i18n_dep, settings_client_dep,
@@ -104,7 +106,7 @@ pkg = import('pkgconfig')
 pkg.generate(
   appearance_operations_library,
   name: 'plainroot-appearance-operations',
-  description: 'Headless theme preparation and appearance operations for PlainrootDE',
+  description: 'Headless appearance operations and wallpaper catalog for PlainrootDE',
   version: '0.1.0',
   subdirs: '.',
   requires_private: [
