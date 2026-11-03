@@ -11,7 +11,7 @@
 #include <plainroot/settings/client.h>
 #include <plainroot/toolkit/toolkit.h>
 
-#include <json-glib/json-glib.h>
+#include <jansson.h>
 
 #include <algorithm>
 #include <array>
@@ -20,6 +20,7 @@
 #include <cstdlib>
 #include <cstdio>
 #include <filesystem>
+#include <memory>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -46,18 +47,17 @@ void log(plainroot_log_level_v1 level, std::string_view component,
   (void)plainroot::core::logging::write(level, component, message);
 }
 
-bool json_number(JsonNode* node, double* output) {
-  if (node == nullptr || output == nullptr || !JSON_NODE_HOLDS_VALUE(node))
-    return false;
-  const auto type = json_node_get_value_type(node);
-  if (!g_type_is_a(type, G_TYPE_DOUBLE) && !g_type_is_a(type, G_TYPE_INT64) &&
-      !g_type_is_a(type, G_TYPE_INT))
-    return false;
-  *output = g_type_is_a(type, G_TYPE_DOUBLE)
-                ? json_node_get_double(node)
-                : static_cast<double>(json_node_get_int(node));
+bool json_number(const json_t* node, double* output) {
+  if (!json_is_number(node) || output == nullptr) return false;
+  *output = json_number_value(node);
   return std::isfinite(*output);
 }
+
+struct JsonDeleter {
+  void operator()(json_t* value) const noexcept { json_decref(value); }
+};
+
+using JsonOwner = std::unique_ptr<json_t, JsonDeleter>;
 
 bool read_theme_bundle(std::string_view id, std::string* contents) {
   if (contents == nullptr || id.empty()) return false;
@@ -104,57 +104,29 @@ bool restore_selected_theme(plainroot_settings_client* settings_client,
     return true;
   std::string contents;
   if (!read_theme_bundle(id.data(), &contents)) return true;
-  JsonParser* parser = json_parser_new();
-  if (parser == nullptr) return true;
-  GError* parse_error = nullptr;
-  const gboolean loaded = json_parser_load_from_data(
-      parser, contents.data(), static_cast<gssize>(contents.size()),
-      &parse_error);
-  if (parse_error != nullptr) g_error_free(parse_error);
-  if (!loaded) {
-    g_object_unref(parser);
-    return true;
-  }
-  JsonNode* root = json_parser_get_root(parser);
-  if (!JSON_NODE_HOLDS_OBJECT(root)) {
-    g_object_unref(parser);
-    return true;
-  }
-  JsonObject* object = json_node_get_object(root);
-  if (!json_object_has_member(object, "source_palette")) {
-    g_object_unref(parser);
-    return true;
-  }
-  JsonNode* palette_node = json_object_get_member(object, "source_palette");
-  if (!JSON_NODE_HOLDS_ARRAY(palette_node)) {
-    g_object_unref(parser);
-    return true;
-  }
-  JsonArray* palette = json_node_get_array(palette_node);
+  json_error_t parse_error{};
+  JsonOwner root(
+      json_loadb(contents.data(), contents.size(), JSON_REJECT_DUPLICATES,
+                 &parse_error));
+  if (!root || !json_is_object(root.get())) return true;
+  const json_t* palette = json_object_get(root.get(), "source_palette");
+  if (!json_is_array(palette)) return true;
   const auto count = std::min<std::size_t>(
-      json_array_get_length(palette),
-      plainroot::appearance::wallpaper_palette_limit);
+      json_array_size(palette), plainroot::appearance::wallpaper_palette_limit);
   for (std::size_t index = 0; index < count; ++index) {
-    JsonNode* swatch_node = json_array_get_element(palette, index);
-    if (!JSON_NODE_HOLDS_OBJECT(swatch_node)) break;
-    JsonObject* swatch = json_node_get_object(swatch_node);
-    if (!json_object_has_member(swatch, "rgb") ||
-        !json_object_has_member(swatch, "weight"))
-      break;
-    JsonNode* rgb_node = json_object_get_member(swatch, "rgb");
+    const json_t* swatch = json_array_get(palette, index);
+    if (!json_is_object(swatch)) break;
+    const json_t* rgb = json_object_get(swatch, "rgb");
     double weight = 0.0;
-    if (!JSON_NODE_HOLDS_ARRAY(rgb_node) ||
-        json_array_get_length(json_node_get_array(rgb_node)) != 3 ||
-        !json_number(json_object_get_member(swatch, "weight"), &weight) ||
+    if (!json_is_array(rgb) || json_array_size(rgb) != 3 ||
+        !json_number(json_object_get(swatch, "weight"), &weight) ||
         weight < 0.0 || weight > 1.0)
       break;
     auto& output = selection->wallpaper_palette[index];
     bool valid = true;
     for (std::size_t channel = 0; channel < 3; ++channel) {
       double value = 0.0;
-      if (!json_number(json_array_get_element(json_node_get_array(rgb_node),
-                                               channel),
-                       &value) ||
+      if (!json_number(json_array_get(rgb, channel), &value) ||
           value < 0.0 || value > 1.0) {
         valid = false;
         break;
@@ -165,7 +137,6 @@ bool restore_selected_theme(plainroot_settings_client* settings_client,
     output.weight = static_cast<float>(weight);
     selection->wallpaper_palette_size = index + 1;
   }
-  g_object_unref(parser);
   return true;
 }
 

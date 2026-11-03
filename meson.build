@@ -20,7 +20,7 @@ settings_client_dep = dependency('plainroot-settings-client', version: '>= 0.1.0
 threads_dep = dependency('threads')
 openssl_dep = dependency('openssl', version: '>= 3.0')
 absl_strings_dep = dependency('absl_strings')
-json_glib_dep = dependency('json-glib-1.0')
+jansson_dep = dependency('jansson')
 
 subdir('po')
 
@@ -142,6 +142,6 @@ executable(
   include_directories: include_directories('include', 'src'),
   link_with: appearance_operations_library,
   dependencies: [toolkit_dep, ui_dep, image_dep, core_dep,
-                 i18n_dep, settings_client_dep, threads_dep, json_glib_dep],
+                 i18n_dep, settings_client_dep, threads_dep, jansson_dep],
   install: true,
 )

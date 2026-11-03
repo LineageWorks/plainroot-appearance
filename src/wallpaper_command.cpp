@@ -3,15 +3,47 @@
 
 #include <plainroot/appearance/operations.h>
 
-#include <json-glib/json-glib.h>
+#include <jansson.h>
 
+#include <cstdlib>
 #include <cstdio>
 #include <cstring>
+#include <memory>
 
 namespace {
 
 using plainroot::appearance::tr;
 using plainroot::appearance::trf;
+
+struct JsonDeleter {
+  void operator()(json_t* value) const noexcept { json_decref(value); }
+};
+
+using JsonOwner = std::unique_ptr<json_t, JsonDeleter>;
+
+bool set_string(json_t* object, const char* key, const char* value) {
+  JsonOwner item(json_string(value == nullptr ? "" : value));
+  return item != nullptr && json_object_set(object, key, item.get()) == 0;
+}
+
+bool set_integer(json_t* object, const char* key, json_int_t value) {
+  JsonOwner item(json_integer(value));
+  return item != nullptr && json_object_set(object, key, item.get()) == 0;
+}
+
+void print_json(json_t* value, FILE* stream) {
+  if (value == nullptr) {
+    std::fputs("{}\n", stream);
+    return;
+  }
+  char* output = json_dumps(value, JSON_COMPACT);
+  if (output == nullptr) {
+    std::fputs("{}\n", stream);
+    return;
+  }
+  std::fprintf(stream, "%s\n", output);
+  std::free(output);
+}
 
 const char* location_id(uint32_t location) {
   switch (location) {
@@ -34,43 +66,35 @@ const char* location_label(uint32_t location) {
 void print_json(uint32_t requested_location,
                 plainroot_appearance_wallpaper_catalog_v1* catalog,
                 size_t count) {
-  JsonBuilder* builder = json_builder_new();
-  json_builder_begin_object(builder);
-  json_builder_set_member_name(builder, "schema_version");
-  json_builder_add_int_value(builder, 1);
-  json_builder_set_member_name(builder, "operation");
-  json_builder_add_string_value(builder, "appearance.wallpapers");
-  json_builder_set_member_name(builder, "location");
-  json_builder_add_string_value(builder, location_id(requested_location));
-  json_builder_set_member_name(builder, "wallpapers");
-  json_builder_begin_array(builder);
+  JsonOwner root(json_object());
+  JsonOwner wallpapers(json_array());
+  if (!root || !wallpapers ||
+      !set_integer(root.get(), "schema_version", 1) ||
+      !set_string(root.get(), "operation", "appearance.wallpapers") ||
+      !set_string(root.get(), "location", location_id(requested_location))) {
+    print_json(nullptr, stdout);
+    return;
+  }
   for (size_t index = 0; index < count; ++index) {
     plainroot_appearance_wallpaper_v1 wallpaper{};
     wallpaper.struct_size = sizeof(wallpaper);
     if (plainroot_appearance_wallpaper_catalog_get_v1(
             catalog, index, &wallpaper) != PLAINROOT_APPEARANCE_RESULT_OK)
       continue;
-    json_builder_begin_object(builder);
-    json_builder_set_member_name(builder, "path");
-    json_builder_add_string_value(builder, wallpaper.path);
-    json_builder_set_member_name(builder, "label");
-    json_builder_add_string_value(builder, wallpaper.label);
-    json_builder_set_member_name(builder, "location");
-    json_builder_add_string_value(builder, location_id(wallpaper.location));
-    json_builder_end_object(builder);
+    JsonOwner item(json_object());
+    if (!item || !set_string(item.get(), "path", wallpaper.path) ||
+        !set_string(item.get(), "label", wallpaper.label) ||
+        !set_string(item.get(), "location", location_id(wallpaper.location)) ||
+        json_array_append(wallpapers.get(), item.get()) < 0) {
+      print_json(nullptr, stdout);
+      return;
+    }
   }
-  json_builder_end_array(builder);
-  json_builder_end_object(builder);
-
-  JsonNode* root = json_builder_get_root(builder);
-  JsonGenerator* generator = json_generator_new();
-  json_generator_set_root(generator, root);
-  gchar* output = json_generator_to_data(generator, nullptr);
-  std::puts(output == nullptr ? "{}" : output);
-  g_free(output);
-  json_node_free(root);
-  g_object_unref(generator);
-  g_object_unref(builder);
+  if (json_object_set(root.get(), "wallpapers", wallpapers.get()) < 0) {
+    print_json(nullptr, stdout);
+    return;
+  }
+  print_json(root.get(), stdout);
 }
 
 void print_error(bool json, const char* error_code, const char* message) {
@@ -78,49 +102,30 @@ void print_error(bool json, const char* error_code, const char* message) {
     std::fprintf(stderr, "%s\n", message);
     return;
   }
-  JsonBuilder* builder = json_builder_new();
-  json_builder_begin_object(builder);
-  json_builder_set_member_name(builder, "schema_version");
-  json_builder_add_int_value(builder, 1);
-  json_builder_set_member_name(builder, "error");
-  json_builder_begin_object(builder);
-  json_builder_set_member_name(builder, "code");
-  json_builder_add_string_value(builder, error_code);
-  json_builder_set_member_name(builder, "message");
-  json_builder_add_string_value(builder, message);
-  json_builder_end_object(builder);
-  json_builder_end_object(builder);
-  JsonNode* root = json_builder_get_root(builder);
-  JsonGenerator* generator = json_generator_new();
-  json_generator_set_root(generator, root);
-  gchar* output = json_generator_to_data(generator, nullptr);
-  std::fprintf(stderr, "%s\n", output == nullptr ? "{}" : output);
-  g_free(output);
-  json_node_free(root);
-  g_object_unref(generator);
-  g_object_unref(builder);
+  JsonOwner root(json_object());
+  JsonOwner error_object(json_object());
+  if (!root || !error_object ||
+      !set_integer(root.get(), "schema_version", 1) ||
+      !set_string(error_object.get(), "code", error_code) ||
+      !set_string(error_object.get(), "message", message) ||
+      json_object_set(root.get(), "error", error_object.get()) < 0) {
+    print_json(nullptr, stderr);
+    return;
+  }
+  print_json(root.get(), stderr);
 }
 
 void print_usage(bool json) {
   const char* usage = tr("Usage: plainroot-appearance wallpapers "
                         "[--location all|system|home] [--json]");
   if (json) {
-    JsonBuilder* builder = json_builder_new();
-    json_builder_begin_object(builder);
-    json_builder_set_member_name(builder, "schema_version");
-    json_builder_add_int_value(builder, 1);
-    json_builder_set_member_name(builder, "usage");
-    json_builder_add_string_value(builder, usage);
-    json_builder_end_object(builder);
-    JsonNode* root = json_builder_get_root(builder);
-    JsonGenerator* generator = json_generator_new();
-    json_generator_set_root(generator, root);
-    gchar* output = json_generator_to_data(generator, nullptr);
-    std::puts(output == nullptr ? "{}" : output);
-    g_free(output);
-    json_node_free(root);
-    g_object_unref(generator);
-    g_object_unref(builder);
+    JsonOwner root(json_object());
+    if (!root || !set_integer(root.get(), "schema_version", 1) ||
+        !set_string(root.get(), "usage", usage)) {
+      print_json(nullptr, stdout);
+      return;
+    }
+    print_json(root.get(), stdout);
     return;
   }
   std::puts(tr(usage));
