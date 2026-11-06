@@ -245,7 +245,7 @@ bool write_theme_bundle(const ThemeSelection& selection,
   }
   output << "    ]\n  }";
   };
-  output << ",\n  \"ui_theme\": ";
+  output << "  \"ui_theme\": ";
   write_ui_theme(theme, status_theme);
   output << ",\n  \"ui_theme_light\": ";
   write_ui_theme(light_theme, light_status_theme);
@@ -260,6 +260,16 @@ bool write_theme_bundle(const ThemeSelection& selection,
          << "    \"motion_scale\": " << theme.base.base.motion_scale << "\n"
          << "  }\n}\n";
   const std::string serialized = output.str();
+  plainroot_ui_theme_v5 validated_theme{};
+  validated_theme.struct_size = sizeof(validated_theme);
+  if (plainroot_ui_theme_parse_bundle_json_v1(
+          serialized.data(), serialized.size(),
+          PLAINROOT_UI_THEME_VARIANT_FOLLOW_ACTIVE, &validated_theme) !=
+      PLAINROOT_UI_RESULT_OK) {
+    if (error != nullptr)
+      *error = "generated theme bundle failed semantic validation";
+    return false;
+  }
   if (!detail::write_generated_file(path, serialized, error)) return false;
   if (saved_path != nullptr) *saved_path = path;
   return true;
