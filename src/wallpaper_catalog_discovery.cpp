@@ -1,7 +1,6 @@
 #include "wallpaper_catalog_discovery.hpp"
+#include "wallpaper_image_extensions.hpp"
 
-#include <algorithm>
-#include <cctype>
 #include <cstdlib>
 #include <set>
 #include <utility>
@@ -10,15 +9,6 @@ namespace plainroot::appearance {
 namespace {
 
 constexpr std::size_t k_max_sources = 128;
-
-bool supported_image(const std::filesystem::path& path) {
-  auto extension = path.extension().string();
-  std::transform(extension.begin(), extension.end(), extension.begin(),
-                 [](unsigned char ch) {
-                   return static_cast<char>(std::tolower(ch));
-                 });
-  return extension == ".png" || extension == ".jpg" || extension == ".jpeg";
-}
 
 using SearchRoot = std::pair<std::filesystem::path, uint32_t>;
 
@@ -70,7 +60,7 @@ std::vector<WallpaperCatalogEntry> discover_wallpaper_entries(
       if (entry.is_directory(error) && current.depth() >= 2) {
         current.disable_recursion_pending();
       } else if (!error && entry.is_regular_file(error) &&
-                 supported_image(entry.path())) {
+                 detail::supported_wallpaper_image(entry.path())) {
         const auto path = entry.path().lexically_normal();
         if (seen_paths.insert(path).second)
           entries.push_back({path, display_label(path), root_location});

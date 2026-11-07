@@ -1,10 +1,9 @@
 #include "wallpaper_catalog.hpp"
+#include "wallpaper_image_extensions.hpp"
 #include "i18n.hpp"
 
 #include <plainroot/appearance/operations.h>
 
-#include <algorithm>
-#include <cctype>
 #include <memory>
 #include <stdexcept>
 #include <utility>
@@ -18,15 +17,6 @@ struct CatalogDeleter {
     plainroot_appearance_wallpaper_catalog_destroy_v1(catalog);
   }
 };
-
-bool supported_image(const std::filesystem::path& path) {
-  auto extension = path.extension().string();
-  std::transform(extension.begin(), extension.end(), extension.begin(),
-                 [](unsigned char ch) {
-                   return static_cast<char>(std::tolower(ch));
-                 });
-  return extension == ".png" || extension == ".jpg" || extension == ".jpeg";
-}
 
 std::string display_label(const std::filesystem::path& path) {
   const auto parent = path.parent_path().filename().string();
@@ -69,7 +59,7 @@ bool include_assigned_wallpaper(std::vector<WallpaperSource>* wallpapers,
                                 bool primary) {
   if (wallpapers == nullptr || assigned_path.empty()) return false;
   const std::filesystem::path path(assigned_path);
-  if (!supported_image(path)) return false;
+  if (!detail::supported_wallpaper_image(path)) return false;
   std::error_code error;
   if (!std::filesystem::is_regular_file(path, error) || error) return false;
 
