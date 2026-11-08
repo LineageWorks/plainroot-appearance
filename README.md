@@ -4,11 +4,17 @@ The PlainrootDE appearance application is built on `plainroot-toolkit` and
 `plainroot-ui`. Generated themes are the primary workflow; installed themes
 will remain a separate choice.
 
-The initial vertical slice discovers PNG/JPEG wallpaper files in `~/Pictures`,
-`/usr/share/backgrounds`, and the optional
-`PLAINROOT_APPEARANCE_WALLPAPER_DIR` or `XDG_PICTURES_DIR`. Selecting one loads
-its preview on a worker thread and samples up to five perceptually distinct,
-visible colors. Material 3 Tonal Spot turns the seed into semantic roles for
+The wallpaper catalog discovers files with supported wallpaper-image suffixes
+in `~/Pictures`, `/usr/share/backgrounds`, and the optional
+`PLAINROOT_APPEARANCE_WALLPAPER_DIR` or `XDG_PICTURES_DIR`. Wallpaper formats
+include PNG, JPEG, GIF, BMP, WebP, JPEG XL, TIFF, static SVG, AVIF, HEIF/HEIC,
+Camera RAW, JPEG 2000, TGA, Netpbm, OpenEXR, and Radiance HDR. The catalog uses
+suffixes to find candidates; the shared decoder validates file content and may
+reject files outside its documented format profile. See the
+[image library README](../plainroot-image/README.md) for supported profiles,
+limits, and build dependencies. Selecting an image loads its preview on a
+worker thread and samples up to five perceptually distinct, visible colors.
+Material 3 Tonal Spot turns the seed into semantic roles for
 primary, secondary, tertiary, error, and surfaces in light and dark variants.
 The generated theme preview shows paired role colors and their WCAG contrast
 ratios. The version 6 manifest keeps the complete Material role set, sampled
