@@ -3,6 +3,7 @@
 
 #include <plainroot/core/log.hpp>
 
+#include <cmath>
 #include <filesystem>
 #include <string>
 
@@ -33,6 +34,21 @@ void AppearanceUi::save_wallpaper_state_clicked(void* user_data,
   auto* owner = static_cast<AppearanceUi*>(user_data);
   if (owner != nullptr && owner->wallpaper_state_save_request_)
     owner->wallpaper_state_save_request_();
+}
+
+void AppearanceUi::visualizer_state_edited(void* user_data,
+                                            plainroot_ui_widget*) {
+  auto* owner = static_cast<AppearanceUi*>(user_data);
+  if (owner != nullptr)
+    owner->set_visualizer_state_status(
+        tr("Visualizer preference changes are not saved yet."));
+}
+
+void AppearanceUi::save_visualizer_state_clicked(void* user_data,
+                                                  plainroot_ui_widget*) {
+  auto* owner = static_cast<AppearanceUi*>(user_data);
+  if (owner != nullptr && owner->visualizer_state_save_request_)
+    owner->visualizer_state_save_request_();
 }
 
 void AppearanceUi::choice_changed(void* user_data,
@@ -315,6 +331,90 @@ void AppearanceUi::set_wallpaper_state_status(const std::string& message) {
   (void)plainroot_ui_widget_set_text_v1(
       wallpaper_state_status_, message.c_str(),
       static_cast<uint32_t>(message.size()));
+}
+
+void AppearanceUi::set_visualizer_state_status(const std::string& message) {
+  if (visualizer_state_status_ == nullptr) return;
+  (void)plainroot_ui_widget_set_text_v1(
+      visualizer_state_status_, message.c_str(),
+      static_cast<uint32_t>(message.size()));
+}
+
+bool AppearanceUi::visualizer_preferences_for_save(
+    VisualizerPreferences* preferences) const {
+  if (preferences == nullptr || !visualizer_preferences_.available ||
+      visualizer_enabled_switch_ == nullptr ||
+      visualizer_output_dropdown_ == nullptr ||
+      visualizer_source_dropdown_ == nullptr ||
+      visualizer_view_dropdown_ == nullptr || visualizer_gain_slider_ == nullptr ||
+      visualizer_accent_field_ == nullptr ||
+      visualizer_bar_count_stepper_ == nullptr)
+    return false;
+
+  auto updated = visualizer_preferences_;
+  updated.state.struct_size = sizeof(updated.state);
+  updated.state.update_mask = PLAINROOT_SETTINGS_VISUALIZER_FIELD_ALL;
+
+  uint32_t enabled = 0;
+  int32_t output_index = 0;
+  int32_t source_index = 0;
+  int32_t view = 0;
+  uint32_t has_output = 0;
+  uint32_t has_source = 0;
+  uint32_t has_view = 0;
+  double gain = updated.state.gain;
+  double bar_count = updated.state.bar_count;
+  const char* accent = nullptr;
+  uint32_t accent_length = 0;
+  if (plainroot_ui_switch_get_checked_v1(visualizer_enabled_switch_,
+                                         &enabled) != PLAINROOT_UI_RESULT_OK ||
+      plainroot_ui_dropdown_get_value_v1(visualizer_output_dropdown_,
+                                         &output_index, &has_output) !=
+          PLAINROOT_UI_RESULT_OK ||
+      plainroot_ui_dropdown_get_value_v1(visualizer_source_dropdown_,
+                                         &source_index, &has_source) !=
+          PLAINROOT_UI_RESULT_OK ||
+      plainroot_ui_dropdown_get_value_v1(visualizer_view_dropdown_, &view,
+                                         &has_view) != PLAINROOT_UI_RESULT_OK ||
+      plainroot_ui_slider_get_value_v1(visualizer_gain_slider_, &gain) !=
+          PLAINROOT_UI_RESULT_OK ||
+      plainroot_ui_number_stepper_get_value_v1(visualizer_bar_count_stepper_,
+                                                &bar_count) !=
+          PLAINROOT_UI_RESULT_OK ||
+      plainroot_ui_text_field_get_text_v1(visualizer_accent_field_, &accent,
+                                          &accent_length) !=
+          PLAINROOT_UI_RESULT_OK ||
+      has_output == 0 || has_source == 0 || has_view == 0 ||
+      output_index < 0 ||
+      static_cast<std::size_t>(output_index) >= visualizer_output_names_.size() ||
+      source_index < 0 ||
+      static_cast<std::size_t>(source_index) >=
+          visualizer_source_choices_.size() ||
+      view < PLAINROOT_SETTINGS_VISUALIZER_VIEW_BARS ||
+      view > PLAINROOT_SETTINGS_VISUALIZER_VIEW_SPECTRUM_WAVES ||
+      enabled > 1 || !std::isfinite(gain) || gain < 0.0 || gain > 10.0 ||
+      !std::isfinite(bar_count) || bar_count < 1.0 || bar_count > 1024.0 ||
+      accent == nullptr)
+    return false;
+
+  const auto& source =
+      visualizer_source_choices_[static_cast<std::size_t>(source_index)];
+  updated.state.enabled = enabled;
+  updated.state.source_kind = source.kind;
+  updated.state.view = static_cast<uint32_t>(view);
+  updated.state.bar_count = static_cast<uint32_t>(bar_count);
+  updated.state.gain = gain;
+  updated.output_name =
+      visualizer_output_names_[static_cast<std::size_t>(output_index)];
+  updated.source_node_name = source.node_name;
+  updated.accent_color.assign(accent, accent_length);
+  *preferences = std::move(updated);
+  return true;
+}
+
+void AppearanceUi::mark_visualizer_preferences_saved(uint64_t revision) {
+  visualizer_preferences_.state.revision = revision;
+  visualizer_preferences_.available = true;
 }
 
 void AppearanceUi::mark_default_output(const std::string& stable_name) {

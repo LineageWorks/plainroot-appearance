@@ -46,6 +46,12 @@ not yet refresh after monitor hotplug. Generated theme identity remains
 independent of its selected output. Future multi-monitor palette sampling
 will keep the default monitor as its strongest influence.
 
+The Display page stores per-output audio-reactive wallpaper settings through
+the typed settings client. The Visualizer page stores session-wide overlay
+preferences, including source, output, view, gain, accent color, and bar count.
+Those preferences are saved for the separately managed visualizer; the page
+does not start or render the overlay.
+
 The same wallpaper catalog is available through the versioned operations C
 API, the standalone `plainroot-appearance wallpapers` command, and
 `plainroot-ctl appearance wallpapers`. Both commands list all catalog locations

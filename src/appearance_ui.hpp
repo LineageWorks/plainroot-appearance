@@ -29,6 +29,24 @@ struct DisplayTarget {
   std::string label;
 };
 
+struct AudioSourceChoice {
+  uint32_t kind = PLAINROOT_SETTINGS_VISUALIZER_SOURCE_DEFAULT_OUTPUT_MONITOR;
+  std::string node_name;
+  std::string label;
+};
+
+struct VisualizerPreferences {
+  plainroot_settings_visualizer_state_v1 state{
+      sizeof(plainroot_settings_visualizer_state_v1),
+      PLAINROOT_SETTINGS_VISUALIZER_FIELD_ALL, 0,
+      PLAINROOT_SETTINGS_VISUALIZER_SOURCE_DEFAULT_OUTPUT_MONITOR,
+      PLAINROOT_SETTINGS_VISUALIZER_VIEW_BARS, 24, 0, 0, 1.0};
+  std::string output_name;
+  std::string source_node_name;
+  std::string accent_color;
+  bool available = false;
+};
+
 class AppearanceUi final {
  public:
   AppearanceUi() = default;
@@ -40,6 +58,8 @@ class AppearanceUi final {
                   std::vector<WallpaperSource> wallpapers,
                   std::vector<DisplayTarget> outputs,
                   const ThemeSelection* initial_selection,
+                  VisualizerPreferences visualizer_preferences,
+                  std::vector<AudioSourceChoice> audio_sources,
                   std::string* error);
   plainroot_ui_context* context() const noexcept { return context_; }
   plainroot_toolkit_navigation_host* navigation_host() const noexcept {
@@ -91,6 +111,16 @@ class AppearanceUi final {
     return wallpaper_state_solid_color_;
   }
   void set_wallpaper_state_status(const std::string& message);
+  void set_visualizer_state_status(const std::string& message);
+  bool visualizer_preferences_for_save(
+      VisualizerPreferences* preferences) const;
+  bool visualizer_preferences_ready() const noexcept {
+    return visualizer_preferences_.available;
+  }
+  void mark_visualizer_preferences_saved(uint64_t revision);
+  void set_visualizer_state_save_request(std::function<void()> request) {
+    visualizer_state_save_request_ = std::move(request);
+  }
   void mark_default_output(const std::string& stable_name);
   void set_default_output_status(const std::string& message);
   void set_apply_status(const std::string& message);
@@ -148,7 +178,12 @@ class AppearanceUi final {
                                      plainroot_ui_widget* widget);
   static void save_wallpaper_state_clicked(void* user_data,
                                            plainroot_ui_widget* button);
+  static void visualizer_state_edited(void* user_data,
+                                      plainroot_ui_widget* widget);
+  static void save_visualizer_state_clicked(void* user_data,
+                                            plainroot_ui_widget* button);
   bool build(std::string* error);
+  bool build_visualizer_page(std::string* error);
   bool append(plainroot_ui_widget* parent, plainroot_ui_widget* child,
               std::string* error);
   bool add_heading(plainroot_ui_widget* parent, const char* title,
@@ -169,6 +204,8 @@ class AppearanceUi final {
 
   std::vector<WallpaperSource> wallpapers_;
   std::vector<DisplayTarget> outputs_;
+  std::vector<AudioSourceChoice> visualizer_source_choices_;
+  std::vector<std::string> visualizer_output_names_;
   std::vector<ChoiceBinding> bindings_;
   std::vector<MenuChoiceBinding> menu_bindings_;
   std::function<void(std::size_t)> wallpaper_request_;
@@ -176,6 +213,7 @@ class AppearanceUi final {
   std::function<void()> default_output_request_;
   std::function<void(const std::string&)> wallpaper_state_request_;
   std::function<void()> wallpaper_state_save_request_;
+  std::function<void()> visualizer_state_save_request_;
   plainroot_ui_context* context_ = nullptr;
   plainroot_toolkit_navigation_host* navigation_host_ = nullptr;
   plainroot_ui_widget* theme_menu_ = nullptr;
@@ -188,6 +226,14 @@ class AppearanceUi final {
   plainroot_ui_widget* wallpaper_reactive_switch_ = nullptr;
   plainroot_ui_widget* wallpaper_gain_slider_ = nullptr;
   plainroot_ui_widget* wallpaper_state_status_ = nullptr;
+  plainroot_ui_widget* visualizer_enabled_switch_ = nullptr;
+  plainroot_ui_widget* visualizer_output_dropdown_ = nullptr;
+  plainroot_ui_widget* visualizer_source_dropdown_ = nullptr;
+  plainroot_ui_widget* visualizer_view_dropdown_ = nullptr;
+  plainroot_ui_widget* visualizer_gain_slider_ = nullptr;
+  plainroot_ui_widget* visualizer_accent_field_ = nullptr;
+  plainroot_ui_widget* visualizer_bar_count_stepper_ = nullptr;
+  plainroot_ui_widget* visualizer_state_status_ = nullptr;
   plainroot_ui_widget* apply_status_ = nullptr;
   plainroot_ui_widget* pictures_scroll_ = nullptr;
   plainroot_ui_widget* pictures_list_ = nullptr;
@@ -202,6 +248,7 @@ class AppearanceUi final {
   bool selected_wallpaper_palette_ready_ = false;
   bool loading_wallpaper_state_ = false;
   bool wallpaper_state_ready_ = false;
+  VisualizerPreferences visualizer_preferences_{};
   plainroot_settings_wallpaper_state_v1 wallpaper_state_ = {
       sizeof(plainroot_settings_wallpaper_state_v1),
       PLAINROOT_SETTINGS_WALLPAPER_NONE, 0, 0, 0, 1.0};

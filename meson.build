@@ -17,6 +17,7 @@ image_dep = dependency('plainroot-image', version: '>= 0.1.0')
 core_dep = dependency('plainroot-core', version: '>= 0.3.0')
 i18n_dep = dependency('plainroot-i18n', version: '>= 0.1.0')
 settings_client_dep = dependency('plainroot-settings-client', version: '>= 0.1.0')
+audio_dep = dependency('plainroot-audio', version: '>= 0.1.0')
 threads_dep = dependency('threads')
 openssl_dep = dependency('openssl', version: '>= 3.0')
 absl_strings_dep = dependency('absl_strings')
@@ -133,6 +134,7 @@ executable(
     'src/appearance_ui.cpp',
     'src/appearance_ui_selection.cpp',
     'src/appearance_ui_contrast.cpp',
+    'src/appearance_ui_visualizer.cpp',
     'src/theme_model.cpp',
     'src/theme_contrast.cpp',
     'src/wallpaper_catalog.cpp',
@@ -142,6 +144,7 @@ executable(
   include_directories: include_directories('include', 'src'),
   link_with: appearance_operations_library,
   dependencies: [toolkit_dep, ui_dep, image_dep, core_dep,
-                 i18n_dep, settings_client_dep, threads_dep, jansson_dep],
+                 i18n_dep, settings_client_dep, audio_dep, threads_dep,
+                 jansson_dep],
   install: true,
 )

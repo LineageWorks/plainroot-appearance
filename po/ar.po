@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: plainroot-appearance 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-31 08:59+0200\n"
+"POT-Creation-Date: 2026-11-19 23:14+0200\n"
 "PO-Revision-Date: 2026-10-14 17:41+0300\n"
 "Last-Translator: PlainrootDE contributors\n"
 "Language-Team: Arabic\n"
@@ -17,182 +17,223 @@ msgstr ""
 "Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 "
 "&& n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
 
-#: src/appearance_ui.cpp:123 src/appearance_ui.cpp:147
-#: src/appearance_ui.cpp:225 src/appearance_ui.cpp:241
-#: src/appearance_ui.cpp:262 src/appearance_ui.cpp:279
-#: src/appearance_ui.cpp:469
+#: src/appearance_ui.cpp:62
+msgid "Default output monitor"
+msgstr "شاشة إخراج الصوت الافتراضية"
+
+#: src/appearance_ui.cpp:82
+#, c-format
+msgid "Unavailable audio source: %s"
+msgstr "مصدر الصوت غير متاح: %s"
+
+#: src/appearance_ui.cpp:156 src/appearance_ui.cpp:180
+#: src/appearance_ui.cpp:258 src/appearance_ui.cpp:274
+#: src/appearance_ui.cpp:295 src/appearance_ui.cpp:319
+#: src/appearance_ui.cpp:552
 msgid "Unable to assemble the appearance controls."
 msgstr "تعذر إنشاء عناصر التحكم الخاصة بالمظهر."
 
-#: src/appearance_ui.cpp:163 src/theme_model.cpp:162
+#: src/appearance_ui.cpp:196 src/theme_model.cpp:162
 msgid "Light"
 msgstr "فاتح"
 
-#: src/appearance_ui.cpp:167 src/theme_model.cpp:162
+#: src/appearance_ui.cpp:200 src/theme_model.cpp:162
 msgid "Dark"
 msgstr "داكن"
 
-#: src/appearance_ui.cpp:171
+#: src/appearance_ui.cpp:204
 msgid "Nord"
 msgstr "Nord"
 
-#: src/appearance_ui.cpp:175
+#: src/appearance_ui.cpp:208
 msgid "Solarized"
 msgstr "Solarized"
 
-#: src/appearance_ui.cpp:181
+#: src/appearance_ui.cpp:214
 msgid "Wallpaper image"
 msgstr "صورة الخلفية"
 
-#: src/appearance_ui.cpp:186 src/theme_model.cpp:110 src/theme_model.cpp:114
+#: src/appearance_ui.cpp:219 src/theme_model.cpp:110 src/theme_model.cpp:114
 msgid "Balanced"
 msgstr "متوازن"
 
-#: src/appearance_ui.cpp:187 src/theme_model.cpp:111
+#: src/appearance_ui.cpp:220 src/theme_model.cpp:111
 msgid "Dominant colors"
 msgstr "الألوان السائدة"
 
-#: src/appearance_ui.cpp:188 src/theme_model.cpp:112
+#: src/appearance_ui.cpp:221 src/theme_model.cpp:112
 msgid "Vivid colors"
 msgstr "ألوان زاهية"
 
-#: src/appearance_ui.cpp:196 src/theme_model.cpp:94
+#: src/appearance_ui.cpp:229 src/theme_model.cpp:94
 msgid "Default"
 msgstr "الافتراضي"
 
-#: src/appearance_ui.cpp:197 src/theme_model.cpp:95
+#: src/appearance_ui.cpp:230 src/theme_model.cpp:95
 msgid "Retro"
 msgstr "قديم"
 
-#: src/appearance_ui.cpp:198 src/theme_model.cpp:96
+#: src/appearance_ui.cpp:231 src/theme_model.cpp:96
 msgid "Modern"
 msgstr "حديث"
 
-#: src/appearance_ui.cpp:199 src/theme_model.cpp:97
+#: src/appearance_ui.cpp:232 src/theme_model.cpp:97
 msgid "Compact"
 msgstr "مضغوط"
 
-#: src/appearance_ui.cpp:214
+#: src/appearance_ui.cpp:247
 msgid "Palette source"
 msgstr "مصدر لوحة الألوان"
 
-#: src/appearance_ui.cpp:215
+#: src/appearance_ui.cpp:248
 msgid "Color strategy"
 msgstr "استراتيجية الألوان"
 
-#: src/appearance_ui.cpp:216
+#: src/appearance_ui.cpp:249
 msgid "Style profile"
 msgstr "ملف النمط"
 
-#: src/appearance_ui.cpp:221 src/appearance_ui.cpp:222
+#: src/appearance_ui.cpp:254 src/appearance_ui.cpp:255
 msgid "Theme options"
 msgstr "خيارات السمة"
 
-#: src/appearance_ui.cpp:233 src/main.cpp:486
+#: src/appearance_ui.cpp:266 src/main.cpp:654
 msgid "PlainrootDE Appearance"
 msgstr "مظهر PlainrootDE"
 
-#: src/appearance_ui.cpp:245
+#: src/appearance_ui.cpp:278
 msgid "Open navigation"
 msgstr "فتح التنقل"
 
-#: src/appearance_ui.cpp:246
+#: src/appearance_ui.cpp:279
 msgid "Close navigation"
 msgstr "إغلاق التنقل"
 
-#: src/appearance_ui.cpp:284
+#: src/appearance_ui.cpp:324
 msgid "Loading wallpaper palette…"
 msgstr "جارٍ تحميل لوحة ألوان الخلفية…"
 
-#: src/appearance_ui.cpp:288
+#: src/appearance_ui.cpp:328
 msgid "Selected wallpaper preview"
 msgstr "معاينة الخلفية المحددة"
 
-#: src/appearance_ui.cpp:310
+#: src/appearance_ui.cpp:350
 msgid "The preview updates as you change these choices."
 msgstr "تتحدث المعاينة عند تغيير هذه الخيارات."
 
-#: src/appearance_ui.cpp:313
+#: src/appearance_ui.cpp:353
 msgid "Apply to desktop"
 msgstr "تطبيق على سطح المكتب"
 
-#: src/appearance_ui.cpp:316
+#: src/appearance_ui.cpp:356
 msgid "Settings are unchanged until you apply."
 msgstr "لن تتغير الإعدادات حتى تضغط على تطبيق."
 
-#: src/appearance_ui.cpp:339 src/wallpaper_command.cpp:183
+#: src/appearance_ui.cpp:379 src/wallpaper_command.cpp:192
 msgid "No wallpapers found."
 msgstr "لم يتم العثور على خلفيات."
 
-#: src/appearance_ui.cpp:354 src/theme_model.cpp:81
+#: src/appearance_ui.cpp:394 src/theme_model.cpp:81
 msgid "Wallpaper"
 msgstr "الخلفية"
 
-#: src/appearance_ui.cpp:355
+#: src/appearance_ui.cpp:395
 msgid "Choose an image to sample its palette."
 msgstr "اختر صورة لاستخراج لوحة ألوانها."
 
-#: src/appearance_ui.cpp:391
+#: src/appearance_ui.cpp:431
 msgid "Palette preview"
 msgstr "معاينة لوحة الألوان"
 
-#: src/appearance_ui.cpp:392
+#: src/appearance_ui.cpp:432
 msgid "Compare light and dark color palettes."
 msgstr "قارن بين لوحتي الألوان الفاتحة والداكنة."
 
-#: src/appearance_ui.cpp:407 src/appearance_ui.cpp:416
+#: src/appearance_ui.cpp:447 src/appearance_ui.cpp:456
 msgid "Target monitor"
 msgstr "الشاشة المستهدفة"
 
-#: src/appearance_ui.cpp:408
+#: src/appearance_ui.cpp:448
 msgid "Choose the monitor for wallpaper and theme changes."
 msgstr "اختر الشاشة لتغييرات الخلفية والمظهر."
 
-#: src/appearance_ui.cpp:420
+#: src/appearance_ui.cpp:460
 msgid "Choose a target monitor"
 msgstr "اختر الشاشة المستهدفة"
 
-#: src/appearance_ui.cpp:439 src/appearance_ui.cpp:440
+#: src/appearance_ui.cpp:479 src/appearance_ui.cpp:480
 msgid "Set selected monitor as default"
 msgstr "اجعل الشاشة المحددة افتراضية"
 
-#: src/appearance_ui.cpp:443
+#: src/appearance_ui.cpp:483
 msgid "The default monitor is saved for future sessions."
 msgstr "تُحفظ الشاشة الافتراضية للجلسات القادمة."
 
-#: src/appearance_ui.cpp:452
+#: src/appearance_ui.cpp:492
 msgid "No monitor information is available."
 msgstr "لا تتوفر معلومات عن الشاشات."
 
-#: src/appearance_ui.cpp:458
+#: src/appearance_ui.cpp:502
+msgid "React to audio"
+msgstr "الاستجابة للصوت"
+
+#: src/appearance_ui.cpp:506
+msgid "Reaction strength"
+msgstr "شدة الاستجابة"
+
+#: src/appearance_ui.cpp:510 src/appearance_ui.cpp:511
+msgid "Save wallpaper effects"
+msgstr "حفظ تأثيرات الخلفية"
+
+#: src/appearance_ui.cpp:514 src/appearance_ui_selection.cpp:304
+msgid "Wallpaper settings loaded for this monitor."
+msgstr "تم تحميل إعدادات الخلفية لهذه الشاشة."
+
+#: src/appearance_ui.cpp:528
+msgid "Wallpaper effects"
+msgstr "تأثيرات الخلفية"
+
+#: src/appearance_ui.cpp:529
+msgid "Audio can gently change the brightness of this background."
+msgstr "يمكن للصوت تغيير سطوع هذه الخلفية تدريجيًا."
+
+#: src/appearance_ui.cpp:541
 msgid "Desktop"
 msgstr "سطح المكتب"
 
-#: src/appearance_ui.cpp:460
+#: src/appearance_ui.cpp:543
 msgid "Display"
 msgstr "الشاشة"
 
-#: src/appearance_ui.cpp:464 src/appearance_ui.cpp:465
+#: src/appearance_ui.cpp:547 src/appearance_ui.cpp:548
 msgid "Desktop options"
 msgstr "خيارات سطح المكتب"
 
-#: src/appearance_ui_selection.cpp:220
+#: src/appearance_ui_selection.cpp:29
+msgid "Wallpaper effect changes are not saved yet."
+msgstr "لم تُحفظ تغييرات تأثير الخلفية بعد."
+
+#: src/appearance_ui_selection.cpp:44
+msgid "Visualizer preference changes are not saved yet."
+msgstr "لم تُحفظ تغييرات إعدادات مُصوِّر الصوت بعد."
+
+#: src/appearance_ui_selection.cpp:255
 msgid "Preview loaded; the saved theme uses a different wallpaper."
 msgstr "تم تحميل المعاينة؛ تستخدم السمة المحفوظة خلفية مختلفة."
 
-#: src/appearance_ui_selection.cpp:230
+#: src/appearance_ui_selection.cpp:265
 msgid "Wallpaper palette ready."
 msgstr "لوحة ألوان الخلفية جاهزة."
 
-#: src/appearance_ui_selection.cpp:234
+#: src/appearance_ui_selection.cpp:269
 msgid "Preview ready. Select Wallpaper image to use these colors."
 msgstr "المعاينة جاهزة. اختر صورة الخلفية لاستخدام ألوانها."
 
-#: src/appearance_ui_selection.cpp:281
+#: src/appearance_ui_selection.cpp:449
 msgid "Apply changes the wallpaper."
 msgstr "سيؤدي التطبيق إلى تغيير الخلفية."
 
-#: src/appearance_ui_selection.cpp:282
+#: src/appearance_ui_selection.cpp:450
 msgid "Apply keeps the wallpaper."
 msgstr "سيُبقي التطبيق الخلفية الحالية."
 
@@ -252,59 +293,104 @@ msgstr "حاوية المعلومات"
 msgid "Color role"
 msgstr "دور اللون"
 
-#: src/main.cpp:182 src/main.cpp:186
+#: src/main.cpp:154 src/main.cpp:158
 msgid "Usage: plainroot-appearance [--debug] [FONT_PATH]"
 msgstr "الاستخدام: plainroot-appearance [--debug] [FONT_PATH]"
 
-#: src/main.cpp:314
+#: src/main.cpp:286
 #, c-format
 msgid "Display %u"
 msgstr "الشاشة %u"
 
-#: src/main.cpp:405
-msgid "Choose a wallpaper matching the selected theme before applying."
-msgstr "اختر خلفية تطابق السمة المحددة قبل تطبيقها."
+#: src/main.cpp:449
+msgid "Visualizer preferences are unavailable."
+msgstr "إعدادات مُصوِّر الصوت غير متاحة."
 
-#: src/main.cpp:411
-msgid "No monitor is available."
-msgstr "لا توجد شاشة متاحة."
+#: src/main.cpp:455
+msgid "Unable to read the visualizer controls."
+msgstr "تعذرت قراءة عناصر التحكم الخاصة بمُصوِّر الصوت."
 
-#: src/main.cpp:425
-msgid "Appearance applied."
-msgstr "طُبّق المظهر."
+#: src/main.cpp:471
+msgid "Visualizer preferences saved. The overlay is not running yet."
+msgstr "تم حفظ إعدادات مُصوِّر الصوت. الطبقة غير مشغّلة بعد."
 
-#: src/main.cpp:426
-msgid "Apply failed; see the log."
-msgstr "فشل التطبيق؛ راجع السجل."
+#: src/main.cpp:483
+msgid ""
+"Visualizer preferences changed elsewhere. Reopen Appearance to load the "
+"latest values."
+msgstr ""
+"تم تغيير إعدادات مُصوِّر الصوت في مكان آخر. أعد فتح المظهر لتحميل أحدث القيم."
 
-#: src/main.cpp:435
+#: src/main.cpp:484
+msgid "Unable to save visualizer preferences; see the log."
+msgstr "تعذر حفظ إعدادات مُصوِّر الصوت؛ راجع السجل."
+
+#: src/main.cpp:491
+msgid "Wallpaper settings are unavailable for this monitor."
+msgstr "إعدادات الخلفية غير متاحة لهذه الشاشة."
+
+#: src/main.cpp:510 src/main.cpp:526
+msgid "Unable to load wallpaper settings for this monitor."
+msgstr "تعذر تحميل إعدادات الخلفية لهذه الشاشة."
+
+#: src/main.cpp:532 src/main.cpp:603
 msgid "The selected monitor has no stable output name."
 msgstr "ليس للشاشة المحددة اسم خرج ثابت."
 
-#: src/main.cpp:446
+#: src/main.cpp:550
+msgid "Wallpaper effects saved."
+msgstr "تم حفظ تأثيرات الخلفية."
+
+#: src/main.cpp:563
+msgid ""
+"Wallpaper settings changed elsewhere. Select this monitor again to reload."
+msgstr ""
+"تم تغيير إعدادات الخلفية في مكان آخر. اختر هذه الشاشة مجددًا لإعادة تحميلها."
+
+#: src/main.cpp:564
+msgid "Unable to save wallpaper settings; see the log."
+msgstr "تعذر حفظ إعدادات الخلفية؛ راجع السجل."
+
+#: src/main.cpp:571
+msgid "Choose a wallpaper matching the selected theme before applying."
+msgstr "اختر خلفية تطابق السمة المحددة قبل تطبيقها."
+
+#: src/main.cpp:577
+msgid "No monitor is available."
+msgstr "لا توجد شاشة متاحة."
+
+#: src/main.cpp:591
+msgid "Appearance applied."
+msgstr "طُبّق المظهر."
+
+#: src/main.cpp:592
+msgid "Apply failed; see the log."
+msgstr "فشل التطبيق؛ راجع السجل."
+
+#: src/main.cpp:614
 msgid "settings service is unavailable"
 msgstr "خدمة الإعدادات غير متاحة."
 
-#: src/main.cpp:449
+#: src/main.cpp:617
 #, c-format
 msgid "Unable to save default monitor: %s"
 msgstr "تعذر حفظ الشاشة الافتراضية: %s"
 
-#: src/main.cpp:465
+#: src/main.cpp:633
 #, c-format
 msgid "Default monitor and palette source saved: %s"
 msgstr "حُفظت الشاشة الافتراضية ومصدر لوحة الألوان: %s"
 
-#: src/main.cpp:469
+#: src/main.cpp:637
 msgid "Default monitor saved, but its assigned wallpaper could not be loaded."
 msgstr "حُفظت الشاشة الافتراضية، لكن تعذر تحميل الخلفية المعينة لها."
 
-#: src/main.cpp:473
+#: src/main.cpp:641
 msgid ""
 "Default monitor saved; it has no assigned wallpaper. Choose a palette image."
 msgstr "حُفظت الشاشة الافتراضية دون خلفية معينة. اختر صورة للوحة الألوان."
 
-#: src/main.cpp:476
+#: src/main.cpp:644
 msgid "Default monitor saved, but its wallpaper assignment could not be read."
 msgstr "حُفظت الشاشة الافتراضية، لكن تعذرت قراءة الخلفية المعينة لها."
 
@@ -320,43 +406,43 @@ msgstr "لوحة Solarized"
 msgid "Unknown palette"
 msgstr "لوحة ألوان غير معروفة"
 
-#: src/theme_model.cpp:99 src/wallpaper_command.cpp:30
+#: src/theme_model.cpp:99 src/wallpaper_command.cpp:62
 msgid "Unknown"
 msgstr "غير معروف"
 
-#: src/wallpaper_catalog.cpp:83 src/wallpaper_catalog.cpp:95
+#: src/wallpaper_catalog.cpp:73 src/wallpaper_catalog.cpp:85
 #, c-format
 msgid "Assigned monitor wallpaper · %s"
 msgstr "خلفية الشاشة المعينة · %s"
 
-#: src/wallpaper_command.cpp:27
+#: src/wallpaper_command.cpp:59
 msgid "Home"
 msgstr "المجلد المنزلي"
 
-#: src/wallpaper_command.cpp:29
+#: src/wallpaper_command.cpp:61
 msgid "System"
 msgstr "النظام"
 
-#: src/wallpaper_command.cpp:105
+#: src/wallpaper_command.cpp:119
 msgid ""
 "Usage: plainroot-appearance wallpapers [--location all|system|home] [--json]"
 msgstr ""
 "الاستخدام: plainroot-appearance wallpapers [--location all|system|home] [--"
 "json]"
 
-#: src/wallpaper_command.cpp:159
+#: src/wallpaper_command.cpp:168
 msgid "Invalid location. Choose all, system, or home."
 msgstr "الموقع غير صالح. اختر all أو system أو home."
 
-#: src/wallpaper_command.cpp:164
+#: src/wallpaper_command.cpp:173
 msgid "Invalid arguments. Use --help for command usage."
 msgstr "وسائط غير صالحة. استخدم --help لعرض صيغة الأمر."
 
-#: src/wallpaper_command.cpp:175
+#: src/wallpaper_command.cpp:184
 msgid "Could not list available wallpapers."
 msgstr "تعذر عرض الخلفيات المتاحة."
 
-#: src/wallpaper_command.cpp:185
+#: src/wallpaper_command.cpp:194
 #, c-format
 msgid "Available wallpapers: %zu\n"
 msgstr "الخلفيات المتاحة: %zu\n"
@@ -380,6 +466,69 @@ msgstr "تعذر تحميل معاينة الخلفية."
 #: src/wallpaper_loader.cpp:209
 msgid "Unable to upload wallpaper preview."
 msgstr "تعذر تحميل معاينة الخلفية إلى مورد الرسومات."
+
+#~ msgid "Audio visualizer"
+#~ msgstr "مُصوِّر الصوت"
+
+#~ msgid "Save preferences for the separately managed visualizer overlay."
+#~ msgstr "احفظ إعدادات طبقة مُصوِّر الصوت المُدارة بشكل مستقل."
+
+#~ msgid "Visualizer preferences"
+#~ msgstr "إعدادات مُصوِّر الصوت"
+
+#~ msgid ""
+#~ "The overlay is a separate roadmap step; saving preferences does not start "
+#~ "it."
+#~ msgstr "هذه الطبقة خطوة منفصلة في خارطة الطريق؛ حفظ الإعدادات لا يشغّلها."
+
+#~ msgid "Enable visualizer"
+#~ msgstr "تفعيل مُصوِّر الصوت"
+
+#~ msgid "Visualizer output"
+#~ msgstr "شاشة مُصوِّر الصوت"
+
+#~ msgid "Audio source"
+#~ msgstr "مصدر الصوت"
+
+#~ msgid "Visualizer style"
+#~ msgstr "نمط مُصوِّر الصوت"
+
+#~ msgid "Visualizer gain"
+#~ msgstr "مستوى تضخيم مُصوِّر الصوت"
+
+#~ msgid "Accent color (blank uses the theme)"
+#~ msgstr "لون التمييز (اتركه فارغًا لاستخدام لون السمة)"
+
+#~ msgid "Bar count"
+#~ msgstr "عدد الأشرطة"
+
+#~ msgid "Follow the default monitor"
+#~ msgstr "استخدم الشاشة الافتراضية"
+
+#, c-format
+#~ msgid "Unavailable monitor: %s"
+#~ msgstr "الشاشة غير متاحة: %s"
+
+#~ msgid "Bars"
+#~ msgstr "أشرطة"
+
+#~ msgid "Wave"
+#~ msgstr "موجة"
+
+#~ msgid "Wave line"
+#~ msgstr "خط الموجة"
+
+#~ msgid "Spectrum waves"
+#~ msgstr "موجات الطيف"
+
+#~ msgid "Save visualizer preferences"
+#~ msgstr "حفظ إعدادات مُصوِّر الصوت"
+
+#~ msgid "Visualizer preferences loaded."
+#~ msgstr "تم تحميل إعدادات مُصوِّر الصوت."
+
+#~ msgid "Visualizer"
+#~ msgstr "مُصوِّر الصوت"
 
 #~ msgid "Review your desktop appearance before applying changes."
 #~ msgstr "راجع مظهر سطح المكتب قبل تطبيق التغييرات."
@@ -466,39 +615,3 @@ msgstr "تعذر تحميل معاينة الخلفية إلى مورد الرس
 
 #~ msgid "Unable to upload wallpaper."
 #~ msgstr "تعذر تحميل الخلفية إلى مورد الرسومات."
-
-msgid "React to audio"
-msgstr "الاستجابة للصوت"
-
-msgid "Reaction strength"
-msgstr "شدة الاستجابة"
-
-msgid "Save wallpaper effects"
-msgstr "حفظ تأثيرات الخلفية"
-
-msgid "Wallpaper settings loaded for this monitor."
-msgstr "تم تحميل إعدادات الخلفية لهذه الشاشة."
-
-msgid "Wallpaper effects"
-msgstr "تأثيرات الخلفية"
-
-msgid "Audio can gently change the brightness of this background."
-msgstr "يمكن للصوت تغيير سطوع هذه الخلفية تدريجيًا."
-
-msgid "Wallpaper effect changes are not saved yet."
-msgstr "لم تُحفظ تغييرات تأثير الخلفية بعد."
-
-msgid "Wallpaper settings are unavailable for this monitor."
-msgstr "إعدادات الخلفية غير متاحة لهذه الشاشة."
-
-msgid "Unable to load wallpaper settings for this monitor."
-msgstr "تعذر تحميل إعدادات الخلفية لهذه الشاشة."
-
-msgid "Wallpaper effects saved."
-msgstr "تم حفظ تأثيرات الخلفية."
-
-msgid "Wallpaper settings changed elsewhere. Select this monitor again to reload."
-msgstr "تم تغيير إعدادات الخلفية في مكان آخر. اختر هذه الشاشة مجددًا لإعادة تحميلها."
-
-msgid "Unable to save wallpaper settings; see the log."
-msgstr "تعذر حفظ إعدادات الخلفية؛ راجع السجل."

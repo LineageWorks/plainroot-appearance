@@ -7,6 +7,7 @@
 
 #include <plainroot/core/log.hpp>
 #include <plainroot/core/filesystem.hpp>
+#include <plainroot/audio/audio.h>
 #include <plainroot/i18n/i18n.h>
 #include <plainroot/settings/client.h>
 #include <plainroot/toolkit/toolkit.h>
@@ -357,10 +358,84 @@ int main(int argc, char** argv) {
   }
   log(PLAINROOT_LOG_LEVEL_DEBUG, "wallpaper",
       "available " + std::to_string(wallpapers.size()) + " wallpaper images");
+  plainroot::appearance::VisualizerPreferences visualizer_preferences{};
+  std::vector<plainroot::appearance::AudioSourceChoice> audio_sources;
+  visualizer_preferences.state.struct_size =
+      sizeof(visualizer_preferences.state);
+  visualizer_preferences.state.update_mask =
+      PLAINROOT_SETTINGS_VISUALIZER_FIELD_ALL;
+  std::array<char, 4096> visualizer_output{};
+  std::array<char, 4096> visualizer_source_node{};
+  std::array<char, 64> visualizer_accent{};
+  std::array<char, 512> visualizer_error{};
+  const auto visualizer_result = settings_client == nullptr
+      ? PLAINROOT_SETTINGS_RESULT_SERVICE_UNAVAILABLE
+      : plainroot_settings_client_get_visualizer_state_v1(
+            settings_client, &visualizer_preferences.state,
+            visualizer_output.data(), visualizer_output.size(),
+            visualizer_source_node.data(), visualizer_source_node.size(),
+            visualizer_accent.data(), visualizer_accent.size(),
+            visualizer_error.data(), visualizer_error.size());
+  if (visualizer_result == PLAINROOT_SETTINGS_RESULT_OK) {
+    visualizer_preferences.output_name = visualizer_output.data();
+    visualizer_preferences.source_node_name = visualizer_source_node.data();
+    visualizer_preferences.accent_color = visualizer_accent.data();
+    visualizer_preferences.available = true;
+  } else {
+    log(PLAINROOT_LOG_LEVEL_WARN, "visualizer",
+        "unable to load saved visualizer preferences" +
+            (visualizer_error[0] == '\0'
+                 ? std::string{}
+                 : ": " + std::string(visualizer_error.data())));
+  }
+  plainroot_audio_source_list* discovered_sources = nullptr;
+  visualizer_error.fill('\0');
+  if (plainroot_audio_source_list_discover_v1(
+          &discovered_sources, visualizer_error.data(),
+          static_cast<uint32_t>(visualizer_error.size())) ==
+      PLAINROOT_AUDIO_RESULT_OK) {
+    const auto count =
+        plainroot_audio_source_list_count_v1(discovered_sources);
+    audio_sources.reserve(count);
+    for (uint32_t index = 0; index < count; ++index) {
+      plainroot_audio_source_info_v1 source{};
+      source.struct_size = sizeof(source);
+      if (plainroot_audio_source_list_get_v1(discovered_sources, index,
+                                             &source) !=
+              PLAINROOT_AUDIO_RESULT_OK ||
+          source.node_name == nullptr || source.display_name == nullptr)
+        continue;
+      uint32_t settings_source_kind = 0;
+      switch (source.kind) {
+        case PLAINROOT_AUDIO_SOURCE_INPUT_NODE:
+          settings_source_kind =
+              PLAINROOT_SETTINGS_VISUALIZER_SOURCE_INPUT_NODE;
+          break;
+        case PLAINROOT_AUDIO_SOURCE_OUTPUT_MONITOR_NODE:
+          settings_source_kind =
+              PLAINROOT_SETTINGS_VISUALIZER_SOURCE_OUTPUT_MONITOR_NODE;
+          break;
+        case PLAINROOT_AUDIO_SOURCE_DEFAULT_OUTPUT_MONITOR:
+        default:
+          continue;
+      }
+      audio_sources.push_back({settings_source_kind, source.node_name,
+                               source.display_name});
+    }
+    plainroot_audio_source_list_destroy_v1(discovered_sources);
+  } else {
+    log(PLAINROOT_LOG_LEVEL_WARN, "visualizer",
+        "unable to discover PipeWire sources" +
+            (visualizer_error[0] == '\0'
+                 ? std::string{}
+                 : ": " + std::string(visualizer_error.data())));
+  }
   if (!ui.initialize(font_path, plainroot_i18n_language_tag_v1(),
                      std::move(wallpapers), std::move(outputs),
                      has_initial_theme_selection ? &initial_theme_selection
                                                  : nullptr,
+                     std::move(visualizer_preferences),
+                     std::move(audio_sources),
                      &error)) {
     log(PLAINROOT_LOG_LEVEL_ERROR, "startup", error);
     plainroot_toolkit_application_destroy(application);
@@ -368,6 +443,46 @@ int main(int argc, char** argv) {
     return 1;
   }
   plainroot::appearance::WallpaperLoader wallpaper_loader(application, &ui);
+  ui.set_visualizer_state_save_request([&ui, settings_client] {
+    if (!ui.visualizer_preferences_ready()) {
+      ui.set_visualizer_state_status(
+          tr("Visualizer preferences are unavailable."));
+      return;
+    }
+    plainroot::appearance::VisualizerPreferences preferences{};
+    if (!ui.visualizer_preferences_for_save(&preferences)) {
+      ui.set_visualizer_state_status(
+          tr("Unable to read the visualizer controls."));
+      return;
+    }
+    uint64_t new_revision = 0;
+    std::array<char, 512> settings_error{};
+    const auto result = settings_client == nullptr
+        ? PLAINROOT_SETTINGS_RESULT_SERVICE_UNAVAILABLE
+        : plainroot_settings_client_apply_visualizer_state_v1(
+              settings_client, &preferences.state,
+              preferences.output_name.c_str(),
+              preferences.source_node_name.c_str(),
+              preferences.accent_color.c_str(), &new_revision,
+              settings_error.data(), settings_error.size());
+    if (result == PLAINROOT_SETTINGS_RESULT_OK) {
+      ui.mark_visualizer_preferences_saved(new_revision);
+      ui.set_visualizer_state_status(
+          tr("Visualizer preferences saved. The overlay is not running yet."));
+      log(PLAINROOT_LOG_LEVEL_INFO, "visualizer",
+          "saved preferences for the separately managed visualizer overlay");
+      return;
+    }
+    log(PLAINROOT_LOG_LEVEL_WARN, "visualizer",
+        "unable to save visualizer preferences" +
+            (settings_error[0] == '\0'
+                 ? std::string{}
+                 : ": " + std::string(settings_error.data())));
+    ui.set_visualizer_state_status(
+        result == PLAINROOT_SETTINGS_RESULT_CONFLICT
+            ? tr("Visualizer preferences changed elsewhere. Reopen Appearance to load the latest values.")
+            : tr("Unable to save visualizer preferences; see the log."));
+  });
   const auto load_wallpaper_state =
       [&ui, settings_client](const std::string& output_name,
                              bool update_controls = true) {
