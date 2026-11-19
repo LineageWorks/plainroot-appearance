@@ -130,13 +130,21 @@ class AppearanceUi final {
   }
   void set_wallpaper_state_status(const std::string& message);
   void set_wallpaper_assignment_status(const std::string& message);
+  bool wallpaper_preferences_have_unapplied_changes() const;
   void set_visualizer_state_status(const std::string& message);
   bool visualizer_preferences_for_save(
       VisualizerPreferences* preferences) const;
+  bool visualizer_preferences_have_unapplied_changes() const;
+  const VisualizerPreferences& visualizer_preferences_snapshot() const noexcept {
+    return visualizer_preferences_;
+  }
+  bool set_visualizer_preferences(const VisualizerPreferences& preferences,
+                                  bool update_controls, std::string* error);
   bool visualizer_preferences_ready() const noexcept {
     return visualizer_preferences_.available;
   }
-  void mark_visualizer_preferences_saved(uint64_t revision);
+  void mark_visualizer_preferences_saved(
+      const VisualizerPreferences& preferences, uint64_t revision);
   void set_visualizer_state_save_request(std::function<void()> request) {
     visualizer_state_save_request_ = std::move(request);
   }
@@ -277,6 +285,7 @@ class AppearanceUi final {
   bool has_initial_selection_ = false;
   bool selected_wallpaper_palette_ready_ = false;
   bool loading_wallpaper_state_ = false;
+  bool loading_visualizer_state_ = false;
   bool wallpaper_state_ready_ = false;
   VisualizerPreferences visualizer_preferences_{};
   plainroot_settings_wallpaper_state_v1 wallpaper_state_ = {

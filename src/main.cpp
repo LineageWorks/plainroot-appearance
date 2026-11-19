@@ -21,6 +21,7 @@
 #include <cstdlib>
 #include <cstdio>
 #include <filesystem>
+#include <functional>
 #include <memory>
 #include <string>
 #include <string_view>
@@ -38,6 +39,13 @@ struct RunState {
   plainroot::appearance::WallpaperLoader* loader;
 };
 
+struct SettingsRefreshState {
+  plainroot::appearance::AppearanceUi* ui = nullptr;
+  plainroot_settings_client* client = nullptr;
+  std::function<void(const std::string&, bool)> load_wallpaper_state;
+  std::function<void()> load_visualizer_state;
+};
+
 class LoggingLifetime final {
  public:
   ~LoggingLifetime() { plainroot::core::logging::shutdown(); }
@@ -46,6 +54,39 @@ class LoggingLifetime final {
 void log(plainroot_log_level_v1 level, std::string_view component,
          std::string_view message) {
   (void)plainroot::core::logging::write(level, component, message);
+}
+
+void wallpaper_state_changed(void* user_data, const char* output_name,
+                             uint64_t revision) {
+  auto* refresh = static_cast<SettingsRefreshState*>(user_data);
+  if (refresh == nullptr || refresh->ui == nullptr || output_name == nullptr)
+    return;
+  const auto* selected_output = refresh->ui->selected_output();
+  if (selected_output == nullptr || selected_output->stable_name != output_name ||
+      revision <= refresh->ui->wallpaper_state_snapshot().revision)
+    return;
+  if (refresh->ui->wallpaper_preferences_have_unapplied_changes()) {
+    refresh->ui->set_wallpaper_state_status(
+        tr("Wallpaper settings changed elsewhere. Select this monitor again to reload."));
+    refresh->ui->set_wallpaper_assignment_status(
+        tr("Wallpaper settings changed elsewhere. Select this monitor again to reload."));
+    return;
+  }
+  if (refresh->load_wallpaper_state)
+    refresh->load_wallpaper_state(output_name, true);
+}
+
+void visualizer_state_changed(void* user_data, uint64_t revision) {
+  auto* refresh = static_cast<SettingsRefreshState*>(user_data);
+  if (refresh == nullptr || refresh->ui == nullptr ||
+      revision <= refresh->ui->visualizer_preferences_snapshot().state.revision)
+    return;
+  if (refresh->ui->visualizer_preferences_have_unapplied_changes()) {
+    refresh->ui->set_visualizer_state_status(
+        tr("Visualizer preferences changed elsewhere. Reopen Appearance to load the latest values."));
+    return;
+  }
+  if (refresh->load_visualizer_state) refresh->load_visualizer_state();
 }
 
 bool json_number(const json_t* node, double* output) {
@@ -466,7 +507,7 @@ int main(int argc, char** argv) {
               preferences.accent_color.c_str(), &new_revision,
               settings_error.data(), settings_error.size());
     if (result == PLAINROOT_SETTINGS_RESULT_OK) {
-      ui.mark_visualizer_preferences_saved(new_revision);
+      ui.mark_visualizer_preferences_saved(preferences, new_revision);
       ui.set_visualizer_state_status(
           tr("Visualizer preferences saved. The overlay is not running yet."));
       log(PLAINROOT_LOG_LEVEL_INFO, "visualizer",
@@ -519,6 +560,72 @@ int main(int argc, char** argv) {
       });
   if (const auto* target = ui.selected_output(); target != nullptr)
     load_wallpaper_state(target->stable_name);
+
+  const auto load_visualizer_state = [&ui, settings_client] {
+    if (settings_client == nullptr) {
+      ui.set_visualizer_state_status(
+          tr("Visualizer preferences are unavailable."));
+      return;
+    }
+    plainroot::appearance::VisualizerPreferences preferences{};
+    preferences.state.struct_size = sizeof(preferences.state);
+    preferences.state.update_mask = PLAINROOT_SETTINGS_VISUALIZER_FIELD_ALL;
+    std::array<char, 4096> output_name{};
+    std::array<char, 4096> source_node_name{};
+    std::array<char, 64> accent_color{};
+    std::array<char, 512> settings_error{};
+    const auto result = plainroot_settings_client_get_visualizer_state_v1(
+        settings_client, &preferences.state, output_name.data(),
+        output_name.size(), source_node_name.data(), source_node_name.size(),
+        accent_color.data(), accent_color.size(), settings_error.data(),
+        settings_error.size());
+    if (result != PLAINROOT_SETTINGS_RESULT_OK) {
+      log(PLAINROOT_LOG_LEVEL_WARN, "visualizer",
+          "unable to refresh saved visualizer preferences" +
+              (settings_error[0] == '\0'
+                   ? std::string{}
+                   : ": " + std::string(settings_error.data())));
+      ui.set_visualizer_state_status(
+          tr("Unable to refresh visualizer preferences; see the log."));
+      return;
+    }
+    preferences.output_name = output_name.data();
+    preferences.source_node_name = source_node_name.data();
+    preferences.accent_color = accent_color.data();
+    preferences.available = true;
+    std::string refresh_error;
+    if (!ui.set_visualizer_preferences(preferences, true, &refresh_error)) {
+      log(PLAINROOT_LOG_LEVEL_WARN, "visualizer",
+          "unable to update visualizer controls" +
+              (refresh_error.empty() ? std::string{}
+                                     : ": " + refresh_error));
+      ui.set_visualizer_state_status(
+          tr("Unable to refresh visualizer preferences; see the log."));
+      return;
+    }
+    ui.set_visualizer_state_status(tr("Visualizer preferences loaded."));
+  };
+
+  SettingsRefreshState settings_refresh{
+      &ui, settings_client, load_wallpaper_state, load_visualizer_state};
+  if (settings_client != nullptr) {
+    const auto wallpaper_subscription =
+        plainroot_settings_client_subscribe_wallpaper_state_changes_v1(
+            settings_client, wallpaper_state_changed, &settings_refresh);
+    if (wallpaper_subscription != PLAINROOT_SETTINGS_RESULT_OK)
+      log(PLAINROOT_LOG_LEVEL_WARN, "wallpaper",
+          "unable to subscribe to wallpaper preference changes");
+    const auto visualizer_subscription =
+        plainroot_settings_client_subscribe_visualizer_state_changes_v1(
+            settings_client, visualizer_state_changed, &settings_refresh);
+    if (visualizer_subscription != PLAINROOT_SETTINGS_RESULT_OK)
+      log(PLAINROOT_LOG_LEVEL_WARN, "visualizer",
+          "unable to subscribe to visualizer preference changes");
+
+    if (const auto* target = ui.selected_output(); target != nullptr)
+      load_wallpaper_state(target->stable_name);
+    load_visualizer_state();
+  }
 
   ui.set_wallpaper_state_save_request([&ui, settings_client] {
     if (!ui.wallpaper_state_ready()) {

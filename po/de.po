@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: plainroot-appearance 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-19 23:29+0200\n"
+"POT-Creation-Date: 2026-11-19 23:50+0200\n"
 "PO-Revision-Date: 2026-10-14 17:41+0300\n"
 "Last-Translator: PlainrootDE contributors\n"
 "Language-Team: German\n"
@@ -16,11 +16,11 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: src/appearance_ui.cpp:61
+#: src/appearance_ui.cpp:61 src/appearance_ui_selection.cpp:535
 msgid "Default output monitor"
 msgstr "Standardausgabe-Monitor"
 
-#: src/appearance_ui.cpp:81
+#: src/appearance_ui.cpp:81 src/appearance_ui_selection.cpp:537
 #, c-format
 msgid "Unavailable audio source: %s"
 msgstr "Audioquelle nicht verfügbar: %s"
@@ -30,8 +30,8 @@ msgstr "Audioquelle nicht verfügbar: %s"
 #: src/appearance_ui.cpp:294 src/appearance_ui.cpp:318
 #: src/appearance_ui.cpp:554 src/appearance_ui_visualizer.cpp:88
 #: src/appearance_ui_visualizer.cpp:134 src/appearance_ui_visualizer.cpp:151
-#: src/appearance_ui_visualizer.cpp:173 src/appearance_ui_wallpaper.cpp:78
-#: src/appearance_ui_wallpaper.cpp:85
+#: src/appearance_ui_visualizer.cpp:173 src/appearance_ui_wallpaper.cpp:79
+#: src/appearance_ui_wallpaper.cpp:86
 msgid "Unable to assemble the appearance controls."
 msgstr ""
 "Die Bedienelemente für das Erscheinungsbild konnten nicht erstellt werden."
@@ -100,7 +100,7 @@ msgstr "Stilprofil"
 msgid "Theme options"
 msgstr "Themeneinstellungen"
 
-#: src/appearance_ui.cpp:265 src/main.cpp:708
+#: src/appearance_ui.cpp:265 src/main.cpp:815
 msgid "PlainrootDE Appearance"
 msgstr "PlainrootDE-Erscheinungsbild"
 
@@ -189,7 +189,7 @@ msgstr "Reaktionsstärke"
 msgid "Save wallpaper effects"
 msgstr "Hintergrundeffekte speichern"
 
-#: src/appearance_ui.cpp:516 src/appearance_ui_selection.cpp:325
+#: src/appearance_ui.cpp:516 src/appearance_ui_selection.cpp:326
 msgid "Wallpaper settings loaded for this monitor."
 msgstr "Hintergrundeinstellungen für diesen Monitor geladen."
 
@@ -213,50 +213,55 @@ msgstr "Bildschirm"
 msgid "Desktop options"
 msgstr "Desktopoptionen"
 
-#: src/appearance_ui_selection.cpp:29
+#: src/appearance_ui_selection.cpp:30
 msgid "Wallpaper effect changes are not saved yet."
 msgstr "Änderungen an den Hintergrundeffekten sind noch nicht gespeichert."
 
-#: src/appearance_ui_selection.cpp:44
+#: src/appearance_ui_selection.cpp:45
 msgid "Visualizer preference changes are not saved yet."
 msgstr ""
 "Änderungen an den Visualizer-Einstellungen sind noch nicht gespeichert."
 
-#: src/appearance_ui_selection.cpp:255
+#: src/appearance_ui_selection.cpp:256
 msgid "Preview loaded; the saved theme uses a different wallpaper."
 msgstr ""
 "Vorschau geladen; für das gespeicherte Design wird ein anderes "
 "Hintergrundbild verwendet."
 
-#: src/appearance_ui_selection.cpp:265
+#: src/appearance_ui_selection.cpp:266
 msgid "Wallpaper palette ready."
 msgstr "Farbpalette des Hintergrundbilds ist bereit."
 
-#: src/appearance_ui_selection.cpp:269
+#: src/appearance_ui_selection.cpp:270
 msgid "Preview ready. Select Wallpaper image to use these colors."
 msgstr ""
 "Vorschau bereit. Wählen Sie „Hintergrundbild“ aus, um diese Farben zu "
 "verwenden."
 
-#: src/appearance_ui_selection.cpp:331
+#: src/appearance_ui_selection.cpp:332
 msgid "An image is currently assigned to this monitor."
 msgstr "Diesem Monitor ist derzeit ein Bild zugewiesen."
 
-#: src/appearance_ui_selection.cpp:335
+#: src/appearance_ui_selection.cpp:336
 #, c-format
 msgid "Solid color currently assigned: %s."
 msgstr "Derzeit zugewiesene Volltonfarbe: %s."
 
-#: src/appearance_ui_selection.cpp:343
+#: src/appearance_ui_selection.cpp:344
 msgid "No wallpaper is assigned; this monitor displays black."
 msgstr ""
 "Diesem Monitor ist kein Hintergrundbild zugewiesen; er zeigt Schwarz an."
 
-#: src/appearance_ui_selection.cpp:492
+#: src/appearance_ui_selection.cpp:514 src/appearance_ui_visualizer.cpp:125
+#, c-format
+msgid "Unavailable monitor: %s"
+msgstr "Monitor nicht verfügbar: %s"
+
+#: src/appearance_ui_selection.cpp:616
 msgid "Apply changes the wallpaper."
 msgstr "Beim Anwenden wird das Hintergrundbild geändert."
 
-#: src/appearance_ui_selection.cpp:493
+#: src/appearance_ui_selection.cpp:617
 msgid "Apply keeps the wallpaper."
 msgstr "Beim Anwenden bleibt das Hintergrundbild erhalten."
 
@@ -367,11 +372,6 @@ msgstr "Anzahl der Balken"
 msgid "Follow the default monitor"
 msgstr "Standardmonitor verwenden"
 
-#: src/appearance_ui_visualizer.cpp:125
-#, c-format
-msgid "Unavailable monitor: %s"
-msgstr "Monitor nicht verfügbar: %s"
-
 #: src/appearance_ui_visualizer.cpp:156
 msgid "Bars"
 msgstr "Balken"
@@ -392,11 +392,11 @@ msgstr "Spektrumwellen"
 msgid "Save visualizer preferences"
 msgstr "Visualizer-Einstellungen speichern"
 
-#: src/appearance_ui_visualizer.cpp:183
+#: src/appearance_ui_visualizer.cpp:183 src/main.cpp:606
 msgid "Visualizer preferences loaded."
 msgstr "Visualizer-Einstellungen geladen."
 
-#: src/appearance_ui_visualizer.cpp:184 src/main.cpp:449
+#: src/appearance_ui_visualizer.cpp:184 src/main.cpp:490 src/main.cpp:567
 msgid "Visualizer preferences are unavailable."
 msgstr "Visualizer-Einstellungen sind nicht verfügbar."
 
@@ -404,33 +404,34 @@ msgstr "Visualizer-Einstellungen sind nicht verfügbar."
 msgid "Visualizer"
 msgstr "Visualizer"
 
-#: src/appearance_ui_wallpaper.cpp:48 src/appearance_ui_wallpaper.cpp:54
-#: src/appearance_ui_wallpaper.cpp:55
+#: src/appearance_ui_wallpaper.cpp:49 src/appearance_ui_wallpaper.cpp:55
+#: src/appearance_ui_wallpaper.cpp:56
 msgid "Wallpaper assignment"
 msgstr "Hintergrundzuweisung"
 
-#: src/appearance_ui_wallpaper.cpp:49
+#: src/appearance_ui_wallpaper.cpp:50
 msgid ""
 "Choose an image, solid color, or black for this monitor. Apply saves only "
 "the wallpaper assignment; the theme preview stays separate."
 msgstr ""
-"Wählen Sie für diesen Monitor ein Bild, eine Volltonfarbe oder Schwarz. "
-"Mit „Anwenden“ wird nur die Hintergrundzuweisung gespeichert; die "
-"Themenvorschau bleibt separat."
-"Wählen Sie für diesen Monitor ein Bild, eine Volltonfarbe oder Schwarz. "
-"Mit „Anwenden“ wird nur die Hintergrundzuweisung gespeichert; die "
-"Themenvorschau bleibt separat."
+"Wählen Sie für diesen Monitor ein Bild, eine Volltonfarbe oder Schwarz. Mit "
+"„Anwenden“ wird nur die Hintergrundzuweisung gespeichert; die Themenvorschau "
+"bleibt separat.Wählen Sie für diesen Monitor ein Bild, eine Volltonfarbe "
+"oder Schwarz. Mit „Anwenden“ wird nur die Hintergrundzuweisung gespeichert; "
+"die Themenvorschau bleibt separat."
 
-#: src/appearance_ui_wallpaper.cpp:60
+#: src/appearance_ui_wallpaper.cpp:61
 msgid "Solid color (#RRGGBB)"
 msgstr "Volltonfarbe (#RRGGBB)"
 
-#: src/appearance_ui_wallpaper.cpp:63 src/appearance_ui_wallpaper.cpp:64
+#: src/appearance_ui_wallpaper.cpp:64 src/appearance_ui_wallpaper.cpp:65
 msgid "Use selected image applies the image preview from the Desktop page."
-msgstr "Das Bild aus der Vorschau auf der Desktop-Seite wird verwendet, wenn Sie „Ausgewähltes Bild verwenden“ wählen."
+msgstr ""
+"Das Bild aus der Vorschau auf der Desktop-Seite wird verwendet, wenn Sie "
+"„Ausgewähltes Bild verwenden“ wählen."
 
-#: src/appearance_ui_wallpaper.cpp:67 src/appearance_ui_wallpaper.cpp:68
-#: src/appearance_ui_wallpaper.cpp:123
+#: src/appearance_ui_wallpaper.cpp:68 src/appearance_ui_wallpaper.cpp:69
+#: src/appearance_ui_wallpaper.cpp:124
 msgid ""
 "Choose an assignment preview; the saved wallpaper stays unchanged until you "
 "apply it."
@@ -438,91 +439,81 @@ msgstr ""
 "Wählen Sie eine Zuweisung zur Vorschau aus; das gespeicherte Hintergrundbild "
 "bleibt bis zum Anwenden unverändert."
 
-#: src/appearance_ui_wallpaper.cpp:71 src/appearance_ui_wallpaper.cpp:72
+#: src/appearance_ui_wallpaper.cpp:72 src/appearance_ui_wallpaper.cpp:73
 msgid "Apply wallpaper assignment"
 msgstr "Hintergrundzuweisung anwenden"
 
-#: src/appearance_ui_wallpaper.cpp:93
+#: src/appearance_ui_wallpaper.cpp:94
 msgid "Keep current assignment"
 msgstr "Aktuelle Zuweisung beibehalten"
 
-#: src/appearance_ui_wallpaper.cpp:94
+#: src/appearance_ui_wallpaper.cpp:95
 msgid "Use the selected image"
 msgstr "Ausgewähltes Bild verwenden"
 
-#: src/appearance_ui_wallpaper.cpp:95
+#: src/appearance_ui_wallpaper.cpp:96
 msgid "Use a solid color"
 msgstr "Volltonfarbe verwenden"
 
-#: src/appearance_ui_wallpaper.cpp:96
+#: src/appearance_ui_wallpaper.cpp:97
 msgid "Clear to black"
 msgstr "Auf Schwarz zurücksetzen"
 
-#: src/appearance_ui_wallpaper.cpp:130
+#: src/appearance_ui_wallpaper.cpp:131
 msgid "The selected image will be assigned when you apply it."
 msgstr "Das ausgewählte Bild wird angewendet, wenn Sie es bestätigen."
 
-#: src/appearance_ui_wallpaper.cpp:142
+#: src/appearance_ui_wallpaper.cpp:143
 #, c-format
 msgid "Solid color preview: %s. Apply to save it."
 msgstr "Farbvorschau: %s. Mit „Anwenden“ speichern."
 
-#: src/appearance_ui_wallpaper.cpp:146
+#: src/appearance_ui_wallpaper.cpp:147
 msgid "Enter a solid color in #RRGGBB format."
 msgstr "Geben Sie eine Volltonfarbe im Format #RRGGBB ein."
 
-#: src/appearance_ui_wallpaper.cpp:152
+#: src/appearance_ui_wallpaper.cpp:153
 msgid "This monitor will show black after you apply the assignment."
 msgstr "Dieser Monitor zeigt nach dem Anwenden der Zuweisung Schwarz an."
 
-#: src/appearance_ui_wallpaper.cpp:157
+#: src/appearance_ui_wallpaper.cpp:158
 msgid "The current wallpaper assignment will be kept."
 msgstr "Die aktuelle Hintergrundzuweisung wird beibehalten."
 
-#: src/appearance_ui_wallpaper.cpp:174 src/main.cpp:491
+#: src/appearance_ui_wallpaper.cpp:175 src/main.cpp:532
 msgid "Wallpaper settings are unavailable for this monitor."
 msgstr "Hintergrundeinstellungen sind für diesen Monitor nicht verfügbar."
 
-#: src/appearance_ui_wallpaper.cpp:184 src/appearance_ui_wallpaper.cpp:236
+#: src/appearance_ui_wallpaper.cpp:185 src/appearance_ui_wallpaper.cpp:237
 msgid "Choose a wallpaper assignment."
 msgstr "Wählen Sie eine Hintergrundzuweisung."
 
-#: src/appearance_ui_wallpaper.cpp:200
+#: src/appearance_ui_wallpaper.cpp:201
 msgid "Select a wallpaper image on the Desktop page first."
 msgstr "Wählen Sie zuerst ein Hintergrundbild auf der Desktop-Seite aus."
 
-#: src/appearance_ui_wallpaper.cpp:216 src/appearance_ui_wallpaper.cpp:221
+#: src/appearance_ui_wallpaper.cpp:217 src/appearance_ui_wallpaper.cpp:222
 msgid "Enter a valid #RRGGBB color."
 msgstr "Geben Sie eine gültige Farbe im Format #RRGGBB ein."
 
-#: src/appearance_ui_wallpaper.cpp:266
+#: src/appearance_ui_wallpaper.cpp:267
 msgid ""
 "Wallpaper assignment saved to settings. The display will update after "
 "wallpaperd reads these settings."
 msgstr ""
 "Hintergrundzuweisung in den Einstellungen gespeichert. Die Anzeige wird "
-"aktualisiert, sobald wallpaperd diese Einstellungen liest."
-"Hintergrundzuweisung in den Einstellungen gespeichert. Die Anzeige wird "
-"aktualisiert, sobald wallpaperd diese Einstellungen liest."
+"aktualisiert, sobald wallpaperd diese Einstellungen "
+"liest.Hintergrundzuweisung in den Einstellungen gespeichert. Die Anzeige "
+"wird aktualisiert, sobald wallpaperd diese Einstellungen liest."
 
-#: src/main.cpp:154 src/main.cpp:158
-msgid "Usage: plainroot-appearance [--debug] [FONT_PATH]"
-msgstr "Aufruf: plainroot-appearance [--debug] [FONT_PATH]"
+#: src/main.cpp:70 src/main.cpp:72 src/main.cpp:670
+msgid ""
+"Wallpaper settings changed elsewhere. Select this monitor again to reload."
+msgstr ""
+"Die Hintergrundeinstellungen wurden an anderer Stelle geändert. Wählen Sie "
+"diesen Monitor erneut aus, um sie neu zu laden."
 
-#: src/main.cpp:286
-#, c-format
-msgid "Display %u"
-msgstr "Bildschirm %u"
-
-#: src/main.cpp:455
-msgid "Unable to read the visualizer controls."
-msgstr "Die Visualizer-Steuerelemente konnten nicht gelesen werden."
-
-#: src/main.cpp:471
-msgid "Visualizer preferences saved. The overlay is not running yet."
-msgstr "Visualizer-Einstellungen gespeichert. Das Overlay läuft noch nicht."
-
-#: src/main.cpp:483
+#: src/main.cpp:86 src/main.cpp:524
 msgid ""
 "Visualizer preferences changed elsewhere. Reopen Appearance to load the "
 "latest values."
@@ -530,101 +521,114 @@ msgstr ""
 "Die Visualizer-Einstellungen wurden an anderer Stelle geändert. Öffnen Sie "
 "Erscheinungsbild erneut, um die neuesten Werte zu laden."
 
-#: src/main.cpp:484
+#: src/main.cpp:195 src/main.cpp:199
+msgid "Usage: plainroot-appearance [--debug] [FONT_PATH]"
+msgstr "Aufruf: plainroot-appearance [--debug] [FONT_PATH]"
+
+#: src/main.cpp:327
+#, c-format
+msgid "Display %u"
+msgstr "Bildschirm %u"
+
+#: src/main.cpp:496
+msgid "Unable to read the visualizer controls."
+msgstr "Die Visualizer-Steuerelemente konnten nicht gelesen werden."
+
+#: src/main.cpp:512
+msgid "Visualizer preferences saved. The overlay is not running yet."
+msgstr "Visualizer-Einstellungen gespeichert. Das Overlay läuft noch nicht."
+
+#: src/main.cpp:525
 msgid "Unable to save visualizer preferences; see the log."
 msgstr ""
 "Visualizer-Einstellungen konnten nicht gespeichert werden; siehe Protokoll."
 
-#: src/main.cpp:510 src/main.cpp:526 src/main.cpp:569
+#: src/main.cpp:551 src/main.cpp:633 src/main.cpp:676
 msgid "Unable to load wallpaper settings for this monitor."
 msgstr ""
 "Hintergrundeinstellungen für diesen Monitor konnten nicht geladen werden."
 
-#: src/main.cpp:532 src/main.cpp:575 src/main.cpp:657
+#: src/main.cpp:589 src/main.cpp:603
+msgid "Unable to refresh visualizer preferences; see the log."
+msgstr ""
+"Visualizer-Einstellungen konnten nicht aktualisiert werden; siehe Protokoll."
+
+#: src/main.cpp:639 src/main.cpp:682 src/main.cpp:764
 msgid "The selected monitor has no stable output name."
 msgstr "Der ausgewählte Bildschirm hat keinen stabilen Ausgabenamen."
 
-#: src/main.cpp:550
+#: src/main.cpp:657
 msgid "Wallpaper effects saved."
 msgstr "Hintergrundeffekte gespeichert."
 
-#: src/main.cpp:563
-msgid ""
-"Wallpaper settings changed elsewhere. Select this monitor again to reload."
-msgstr ""
-"Die Hintergrundeinstellungen wurden an anderer Stelle geändert. Wählen Sie "
-"diesen Monitor erneut aus, um sie neu zu laden."
-
-#: src/main.cpp:564
+#: src/main.cpp:671
 msgid "Unable to save wallpaper settings; see the log."
 msgstr ""
 "Hintergrundeinstellungen konnten nicht gespeichert werden; siehe Protokoll."
 
-#: src/main.cpp:586
+#: src/main.cpp:693
 msgid "No wallpaper assignment changes to apply."
 msgstr "Es gibt keine Änderungen an der Hintergrundzuweisung zum Anwenden."
 
-#: src/main.cpp:617
+#: src/main.cpp:724
 msgid ""
 "Wallpaper assignment changed elsewhere. Select this monitor again to reload."
 msgstr ""
 "Die Hintergrundzuweisung wurde geändert. Wählen Sie diesen Monitor erneut "
 "aus, um die aktuellen Werte zu laden."
-"Die Hintergrundzuweisung wurde geändert. Wählen Sie diesen Monitor erneut "
-"aus, um die aktuellen Werte zu laden."
 
-#: src/main.cpp:618
+#: src/main.cpp:725
 msgid "Unable to save wallpaper assignment; see the log."
 msgstr ""
 "Die Hintergrundzuweisung konnte nicht gespeichert werden. Weitere "
 "Informationen finden Sie im Protokoll."
 
-#: src/main.cpp:625
+#: src/main.cpp:732
 msgid "Choose a wallpaper matching the selected theme before applying."
 msgstr ""
 "Wähle vor dem Anwenden ein Hintergrundbild, das zum ausgewählten Design "
 "passt."
 
-#: src/main.cpp:631
+#: src/main.cpp:738
 msgid "No monitor is available."
 msgstr "Kein Bildschirm verfügbar."
 
-#: src/main.cpp:645
+#: src/main.cpp:752
 msgid "Appearance applied."
 msgstr "Erscheinungsbild angewendet."
 
-#: src/main.cpp:646
+#: src/main.cpp:753
 msgid "Apply failed; see the log."
 msgstr "Anwenden fehlgeschlagen. Weitere Informationen stehen im Protokoll."
 
-#: src/main.cpp:668
+#: src/main.cpp:775
 msgid "settings service is unavailable"
 msgstr "Der Einstellungsdienst ist nicht verfügbar."
 
-#: src/main.cpp:671
+#: src/main.cpp:778
 #, c-format
 msgid "Unable to save default monitor: %s"
 msgstr "Standardbildschirm kann nicht gespeichert werden: %s"
 
-#: src/main.cpp:687
+#: src/main.cpp:794
 #, c-format
 msgid "Default monitor and palette source saved: %s"
 msgstr "Standardbildschirm und Palettenquelle gespeichert: %s"
 
-#: src/main.cpp:691
+#: src/main.cpp:798
 msgid "Default monitor saved, but its assigned wallpaper could not be loaded."
 msgstr ""
 "Der Standardbildschirm wurde gespeichert, aber sein zugewiesenes "
 "Hintergrundbild konnte nicht geladen werden."
 
-#: src/main.cpp:695
+#: src/main.cpp:802
 msgid ""
 "Default monitor saved; it has no assigned wallpaper. Choose a palette image."
 msgstr ""
 "Der Standardbildschirm wurde gespeichert, hat aber kein zugewiesenes "
 "Hintergrundbild. Wählen Sie ein Palettenbild aus."
 
-#: src/main.cpp:698
+#: src/main.cpp:805
 msgid "Default monitor saved, but its wallpaper assignment could not be read."
 msgstr ""
 "Der Standardbildschirm wurde gespeichert, aber seine "

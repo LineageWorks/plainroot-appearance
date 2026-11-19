@@ -1,6 +1,7 @@
 #include "appearance_ui.hpp"
 
 #include <cctype>
+#include <cmath>
 #include <filesystem>
 #include <string_view>
 
@@ -272,6 +273,35 @@ void AppearanceUi::set_wallpaper_assignment_status(
   (void)plainroot_ui_widget_set_text_v1(
       wallpaper_assignment_status_, message.c_str(),
       static_cast<uint32_t>(message.size()));
+}
+
+bool AppearanceUi::wallpaper_preferences_have_unapplied_changes() const {
+  if (!wallpaper_state_ready_) return false;
+  const auto current = wallpaper_state_for_save();
+  if (current.audio_reactive_enabled != wallpaper_state_.audio_reactive_enabled ||
+      std::abs(current.audio_gain - wallpaper_state_.audio_gain) > 0.000001)
+    return true;
+
+  if (wallpaper_assignment_dropdown_ != nullptr) {
+    int32_t choice = 0;
+    uint32_t has_choice = 0;
+    if (plainroot_ui_dropdown_get_value_v1(wallpaper_assignment_dropdown_,
+                                           &choice, &has_choice) ==
+            PLAINROOT_UI_RESULT_OK &&
+        has_choice != 0 && choice != 0)
+      return true;
+  }
+  if (wallpaper_assignment_color_field_ != nullptr) {
+    const char* color = nullptr;
+    uint32_t color_length = 0;
+    if (plainroot_ui_text_field_get_text_v1(wallpaper_assignment_color_field_,
+                                            &color, &color_length) ==
+            PLAINROOT_UI_RESULT_OK &&
+        color != nullptr &&
+        std::string_view(color, color_length) != wallpaper_state_solid_color_)
+      return true;
+  }
+  return false;
 }
 
 }  // namespace plainroot::appearance

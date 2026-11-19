@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: plainroot-appearance 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-19 23:29+0200\n"
+"POT-Creation-Date: 2026-11-19 23:50+0200\n"
 "PO-Revision-Date: 2026-10-14 17:41+0300\n"
 "Last-Translator: PlainrootDE contributors\n"
 "Language-Team: Hebrew\n"
@@ -17,11 +17,11 @@ msgstr ""
 "Plural-Forms: nplurals=4; plural=(n==1 ? 0 : n==2 ? 1 : n!=0 && n%10==0 ? "
 "2 : 3);\n"
 
-#: src/appearance_ui.cpp:61
+#: src/appearance_ui.cpp:61 src/appearance_ui_selection.cpp:535
 msgid "Default output monitor"
 msgstr "צג יציאת ברירת המחדל"
 
-#: src/appearance_ui.cpp:81
+#: src/appearance_ui.cpp:81 src/appearance_ui_selection.cpp:537
 #, c-format
 msgid "Unavailable audio source: %s"
 msgstr "מקור שמע לא זמין: %s"
@@ -31,8 +31,8 @@ msgstr "מקור שמע לא זמין: %s"
 #: src/appearance_ui.cpp:294 src/appearance_ui.cpp:318
 #: src/appearance_ui.cpp:554 src/appearance_ui_visualizer.cpp:88
 #: src/appearance_ui_visualizer.cpp:134 src/appearance_ui_visualizer.cpp:151
-#: src/appearance_ui_visualizer.cpp:173 src/appearance_ui_wallpaper.cpp:78
-#: src/appearance_ui_wallpaper.cpp:85
+#: src/appearance_ui_visualizer.cpp:173 src/appearance_ui_wallpaper.cpp:79
+#: src/appearance_ui_wallpaper.cpp:86
 msgid "Unable to assemble the appearance controls."
 msgstr "לא ניתן ליצור את פקדי המראה."
 
@@ -100,7 +100,7 @@ msgstr "פרופיל סגנון"
 msgid "Theme options"
 msgstr "אפשרויות ערכת נושא"
 
-#: src/appearance_ui.cpp:265 src/main.cpp:708
+#: src/appearance_ui.cpp:265 src/main.cpp:815
 msgid "PlainrootDE Appearance"
 msgstr "המראה של PlainrootDE"
 
@@ -188,7 +188,7 @@ msgstr "עוצמת התגובה"
 msgid "Save wallpaper effects"
 msgstr "שמירת אפקטים של תמונת הרקע"
 
-#: src/appearance_ui.cpp:516 src/appearance_ui_selection.cpp:325
+#: src/appearance_ui.cpp:516 src/appearance_ui_selection.cpp:326
 msgid "Wallpaper settings loaded for this monitor."
 msgstr "הגדרות תמונת הרקע נטענו לצג זה."
 
@@ -212,44 +212,49 @@ msgstr "צג"
 msgid "Desktop options"
 msgstr "אפשרויות שולחן העבודה"
 
-#: src/appearance_ui_selection.cpp:29
+#: src/appearance_ui_selection.cpp:30
 msgid "Wallpaper effect changes are not saved yet."
 msgstr "השינויים באפקטים של תמונת הרקע עדיין לא נשמרו."
 
-#: src/appearance_ui_selection.cpp:44
+#: src/appearance_ui_selection.cpp:45
 msgid "Visualizer preference changes are not saved yet."
 msgstr "השינויים בהעדפות הוויזואלייזר עדיין לא נשמרו."
 
-#: src/appearance_ui_selection.cpp:255
+#: src/appearance_ui_selection.cpp:256
 msgid "Preview loaded; the saved theme uses a different wallpaper."
 msgstr "התצוגה המקדימה נטענה; ערכת הנושא השמורה משתמשת בתמונת רקע אחרת."
 
-#: src/appearance_ui_selection.cpp:265
+#: src/appearance_ui_selection.cpp:266
 msgid "Wallpaper palette ready."
 msgstr "פלטת הצבעים של תמונת הרקע מוכנה."
 
-#: src/appearance_ui_selection.cpp:269
+#: src/appearance_ui_selection.cpp:270
 msgid "Preview ready. Select Wallpaper image to use these colors."
 msgstr "התצוגה המקדימה מוכנה. בחרו תמונת רקע כדי להשתמש בצבעים שלה."
 
-#: src/appearance_ui_selection.cpp:331
+#: src/appearance_ui_selection.cpp:332
 msgid "An image is currently assigned to this monitor."
 msgstr "תמונה משויכת כעת למסך הזה."
 
-#: src/appearance_ui_selection.cpp:335
+#: src/appearance_ui_selection.cpp:336
 #, c-format
 msgid "Solid color currently assigned: %s."
 msgstr "הצבע האחיד שמשויך כעת: %s."
 
-#: src/appearance_ui_selection.cpp:343
+#: src/appearance_ui_selection.cpp:344
 msgid "No wallpaper is assigned; this monitor displays black."
 msgstr "לא משויך טפט למסך הזה; הוא מציג שחור."
 
-#: src/appearance_ui_selection.cpp:492
+#: src/appearance_ui_selection.cpp:514 src/appearance_ui_visualizer.cpp:125
+#, c-format
+msgid "Unavailable monitor: %s"
+msgstr "הצג אינו זמין: %s"
+
+#: src/appearance_ui_selection.cpp:616
 msgid "Apply changes the wallpaper."
 msgstr "ההחלה תשנה את תמונת הרקע."
 
-#: src/appearance_ui_selection.cpp:493
+#: src/appearance_ui_selection.cpp:617
 msgid "Apply keeps the wallpaper."
 msgstr "ההחלה תשאיר את תמונת הרקע הנוכחית."
 
@@ -358,11 +363,6 @@ msgstr "מספר העמודות"
 msgid "Follow the default monitor"
 msgstr "שימוש בצג ברירת המחדל"
 
-#: src/appearance_ui_visualizer.cpp:125
-#, c-format
-msgid "Unavailable monitor: %s"
-msgstr "הצג אינו זמין: %s"
-
 #: src/appearance_ui_visualizer.cpp:156
 msgid "Bars"
 msgstr "עמודות"
@@ -383,11 +383,11 @@ msgstr "גלי ספקטרום"
 msgid "Save visualizer preferences"
 msgstr "שמירת העדפות הוויזואלייזר"
 
-#: src/appearance_ui_visualizer.cpp:183
+#: src/appearance_ui_visualizer.cpp:183 src/main.cpp:606
 msgid "Visualizer preferences loaded."
 msgstr "העדפות הוויזואלייזר נטענו."
 
-#: src/appearance_ui_visualizer.cpp:184 src/main.cpp:449
+#: src/appearance_ui_visualizer.cpp:184 src/main.cpp:490 src/main.cpp:567
 msgid "Visualizer preferences are unavailable."
 msgstr "העדפות הוויזואלייזר אינן זמינות."
 
@@ -395,122 +395,108 @@ msgstr "העדפות הוויזואלייזר אינן זמינות."
 msgid "Visualizer"
 msgstr "ויזואלייזר"
 
-#: src/appearance_ui_wallpaper.cpp:48 src/appearance_ui_wallpaper.cpp:54
-#: src/appearance_ui_wallpaper.cpp:55
+#: src/appearance_ui_wallpaper.cpp:49 src/appearance_ui_wallpaper.cpp:55
+#: src/appearance_ui_wallpaper.cpp:56
 msgid "Wallpaper assignment"
 msgstr "הקצאת טפט"
 
-#: src/appearance_ui_wallpaper.cpp:49
+#: src/appearance_ui_wallpaper.cpp:50
 msgid ""
 "Choose an image, solid color, or black for this monitor. Apply saves only "
 "the wallpaper assignment; the theme preview stays separate."
 msgstr ""
-"בחרו תמונה, צבע אחיד או שחור למסך זה. ההחלה שומרת רק את הקצאת הטפט; "
-"תצוגת הנושא נשארת נפרדת."
-"בחרו תמונה, צבע אחיד או שחור למסך זה. ההחלה שומרת רק את הקצאת הטפט; "
-"תצוגת הנושא נשארת נפרדת."
+"בחרו תמונה, צבע אחיד או שחור למסך זה. ההחלה שומרת רק את הקצאת הטפט; תצוגת "
+"הנושא נשארת נפרדת.בחרו תמונה, צבע אחיד או שחור למסך זה. ההחלה שומרת רק את "
+"הקצאת הטפט; תצוגת הנושא נשארת נפרדת."
 
-#: src/appearance_ui_wallpaper.cpp:60
+#: src/appearance_ui_wallpaper.cpp:61
 msgid "Solid color (#RRGGBB)"
 msgstr "צבע אחיד (#RRGGBB)"
 
-#: src/appearance_ui_wallpaper.cpp:63 src/appearance_ui_wallpaper.cpp:64
+#: src/appearance_ui_wallpaper.cpp:64 src/appearance_ui_wallpaper.cpp:65
 msgid "Use selected image applies the image preview from the Desktop page."
 msgstr "התמונה המקדימה שנבחרה בעמוד שולחן העבודה תשמש כשתבחרו באפשרות המתאימה."
 
-#: src/appearance_ui_wallpaper.cpp:67 src/appearance_ui_wallpaper.cpp:68
-#: src/appearance_ui_wallpaper.cpp:123
+#: src/appearance_ui_wallpaper.cpp:68 src/appearance_ui_wallpaper.cpp:69
+#: src/appearance_ui_wallpaper.cpp:124
 msgid ""
 "Choose an assignment preview; the saved wallpaper stays unchanged until you "
 "apply it."
-msgstr ""
-"יש לבחור הקצאה לתצוגה מקדימה; הטפט השמור יישאר ללא שינוי עד להחלה."
+msgstr "יש לבחור הקצאה לתצוגה מקדימה; הטפט השמור יישאר ללא שינוי עד להחלה."
 
-#: src/appearance_ui_wallpaper.cpp:71 src/appearance_ui_wallpaper.cpp:72
+#: src/appearance_ui_wallpaper.cpp:72 src/appearance_ui_wallpaper.cpp:73
 msgid "Apply wallpaper assignment"
 msgstr "החלת הקצאת הטפט"
 
-#: src/appearance_ui_wallpaper.cpp:93
+#: src/appearance_ui_wallpaper.cpp:94
 msgid "Keep current assignment"
 msgstr "השארת ההקצאה הנוכחית"
 
-#: src/appearance_ui_wallpaper.cpp:94
+#: src/appearance_ui_wallpaper.cpp:95
 msgid "Use the selected image"
 msgstr "שימוש בתמונה שנבחרה"
 
-#: src/appearance_ui_wallpaper.cpp:95
+#: src/appearance_ui_wallpaper.cpp:96
 msgid "Use a solid color"
 msgstr "שימוש בצבע אחיד"
 
-#: src/appearance_ui_wallpaper.cpp:96
+#: src/appearance_ui_wallpaper.cpp:97
 msgid "Clear to black"
 msgstr "ניקוי לשחור"
 
-#: src/appearance_ui_wallpaper.cpp:130
+#: src/appearance_ui_wallpaper.cpp:131
 msgid "The selected image will be assigned when you apply it."
 msgstr "התמונה שנבחרה תשויך לאחר ההחלה."
 
-#: src/appearance_ui_wallpaper.cpp:142
+#: src/appearance_ui_wallpaper.cpp:143
 #, c-format
 msgid "Solid color preview: %s. Apply to save it."
 msgstr "תצוגת צבע מקדימה: %s. יש להחיל כדי לשמור."
 
-#: src/appearance_ui_wallpaper.cpp:146
+#: src/appearance_ui_wallpaper.cpp:147
 msgid "Enter a solid color in #RRGGBB format."
 msgstr "יש להזין צבע אחיד בתבנית #RRGGBB."
 
-#: src/appearance_ui_wallpaper.cpp:152
+#: src/appearance_ui_wallpaper.cpp:153
 msgid "This monitor will show black after you apply the assignment."
 msgstr "המסך יציג שחור לאחר החלת ההקצאה."
 
-#: src/appearance_ui_wallpaper.cpp:157
+#: src/appearance_ui_wallpaper.cpp:158
 msgid "The current wallpaper assignment will be kept."
 msgstr "הקצאת הטפט הנוכחית תישאר ללא שינוי."
 
-#: src/appearance_ui_wallpaper.cpp:174 src/main.cpp:491
+#: src/appearance_ui_wallpaper.cpp:175 src/main.cpp:532
 msgid "Wallpaper settings are unavailable for this monitor."
 msgstr "הגדרות תמונת הרקע אינן זמינות לצג זה."
 
-#: src/appearance_ui_wallpaper.cpp:184 src/appearance_ui_wallpaper.cpp:236
+#: src/appearance_ui_wallpaper.cpp:185 src/appearance_ui_wallpaper.cpp:237
 msgid "Choose a wallpaper assignment."
 msgstr "יש לבחור הקצאת טפט."
 
-#: src/appearance_ui_wallpaper.cpp:200
+#: src/appearance_ui_wallpaper.cpp:201
 msgid "Select a wallpaper image on the Desktop page first."
 msgstr "יש לבחור תחילה תמונת טפט בעמוד שולחן העבודה."
 
-#: src/appearance_ui_wallpaper.cpp:216 src/appearance_ui_wallpaper.cpp:221
+#: src/appearance_ui_wallpaper.cpp:217 src/appearance_ui_wallpaper.cpp:222
 msgid "Enter a valid #RRGGBB color."
 msgstr "יש להזין צבע תקין בתבנית #RRGGBB."
 
-#: src/appearance_ui_wallpaper.cpp:266
+#: src/appearance_ui_wallpaper.cpp:267
 msgid ""
 "Wallpaper assignment saved to settings. The display will update after "
 "wallpaperd reads these settings."
 msgstr ""
-"הקצאת הטפט נשמרה בהגדרות. התצוגה תתעדכן לאחר ש־wallpaperd יקרא את "
+"הקצאת הטפט נשמרה בהגדרות. התצוגה תתעדכן לאחר ש־wallpaperd יקרא את ההגדרות "
+"האלה.הקצאת הטפט נשמרה בהגדרות. התצוגה תתעדכן לאחר ש־wallpaperd יקרא את "
 "ההגדרות האלה."
-"הקצאת הטפט נשמרה בהגדרות. התצוגה תתעדכן לאחר ש־wallpaperd יקרא את "
-"ההגדרות האלה."
 
-#: src/main.cpp:154 src/main.cpp:158
-msgid "Usage: plainroot-appearance [--debug] [FONT_PATH]"
-msgstr "שימוש: plainroot-appearance [--debug] [FONT_PATH]"
+#: src/main.cpp:70 src/main.cpp:72 src/main.cpp:670
+msgid ""
+"Wallpaper settings changed elsewhere. Select this monitor again to reload."
+msgstr ""
+"הגדרות תמונת הרקע השתנו במקום אחר. יש לבחור שוב בצג זה כדי לטעון אותן מחדש."
 
-#: src/main.cpp:286
-#, c-format
-msgid "Display %u"
-msgstr "צג %u"
-
-#: src/main.cpp:455
-msgid "Unable to read the visualizer controls."
-msgstr "לא ניתן לקרוא את פקדי הוויזואלייזר."
-
-#: src/main.cpp:471
-msgid "Visualizer preferences saved. The overlay is not running yet."
-msgstr "העדפות הוויזואלייזר נשמרו. השכבה עדיין אינה פועלת."
-
-#: src/main.cpp:483
+#: src/main.cpp:86 src/main.cpp:524
 msgid ""
 "Visualizer preferences changed elsewhere. Reopen Appearance to load the "
 "latest values."
@@ -518,89 +504,102 @@ msgstr ""
 "העדפות הוויזואלייזר השתנו במקום אחר. יש לפתוח מחדש את המראה כדי לטעון את "
 "הערכים העדכניים."
 
-#: src/main.cpp:484
+#: src/main.cpp:195 src/main.cpp:199
+msgid "Usage: plainroot-appearance [--debug] [FONT_PATH]"
+msgstr "שימוש: plainroot-appearance [--debug] [FONT_PATH]"
+
+#: src/main.cpp:327
+#, c-format
+msgid "Display %u"
+msgstr "צג %u"
+
+#: src/main.cpp:496
+msgid "Unable to read the visualizer controls."
+msgstr "לא ניתן לקרוא את פקדי הוויזואלייזר."
+
+#: src/main.cpp:512
+msgid "Visualizer preferences saved. The overlay is not running yet."
+msgstr "העדפות הוויזואלייזר נשמרו. השכבה עדיין אינה פועלת."
+
+#: src/main.cpp:525
 msgid "Unable to save visualizer preferences; see the log."
 msgstr "לא ניתן לשמור את העדפות הוויזואלייזר; יש לעיין ביומן."
 
-#: src/main.cpp:510 src/main.cpp:526 src/main.cpp:569
+#: src/main.cpp:551 src/main.cpp:633 src/main.cpp:676
 msgid "Unable to load wallpaper settings for this monitor."
 msgstr "לא ניתן לטעון את הגדרות תמונת הרקע לצג זה."
 
-#: src/main.cpp:532 src/main.cpp:575 src/main.cpp:657
+#: src/main.cpp:589 src/main.cpp:603
+msgid "Unable to refresh visualizer preferences; see the log."
+msgstr "לא ניתן לרענן את העדפות מציג השמע; יש לעיין ביומן."
+
+#: src/main.cpp:639 src/main.cpp:682 src/main.cpp:764
 msgid "The selected monitor has no stable output name."
 msgstr "לצג שנבחר אין שם יציאה קבוע."
 
-#: src/main.cpp:550
+#: src/main.cpp:657
 msgid "Wallpaper effects saved."
 msgstr "אפקטים של תמונת הרקע נשמרו."
 
-#: src/main.cpp:563
-msgid ""
-"Wallpaper settings changed elsewhere. Select this monitor again to reload."
-msgstr ""
-"הגדרות תמונת הרקע השתנו במקום אחר. יש לבחור שוב בצג זה כדי לטעון אותן מחדש."
-
-#: src/main.cpp:564
+#: src/main.cpp:671
 msgid "Unable to save wallpaper settings; see the log."
 msgstr "לא ניתן לשמור את הגדרות תמונת הרקע; יש לעיין ביומן."
 
-#: src/main.cpp:586
+#: src/main.cpp:693
 msgid "No wallpaper assignment changes to apply."
 msgstr "אין שינויים בהקצאת הטפט להחלה."
 
-#: src/main.cpp:617
+#: src/main.cpp:724
 msgid ""
 "Wallpaper assignment changed elsewhere. Select this monitor again to reload."
 msgstr ""
 "הקצאת הטפט השתנתה במקום אחר. יש לבחור במסך הזה שוב כדי לטעון את הערכים "
 "העדכניים."
-"הקצאת הטפט השתנתה במקום אחר. יש לבחור במסך הזה שוב כדי לטעון את הערכים "
-"העדכניים."
 
-#: src/main.cpp:618
+#: src/main.cpp:725
 msgid "Unable to save wallpaper assignment; see the log."
 msgstr "לא ניתן לשמור את הקצאת הטפט; יש לעיין ביומן."
 
-#: src/main.cpp:625
+#: src/main.cpp:732
 msgid "Choose a wallpaper matching the selected theme before applying."
 msgstr "בחרו טפט התואם לערכת הנושא שנבחרה לפני ההחלה."
 
-#: src/main.cpp:631
+#: src/main.cpp:738
 msgid "No monitor is available."
 msgstr "אין צג זמין."
 
-#: src/main.cpp:645
+#: src/main.cpp:752
 msgid "Appearance applied."
 msgstr "המראה הוחל."
 
-#: src/main.cpp:646
+#: src/main.cpp:753
 msgid "Apply failed; see the log."
 msgstr "ההחלה נכשלה; יש לעיין ביומן."
 
-#: src/main.cpp:668
+#: src/main.cpp:775
 msgid "settings service is unavailable"
 msgstr "שירות ההגדרות אינו זמין."
 
-#: src/main.cpp:671
+#: src/main.cpp:778
 #, c-format
 msgid "Unable to save default monitor: %s"
 msgstr "לא ניתן לשמור את צג ברירת המחדל: %s"
 
-#: src/main.cpp:687
+#: src/main.cpp:794
 #, c-format
 msgid "Default monitor and palette source saved: %s"
 msgstr "צג ברירת המחדל ומקור פלטת הצבעים נשמרו: %s"
 
-#: src/main.cpp:691
+#: src/main.cpp:798
 msgid "Default monitor saved, but its assigned wallpaper could not be loaded."
 msgstr "צג ברירת המחדל נשמר, אך לא ניתן לטעון את תמונת הרקע שהוקצתה לו."
 
-#: src/main.cpp:695
+#: src/main.cpp:802
 msgid ""
 "Default monitor saved; it has no assigned wallpaper. Choose a palette image."
 msgstr "צג ברירת המחדל נשמר ללא תמונת רקע משויכת. יש לבחור תמונה לפלטת הצבעים."
 
-#: src/main.cpp:698
+#: src/main.cpp:805
 msgid "Default monitor saved, but its wallpaper assignment could not be read."
 msgstr "צג ברירת המחדל נשמר, אך לא ניתן לקרוא את שיוך תמונת הרקע שלו."
 

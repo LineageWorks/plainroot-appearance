@@ -5,6 +5,7 @@
 
 #include <cmath>
 #include <filesystem>
+#include <iterator>
 #include <string>
 
 namespace plainroot::appearance {
@@ -39,7 +40,7 @@ void AppearanceUi::save_wallpaper_state_clicked(void* user_data,
 void AppearanceUi::visualizer_state_edited(void* user_data,
                                             plainroot_ui_widget*) {
   auto* owner = static_cast<AppearanceUi*>(user_data);
-  if (owner != nullptr)
+  if (owner != nullptr && !owner->loading_visualizer_state_)
     owner->set_visualizer_state_status(
         tr("Visualizer preference changes are not saved yet."));
 }
@@ -455,7 +456,130 @@ bool AppearanceUi::visualizer_preferences_for_save(
   return true;
 }
 
-void AppearanceUi::mark_visualizer_preferences_saved(uint64_t revision) {
+bool AppearanceUi::visualizer_preferences_have_unapplied_changes() const {
+  if (!visualizer_preferences_.available) return false;
+  VisualizerPreferences current{};
+  if (!visualizer_preferences_for_save(&current)) return true;
+  const auto& saved = visualizer_preferences_;
+  return current.state.enabled != saved.state.enabled ||
+         current.state.source_kind != saved.state.source_kind ||
+         current.state.view != saved.state.view ||
+         current.state.bar_count != saved.state.bar_count ||
+         std::abs(current.state.gain - saved.state.gain) > 0.000001 ||
+         current.output_name != saved.output_name ||
+         current.source_node_name != saved.source_node_name ||
+         current.accent_color != saved.accent_color;
+}
+
+bool AppearanceUi::set_visualizer_preferences(
+    const VisualizerPreferences& preferences, bool update_controls,
+    std::string* error) {
+  if (error != nullptr) error->clear();
+  const auto fail = [error](const char* message) {
+    if (error != nullptr) *error = message;
+    return false;
+  };
+  if (!preferences.available)
+    return fail("visualizer preferences are unavailable");
+  if (!update_controls) {
+    visualizer_preferences_ = preferences;
+    return true;
+  }
+  if (visualizer_enabled_switch_ == nullptr ||
+      visualizer_output_dropdown_ == nullptr ||
+      visualizer_source_dropdown_ == nullptr ||
+      visualizer_view_dropdown_ == nullptr || visualizer_gain_slider_ == nullptr ||
+      visualizer_accent_field_ == nullptr ||
+      visualizer_bar_count_stepper_ == nullptr)
+    return fail("visualizer controls are unavailable");
+
+  loading_visualizer_state_ = true;
+  const auto finish = [this](bool success) {
+    loading_visualizer_state_ = false;
+    return success;
+  };
+
+  auto output = std::find(visualizer_output_names_.begin(),
+                          visualizer_output_names_.end(),
+                          preferences.output_name);
+  if (output == visualizer_output_names_.end()) {
+    const auto value = static_cast<int32_t>(visualizer_output_names_.size());
+    visualizer_output_names_.push_back(preferences.output_name);
+    const auto known_output = std::find_if(
+        outputs_.begin(), outputs_.end(), [&preferences](const auto& candidate) {
+          return candidate.stable_name == preferences.output_name;
+        });
+    const auto label = known_output != outputs_.end()
+        ? known_output->label
+        : format(trf("Unavailable monitor: %s"),
+                 preferences.output_name.c_str());
+    auto* option = plainroot_ui_list_box_option_create_v1(
+        context_, label.c_str(), static_cast<uint32_t>(label.size()), value,
+        0.0F);
+    if (!append(visualizer_output_dropdown_, option, error))
+      return finish(false);
+    output = std::prev(visualizer_output_names_.end());
+  }
+  const auto output_index = static_cast<int32_t>(
+      std::distance(visualizer_output_names_.begin(), output));
+
+  auto source = std::find_if(
+      visualizer_source_choices_.begin(), visualizer_source_choices_.end(),
+      [&preferences](const auto& candidate) {
+        return candidate.kind == preferences.state.source_kind &&
+               candidate.node_name == preferences.source_node_name;
+      });
+  if (source == visualizer_source_choices_.end()) {
+    const auto value = static_cast<int32_t>(visualizer_source_choices_.size());
+    const auto& name = preferences.source_node_name.empty()
+                           ? tr("Default output monitor")
+                           : preferences.source_node_name;
+    const auto label = format(trf("Unavailable audio source: %s"),
+                              name.c_str());
+    auto* option = plainroot_ui_list_box_option_create_v1(
+        context_, label.c_str(), static_cast<uint32_t>(label.size()), value,
+        0.0F);
+    if (!append(visualizer_source_dropdown_, option, error))
+      return finish(false);
+    visualizer_source_choices_.push_back(
+        {preferences.state.source_kind, preferences.source_node_name, label});
+    source = std::prev(visualizer_source_choices_.end());
+  }
+  const auto source_index = static_cast<int32_t>(
+      std::distance(visualizer_source_choices_.begin(), source));
+
+  if (plainroot_ui_switch_set_checked_v1(
+          visualizer_enabled_switch_, preferences.state.enabled) !=
+          PLAINROOT_UI_RESULT_OK ||
+      plainroot_ui_dropdown_set_value_v1(visualizer_output_dropdown_,
+                                         output_index) !=
+          PLAINROOT_UI_RESULT_OK ||
+      plainroot_ui_dropdown_set_value_v1(visualizer_source_dropdown_,
+                                         source_index) !=
+          PLAINROOT_UI_RESULT_OK ||
+      plainroot_ui_dropdown_set_value_v1(
+          visualizer_view_dropdown_,
+          static_cast<int32_t>(preferences.state.view)) !=
+          PLAINROOT_UI_RESULT_OK ||
+      plainroot_ui_slider_set_value_v1(visualizer_gain_slider_,
+                                       preferences.state.gain) !=
+          PLAINROOT_UI_RESULT_OK ||
+      plainroot_ui_number_stepper_set_value_v1(
+          visualizer_bar_count_stepper_, preferences.state.bar_count) !=
+          PLAINROOT_UI_RESULT_OK ||
+      plainroot_ui_widget_set_text_v1(
+          visualizer_accent_field_, preferences.accent_color.c_str(),
+          static_cast<uint32_t>(preferences.accent_color.size())) !=
+          PLAINROOT_UI_RESULT_OK)
+    return finish(fail("unable to refresh visualizer controls"));
+
+  visualizer_preferences_ = preferences;
+  return finish(true);
+}
+
+void AppearanceUi::mark_visualizer_preferences_saved(
+    const VisualizerPreferences& preferences, uint64_t revision) {
+  visualizer_preferences_ = preferences;
   visualizer_preferences_.state.revision = revision;
   visualizer_preferences_.available = true;
 }
