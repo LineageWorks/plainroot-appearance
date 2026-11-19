@@ -133,6 +133,7 @@ executable(
     'src/appearance_apply.cpp',
     'src/appearance_ui.cpp',
     'src/appearance_ui_selection.cpp',
+    'src/appearance_ui_wallpaper.cpp',
     'src/appearance_ui_contrast.cpp',
     'src/appearance_ui_visualizer.cpp',
     'src/theme_model.cpp',

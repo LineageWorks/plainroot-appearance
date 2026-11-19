@@ -46,11 +46,17 @@ not yet refresh after monitor hotplug. Generated theme identity remains
 independent of its selected output. Future multi-monitor palette sampling
 will keep the default monitor as its strongest influence.
 
-The Display page stores per-output audio-reactive wallpaper settings through
-the typed settings client. The Visualizer page stores session-wide overlay
-preferences, including source, output, view, gain, accent color, and bar count.
-Those preferences are saved for the separately managed visualizer; the page
-does not start or render the overlay.
+The Display page previews and saves per-output wallpaper assignments through
+the typed settings client: a selected image, a solid `#RRGGBB` color, or clear
+to black. Applying an assignment saves only that assignment; it does not apply
+the theme preview. The same page stores per-output audio-reactive wallpaper
+settings. Wallpaperd has not yet switched to reading these typed assignments,
+so saving one may not update the rendered background yet.
+
+The Visualizer page stores session-wide overlay preferences, including source,
+output, view, gain, accent color, and bar count. Those preferences are saved
+for the separately managed visualizer; the page does not start or render the
+overlay.
 
 The same wallpaper catalog is available through the versioned operations C
 API, the standalone `plainroot-appearance wallpapers` command, and

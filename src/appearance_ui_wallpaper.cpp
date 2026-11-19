@@ -1,0 +1,277 @@
+#include "appearance_ui.hpp"
+
+#include <cctype>
+#include <filesystem>
+#include <string_view>
+
+#include "i18n.hpp"
+
+namespace plainroot::appearance {
+namespace {
+
+enum class AssignmentChoice : int32_t {
+  keep = 0,
+  selected_image = 1,
+  solid_color = 2,
+  clear = 3,
+};
+
+uint32_t length(const char* value) {
+  return static_cast<uint32_t>(std::string_view(value).size());
+}
+
+void set_error(std::string* error, const char* message) {
+  if (error != nullptr) *error = message;
+}
+
+bool valid_solid_color(std::string_view value) {
+  if (value.size() != 7 || value.front() != '#') return false;
+  for (const unsigned char character : value.substr(1))
+    if (!std::isxdigit(character)) return false;
+  return true;
+}
+
+}  // namespace
+
+bool AppearanceUi::build_wallpaper_assignment_controls(
+    plainroot_ui_widget* parent, std::string* error) {
+  if (outputs_.empty()) return true;
+
+  auto* card =
+      plainroot_ui_card_create_v1(context_, PLAINROOT_UI_CARD_FILLED, 0.0F);
+  auto* content =
+      plainroot_ui_box_create_v1(context_, PLAINROOT_UI_AXIS_VERTICAL, 8.0F,
+                                 0.0F);
+  if (card == nullptr || content == nullptr ||
+      !append(parent, card, error) || !append(card, content, error) ||
+      !add_heading(
+          content, tr("Wallpaper assignment"),
+          tr("Choose an image, solid color, or black for this monitor. Apply saves only the wallpaper assignment; the theme preview stays separate."),
+          error))
+    return false;
+
+  wallpaper_assignment_dropdown_ = plainroot_ui_dropdown_create_v1(
+      context_, tr("Wallpaper assignment"),
+      length(tr("Wallpaper assignment")), 0.0F,
+      wallpaper_assignment_edited, this);
+  wallpaper_assignment_color_field_ = plainroot_ui_text_field_create_v1(
+      context_, wallpaper_state_solid_color_.c_str(),
+      static_cast<uint32_t>(wallpaper_state_solid_color_.size()),
+      tr("Solid color (#RRGGBB)"), length(tr("Solid color (#RRGGBB)")), 7,
+      0.0F, wallpaper_assignment_edited, this);
+  auto* image_hint = plainroot_ui_label_create_v1(
+      context_, tr("Use selected image applies the image preview from the Desktop page."),
+      length(tr("Use selected image applies the image preview from the Desktop page.")),
+      PLAINROOT_UI_COLOR_ON_SURFACE_VARIANT_V3, 0.0F);
+  wallpaper_assignment_status_ = plainroot_ui_label_create_v1(
+      context_, tr("Choose an assignment preview; the saved wallpaper stays unchanged until you apply it."),
+      length(tr("Choose an assignment preview; the saved wallpaper stays unchanged until you apply it.")),
+      PLAINROOT_UI_COLOR_ON_SURFACE_VARIANT_V3, 0.0F);
+  wallpaper_assignment_apply_button_ = plainroot_ui_button_create_v1(
+      context_, tr("Apply wallpaper assignment"),
+      length(tr("Apply wallpaper assignment")), 0.0F,
+      apply_wallpaper_assignment_clicked, this);
+  if (wallpaper_assignment_dropdown_ == nullptr ||
+      wallpaper_assignment_color_field_ == nullptr || image_hint == nullptr ||
+      wallpaper_assignment_status_ == nullptr ||
+      wallpaper_assignment_apply_button_ == nullptr) {
+    set_error(error, tr("Unable to assemble the appearance controls."));
+    return false;
+  }
+
+  if (plainroot_ui_button_set_style_v1(
+          wallpaper_assignment_apply_button_,
+          PLAINROOT_UI_BUTTON_STYLE_FILLED) != PLAINROOT_UI_RESULT_OK) {
+    set_error(error, tr("Unable to assemble the appearance controls."));
+    return false;
+  }
+  const auto add_option = [&](AssignmentChoice value, const char* label) {
+    auto* option = plainroot_ui_list_box_option_create_v1(
+        context_, label, length(label), static_cast<int32_t>(value), 0.0F);
+    return append(wallpaper_assignment_dropdown_, option, error);
+  };
+  if (!add_option(AssignmentChoice::keep, tr("Keep current assignment")) ||
+      !add_option(AssignmentChoice::selected_image, tr("Use the selected image")) ||
+      !add_option(AssignmentChoice::solid_color, tr("Use a solid color")) ||
+      !add_option(AssignmentChoice::clear, tr("Clear to black")) ||
+      plainroot_ui_dropdown_set_value_v1(
+          wallpaper_assignment_dropdown_,
+          static_cast<int32_t>(AssignmentChoice::keep)) !=
+          PLAINROOT_UI_RESULT_OK ||
+      !append(content, wallpaper_assignment_dropdown_, error) ||
+      !append(content, wallpaper_assignment_color_field_, error) ||
+      !append(content, image_hint, error) ||
+      !append(content, wallpaper_assignment_status_, error) ||
+      !append(content, wallpaper_assignment_apply_button_, error))
+    return false;
+  return true;
+}
+
+void AppearanceUi::wallpaper_assignment_edited(void* user_data,
+                                                plainroot_ui_widget*) {
+  auto* owner = static_cast<AppearanceUi*>(user_data);
+  if (owner == nullptr || owner->loading_wallpaper_state_) return;
+
+  int32_t choice = 0;
+  uint32_t has_choice = 0;
+  if (owner->wallpaper_assignment_dropdown_ == nullptr ||
+      plainroot_ui_dropdown_get_value_v1(
+          owner->wallpaper_assignment_dropdown_, &choice, &has_choice) !=
+          PLAINROOT_UI_RESULT_OK ||
+      has_choice == 0) {
+    owner->set_wallpaper_assignment_status(
+        tr("Choose an assignment preview; the saved wallpaper stays unchanged until you apply it."));
+    return;
+  }
+
+  switch (static_cast<AssignmentChoice>(choice)) {
+    case AssignmentChoice::selected_image:
+      owner->set_wallpaper_assignment_status(
+          tr("The selected image will be assigned when you apply it."));
+      break;
+    case AssignmentChoice::solid_color: {
+      const char* color = nullptr;
+      uint32_t color_length = 0;
+      if (owner->wallpaper_assignment_color_field_ != nullptr &&
+          plainroot_ui_text_field_get_text_v1(
+              owner->wallpaper_assignment_color_field_, &color,
+              &color_length) == PLAINROOT_UI_RESULT_OK &&
+          color != nullptr && color_length > 0) {
+        const std::string value(color, color_length);
+        const auto status = format(
+            trf("Solid color preview: %s. Apply to save it."), value.c_str());
+        owner->set_wallpaper_assignment_status(status);
+      } else {
+        owner->set_wallpaper_assignment_status(
+            tr("Enter a solid color in #RRGGBB format."));
+      }
+      break;
+    }
+    case AssignmentChoice::clear:
+      owner->set_wallpaper_assignment_status(
+          tr("This monitor will show black after you apply the assignment."));
+      break;
+    case AssignmentChoice::keep:
+    default:
+      owner->set_wallpaper_assignment_status(
+          tr("The current wallpaper assignment will be kept."));
+      break;
+  }
+}
+
+void AppearanceUi::apply_wallpaper_assignment_clicked(
+    void* user_data, plainroot_ui_widget*) {
+  auto* owner = static_cast<AppearanceUi*>(user_data);
+  if (owner != nullptr && owner->wallpaper_assignment_apply_request_)
+    owner->wallpaper_assignment_apply_request_();
+}
+
+bool AppearanceUi::wallpaper_assignment_for_apply(
+    WallpaperAssignmentPreview* preview, std::string* error) const {
+  if (preview == nullptr || !wallpaper_state_ready_ ||
+      wallpaper_assignment_dropdown_ == nullptr ||
+      wallpaper_assignment_color_field_ == nullptr) {
+    set_error(error, tr("Wallpaper settings are unavailable for this monitor."));
+    return false;
+  }
+
+  int32_t choice = 0;
+  uint32_t has_choice = 0;
+  if (plainroot_ui_dropdown_get_value_v1(wallpaper_assignment_dropdown_,
+                                         &choice, &has_choice) !=
+          PLAINROOT_UI_RESULT_OK ||
+      has_choice == 0) {
+    set_error(error, tr("Choose a wallpaper assignment."));
+    return false;
+  }
+
+  WallpaperAssignmentPreview updated{};
+  updated.assignment_kind = wallpaper_state_.assignment_kind;
+  updated.image_path = wallpaper_state_image_path_;
+  updated.solid_color = wallpaper_state_solid_color_;
+  switch (static_cast<AssignmentChoice>(choice)) {
+    case AssignmentChoice::keep:
+      updated.changed = false;
+      break;
+    case AssignmentChoice::selected_image: {
+      const auto* source = wallpaper(selected_wallpaper_);
+      if (source == nullptr || source->path.empty() ||
+          !source->path.is_absolute()) {
+        set_error(error, tr("Select a wallpaper image on the Desktop page first."));
+        return false;
+      }
+      updated.changed = true;
+      updated.assignment_kind = PLAINROOT_SETTINGS_WALLPAPER_IMAGE;
+      updated.image_path = source->path.string();
+      updated.solid_color.clear();
+      break;
+    }
+    case AssignmentChoice::solid_color: {
+      const char* color = nullptr;
+      uint32_t color_length = 0;
+      if (plainroot_ui_text_field_get_text_v1(wallpaper_assignment_color_field_,
+                                              &color, &color_length) !=
+              PLAINROOT_UI_RESULT_OK ||
+          color == nullptr) {
+        set_error(error, tr("Enter a valid #RRGGBB color."));
+        return false;
+      }
+      updated.solid_color.assign(color, color_length);
+      if (!valid_solid_color(updated.solid_color)) {
+        set_error(error, tr("Enter a valid #RRGGBB color."));
+        return false;
+      }
+      updated.changed = true;
+      updated.assignment_kind = PLAINROOT_SETTINGS_WALLPAPER_SOLID;
+      updated.image_path.clear();
+      break;
+    }
+    case AssignmentChoice::clear:
+      updated.changed = true;
+      updated.assignment_kind = PLAINROOT_SETTINGS_WALLPAPER_NONE;
+      updated.image_path.clear();
+      updated.solid_color.clear();
+      break;
+    default:
+      set_error(error, tr("Choose a wallpaper assignment."));
+      return false;
+  }
+  *preview = std::move(updated);
+  return true;
+}
+
+void AppearanceUi::mark_wallpaper_assignment_saved(
+    const plainroot_settings_wallpaper_state_v1& state,
+    std::string image_path, std::string solid_color) {
+  loading_wallpaper_state_ = true;
+  wallpaper_state_ = state;
+  wallpaper_state_image_path_ = std::move(image_path);
+  wallpaper_state_solid_color_ = std::move(solid_color);
+  wallpaper_state_ready_ = true;
+  if (wallpaper_assignment_dropdown_ != nullptr)
+    (void)plainroot_ui_dropdown_set_value_v1(
+        wallpaper_assignment_dropdown_,
+        static_cast<int32_t>(AssignmentChoice::keep));
+  if (wallpaper_assignment_color_field_ != nullptr) {
+    const std::string color =
+        state.assignment_kind == PLAINROOT_SETTINGS_WALLPAPER_SOLID
+            ? wallpaper_state_solid_color_
+            : std::string{};
+    (void)plainroot_ui_widget_set_text_v1(
+        wallpaper_assignment_color_field_, color.c_str(),
+        static_cast<uint32_t>(color.size()));
+  }
+  loading_wallpaper_state_ = false;
+  set_wallpaper_assignment_status(
+      tr("Wallpaper assignment saved to settings. The display will update after wallpaperd reads these settings."));
+}
+
+void AppearanceUi::set_wallpaper_assignment_status(
+    const std::string& message) {
+  if (wallpaper_assignment_status_ == nullptr) return;
+  (void)plainroot_ui_widget_set_text_v1(
+      wallpaper_assignment_status_, message.c_str(),
+      static_cast<uint32_t>(message.size()));
+}
+
+}  // namespace plainroot::appearance

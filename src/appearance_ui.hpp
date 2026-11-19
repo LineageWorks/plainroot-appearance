@@ -47,6 +47,13 @@ struct VisualizerPreferences {
   bool available = false;
 };
 
+struct WallpaperAssignmentPreview {
+  bool changed = false;
+  uint32_t assignment_kind = PLAINROOT_SETTINGS_WALLPAPER_NONE;
+  std::string image_path;
+  std::string solid_color;
+};
+
 class AppearanceUi final {
  public:
   AppearanceUi() = default;
@@ -95,12 +102,23 @@ class AppearanceUi final {
   void set_wallpaper_state_save_request(std::function<void()> request) {
     wallpaper_state_save_request_ = std::move(request);
   }
+  void set_wallpaper_assignment_apply_request(std::function<void()> request) {
+    wallpaper_assignment_apply_request_ = std::move(request);
+  }
   void set_wallpaper_state(
       const plainroot_settings_wallpaper_state_v1& state,
       std::string image_path, std::string solid_color,
       bool update_controls = true);
   void set_wallpaper_state_unavailable(const std::string& message);
   plainroot_settings_wallpaper_state_v1 wallpaper_state_for_save() const;
+  plainroot_settings_wallpaper_state_v1 wallpaper_state_snapshot() const {
+    return wallpaper_state_;
+  }
+  bool wallpaper_assignment_for_apply(WallpaperAssignmentPreview* preview,
+                                      std::string* error) const;
+  void mark_wallpaper_assignment_saved(
+      const plainroot_settings_wallpaper_state_v1& state,
+      std::string image_path, std::string solid_color);
   bool wallpaper_state_ready() const noexcept {
     return wallpaper_state_ready_;
   }
@@ -111,6 +129,7 @@ class AppearanceUi final {
     return wallpaper_state_solid_color_;
   }
   void set_wallpaper_state_status(const std::string& message);
+  void set_wallpaper_assignment_status(const std::string& message);
   void set_visualizer_state_status(const std::string& message);
   bool visualizer_preferences_for_save(
       VisualizerPreferences* preferences) const;
@@ -178,11 +197,17 @@ class AppearanceUi final {
                                      plainroot_ui_widget* widget);
   static void save_wallpaper_state_clicked(void* user_data,
                                            plainroot_ui_widget* button);
+  static void wallpaper_assignment_edited(void* user_data,
+                                          plainroot_ui_widget* widget);
+  static void apply_wallpaper_assignment_clicked(
+      void* user_data, plainroot_ui_widget* button);
   static void visualizer_state_edited(void* user_data,
                                       plainroot_ui_widget* widget);
   static void save_visualizer_state_clicked(void* user_data,
                                             plainroot_ui_widget* button);
   bool build(std::string* error);
+  bool build_wallpaper_assignment_controls(plainroot_ui_widget* parent,
+                                          std::string* error);
   bool build_visualizer_page(std::string* error);
   bool append(plainroot_ui_widget* parent, plainroot_ui_widget* child,
               std::string* error);
@@ -213,6 +238,7 @@ class AppearanceUi final {
   std::function<void()> default_output_request_;
   std::function<void(const std::string&)> wallpaper_state_request_;
   std::function<void()> wallpaper_state_save_request_;
+  std::function<void()> wallpaper_assignment_apply_request_;
   std::function<void()> visualizer_state_save_request_;
   plainroot_ui_context* context_ = nullptr;
   plainroot_toolkit_navigation_host* navigation_host_ = nullptr;
@@ -226,6 +252,10 @@ class AppearanceUi final {
   plainroot_ui_widget* wallpaper_reactive_switch_ = nullptr;
   plainroot_ui_widget* wallpaper_gain_slider_ = nullptr;
   plainroot_ui_widget* wallpaper_state_status_ = nullptr;
+  plainroot_ui_widget* wallpaper_assignment_dropdown_ = nullptr;
+  plainroot_ui_widget* wallpaper_assignment_color_field_ = nullptr;
+  plainroot_ui_widget* wallpaper_assignment_status_ = nullptr;
+  plainroot_ui_widget* wallpaper_assignment_apply_button_ = nullptr;
   plainroot_ui_widget* visualizer_enabled_switch_ = nullptr;
   plainroot_ui_widget* visualizer_output_dropdown_ = nullptr;
   plainroot_ui_widget* visualizer_source_dropdown_ = nullptr;

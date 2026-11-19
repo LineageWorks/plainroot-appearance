@@ -546,7 +546,7 @@ int main(int argc, char** argv) {
       auto updated = state;
       updated.revision = new_revision;
       ui.set_wallpaper_state(updated, ui.wallpaper_state_image_path(),
-                             ui.wallpaper_state_solid_color());
+                             ui.wallpaper_state_solid_color(), false);
       ui.set_wallpaper_state_status(tr("Wallpaper effects saved."));
       log(PLAINROOT_LOG_LEVEL_INFO, "wallpaper",
           "saved audio-reactive wallpaper settings for " +
@@ -562,6 +562,60 @@ int main(int argc, char** argv) {
         result == PLAINROOT_SETTINGS_RESULT_CONFLICT
             ? tr("Wallpaper settings changed elsewhere. Select this monitor again to reload.")
             : tr("Unable to save wallpaper settings; see the log."));
+  });
+  ui.set_wallpaper_assignment_apply_request([&ui, settings_client] {
+    if (!ui.wallpaper_state_ready()) {
+      ui.set_wallpaper_assignment_status(
+          tr("Unable to load wallpaper settings for this monitor."));
+      return;
+    }
+    const auto* target = ui.selected_output();
+    if (target == nullptr || target->stable_name.empty()) {
+      ui.set_wallpaper_assignment_status(
+          tr("The selected monitor has no stable output name."));
+      return;
+    }
+    plainroot::appearance::WallpaperAssignmentPreview preview{};
+    std::string validation_error;
+    if (!ui.wallpaper_assignment_for_apply(&preview, &validation_error)) {
+      ui.set_wallpaper_assignment_status(validation_error);
+      return;
+    }
+    if (!preview.changed) {
+      ui.set_wallpaper_assignment_status(
+          tr("No wallpaper assignment changes to apply."));
+      return;
+    }
+
+    auto state = ui.wallpaper_state_snapshot();
+    state.assignment_kind = preview.assignment_kind;
+    uint64_t new_revision = 0;
+    std::array<char, 512> settings_error{};
+    const auto result = settings_client == nullptr
+        ? PLAINROOT_SETTINGS_RESULT_SERVICE_UNAVAILABLE
+        : plainroot_settings_client_apply_wallpaper_state_v1(
+              settings_client, target->stable_name.c_str(), &state,
+              preview.image_path.c_str(), preview.solid_color.c_str(),
+              &new_revision, settings_error.data(), settings_error.size());
+    if (result == PLAINROOT_SETTINGS_RESULT_OK) {
+      state.revision = new_revision;
+      ui.mark_wallpaper_assignment_saved(
+          state, std::move(preview.image_path),
+          std::move(preview.solid_color));
+      log(PLAINROOT_LOG_LEVEL_INFO, "wallpaper",
+          "saved wallpaper assignment for " + target->stable_name);
+      return;
+    }
+
+    log(PLAINROOT_LOG_LEVEL_WARN, "wallpaper",
+        "unable to save wallpaper assignment" +
+            (settings_error[0] == '\0'
+                 ? std::string{}
+                 : ": " + std::string(settings_error.data())));
+    ui.set_wallpaper_assignment_status(
+        result == PLAINROOT_SETTINGS_RESULT_CONFLICT
+            ? tr("Wallpaper assignment changed elsewhere. Select this monitor again to reload.")
+            : tr("Unable to save wallpaper assignment; see the log."));
   });
   ui.set_apply_request([&ui, &load_wallpaper_state] {
     if (ui.selection().source ==

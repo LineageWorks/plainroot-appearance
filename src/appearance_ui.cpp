@@ -494,6 +494,9 @@ bool AppearanceUi::build(std::string* error) {
     return false;
   }
 
+  if (!build_wallpaper_assignment_controls(display_page_content, error))
+    return false;
+
   if (!outputs_.empty()) {
     auto* effects_card = make_card(context_, PLAINROOT_UI_CARD_FILLED);
     auto* effects_content = make_card_content(context_);

@@ -298,16 +298,59 @@ void AppearanceUi::set_wallpaper_state(
   if (update_controls && wallpaper_gain_slider_ != nullptr)
     (void)plainroot_ui_slider_set_value_v1(wallpaper_gain_slider_,
                                            state.audio_gain);
+  if (update_controls && wallpaper_assignment_dropdown_ != nullptr)
+    (void)plainroot_ui_dropdown_set_value_v1(wallpaper_assignment_dropdown_, 0);
+  if (update_controls && wallpaper_assignment_color_field_ != nullptr) {
+    const std::string color =
+        state.assignment_kind == PLAINROOT_SETTINGS_WALLPAPER_SOLID
+            ? wallpaper_state_solid_color_
+            : std::string{};
+    (void)plainroot_ui_widget_set_text_v1(
+        wallpaper_assignment_color_field_, color.c_str(),
+        static_cast<uint32_t>(color.size()));
+  }
   loading_wallpaper_state_ = false;
-  if (update_controls)
+  bool show_current_assignment = update_controls;
+  if (!show_current_assignment && wallpaper_assignment_dropdown_ != nullptr) {
+    int32_t choice = -1;
+    uint32_t has_choice = 0;
+    show_current_assignment =
+        plainroot_ui_dropdown_get_value_v1(wallpaper_assignment_dropdown_,
+                                           &choice, &has_choice) ==
+            PLAINROOT_UI_RESULT_OK &&
+        has_choice != 0 && choice == 0;
+  }
+  if (update_controls) {
     set_wallpaper_state_status(
         tr("Wallpaper settings loaded for this monitor."));
+  }
+  if (show_current_assignment) {
+    switch (state.assignment_kind) {
+      case PLAINROOT_SETTINGS_WALLPAPER_IMAGE:
+        set_wallpaper_assignment_status(
+            tr("An image is currently assigned to this monitor."));
+        break;
+      case PLAINROOT_SETTINGS_WALLPAPER_SOLID: {
+        const auto message = format(
+            trf("Solid color currently assigned: %s."),
+            wallpaper_state_solid_color_.c_str());
+        set_wallpaper_assignment_status(message);
+        break;
+      }
+      case PLAINROOT_SETTINGS_WALLPAPER_NONE:
+      default:
+        set_wallpaper_assignment_status(
+            tr("No wallpaper is assigned; this monitor displays black."));
+        break;
+    }
+  }
 }
 
 void AppearanceUi::set_wallpaper_state_unavailable(
     const std::string& message) {
   wallpaper_state_ready_ = false;
   set_wallpaper_state_status(message);
+  set_wallpaper_assignment_status(message);
 }
 
 plainroot_settings_wallpaper_state_v1
