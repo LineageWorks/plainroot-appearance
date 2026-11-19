@@ -368,7 +368,87 @@ int main(int argc, char** argv) {
     return 1;
   }
   plainroot::appearance::WallpaperLoader wallpaper_loader(application, &ui);
-  ui.set_apply_request([&ui] {
+  const auto load_wallpaper_state =
+      [&ui, settings_client](const std::string& output_name,
+                             bool update_controls = true) {
+        if (settings_client == nullptr || output_name.empty()) {
+          ui.set_wallpaper_state_unavailable(
+              tr("Wallpaper settings are unavailable for this monitor."));
+          return;
+        }
+        plainroot_settings_wallpaper_state_v1 state{};
+        state.struct_size = sizeof(state);
+        std::array<char, 4096> image_path{};
+        std::array<char, 64> solid_color{};
+        std::array<char, 512> settings_error{};
+        const auto result = plainroot_settings_client_get_wallpaper_state_v1(
+            settings_client, output_name.c_str(), &state, image_path.data(),
+            image_path.size(), solid_color.data(), solid_color.size(),
+            settings_error.data(), settings_error.size());
+        if (result != PLAINROOT_SETTINGS_RESULT_OK) {
+          log(PLAINROOT_LOG_LEVEL_WARN, "wallpaper",
+              "unable to read typed wallpaper settings for " + output_name +
+                  (settings_error[0] == '\0'
+                       ? std::string{}
+                       : ": " + std::string(settings_error.data())));
+          ui.set_wallpaper_state_unavailable(
+              tr("Unable to load wallpaper settings for this monitor."));
+          return;
+        }
+        ui.set_wallpaper_state(state, image_path.data(), solid_color.data(),
+                               update_controls);
+      };
+  ui.set_wallpaper_state_request(
+      [&load_wallpaper_state](const std::string& output_name) {
+        load_wallpaper_state(output_name);
+      });
+  if (const auto* target = ui.selected_output(); target != nullptr)
+    load_wallpaper_state(target->stable_name);
+
+  ui.set_wallpaper_state_save_request([&ui, settings_client] {
+    if (!ui.wallpaper_state_ready()) {
+      ui.set_wallpaper_state_status(
+          tr("Unable to load wallpaper settings for this monitor."));
+      return;
+    }
+    const auto* target = ui.selected_output();
+    if (target == nullptr || target->stable_name.empty()) {
+      ui.set_wallpaper_state_status(
+          tr("The selected monitor has no stable output name."));
+      return;
+    }
+    const auto state = ui.wallpaper_state_for_save();
+    uint64_t new_revision = 0;
+    std::array<char, 512> settings_error{};
+    const auto result = settings_client == nullptr
+        ? PLAINROOT_SETTINGS_RESULT_SERVICE_UNAVAILABLE
+        : plainroot_settings_client_apply_wallpaper_state_v1(
+              settings_client, target->stable_name.c_str(), &state,
+              ui.wallpaper_state_image_path().c_str(),
+              ui.wallpaper_state_solid_color().c_str(), &new_revision,
+              settings_error.data(), settings_error.size());
+    if (result == PLAINROOT_SETTINGS_RESULT_OK) {
+      auto updated = state;
+      updated.revision = new_revision;
+      ui.set_wallpaper_state(updated, ui.wallpaper_state_image_path(),
+                             ui.wallpaper_state_solid_color());
+      ui.set_wallpaper_state_status(tr("Wallpaper effects saved."));
+      log(PLAINROOT_LOG_LEVEL_INFO, "wallpaper",
+          "saved audio-reactive wallpaper settings for " +
+              target->stable_name);
+      return;
+    }
+    log(PLAINROOT_LOG_LEVEL_WARN, "wallpaper",
+        "unable to save wallpaper settings" +
+            (settings_error[0] == '\0'
+                 ? std::string{}
+                 : ": " + std::string(settings_error.data())));
+    ui.set_wallpaper_state_status(
+        result == PLAINROOT_SETTINGS_RESULT_CONFLICT
+            ? tr("Wallpaper settings changed elsewhere. Select this monitor again to reload.")
+            : tr("Unable to save wallpaper settings; see the log."));
+  });
+  ui.set_apply_request([&ui, &load_wallpaper_state] {
     if (ui.selection().source ==
             plainroot::appearance::PaletteSource::wallpaper &&
         !ui.selected_wallpaper_palette_ready()) {
@@ -398,6 +478,8 @@ int main(int argc, char** argv) {
     ui.set_apply_status(apply_summary);
     log(applied ? PLAINROOT_LOG_LEVEL_INFO : PLAINROOT_LOG_LEVEL_ERROR,
         "apply", status);
+    if (applied && selected_target != nullptr)
+      load_wallpaper_state(selected_target->stable_name, false);
   });
   ui.set_default_output_request([&ui, settings_client] {
     const auto* target = ui.selected_output();

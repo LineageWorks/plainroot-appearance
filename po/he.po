@@ -465,3 +465,39 @@ msgstr "לא ניתן לטעון את תצוגת תמונת הרקע למשאב 
 
 #~ msgid "Unable to upload wallpaper."
 #~ msgstr "לא ניתן לטעון את תמונת הרקע למשאב הגרפי."
+
+msgid "React to audio"
+msgstr "תגובה לצליל"
+
+msgid "Reaction strength"
+msgstr "עוצמת התגובה"
+
+msgid "Save wallpaper effects"
+msgstr "שמירת אפקטים של תמונת הרקע"
+
+msgid "Wallpaper settings loaded for this monitor."
+msgstr "הגדרות תמונת הרקע נטענו לצג זה."
+
+msgid "Wallpaper effects"
+msgstr "אפקטים של תמונת הרקע"
+
+msgid "Audio can gently change the brightness of this background."
+msgstr "הצליל יכול לשנות בעדינות את הבהירות של תמונת הרקע הזו."
+
+msgid "Wallpaper effect changes are not saved yet."
+msgstr "השינויים באפקטים של תמונת הרקע עדיין לא נשמרו."
+
+msgid "Wallpaper settings are unavailable for this monitor."
+msgstr "הגדרות תמונת הרקע אינן זמינות לצג זה."
+
+msgid "Unable to load wallpaper settings for this monitor."
+msgstr "לא ניתן לטעון את הגדרות תמונת הרקע לצג זה."
+
+msgid "Wallpaper effects saved."
+msgstr "אפקטים של תמונת הרקע נשמרו."
+
+msgid "Wallpaper settings changed elsewhere. Select this monitor again to reload."
+msgstr "הגדרות תמונת הרקע השתנו במקום אחר. יש לבחור שוב בצג זה כדי לטעון אותן מחדש."
+
+msgid "Unable to save wallpaper settings; see the log."
+msgstr "לא ניתן לשמור את הגדרות תמונת הרקע; יש לעיין ביומן."

@@ -485,3 +485,39 @@ msgstr "Die Hintergrundbildvorschau kann nicht hochgeladen werden."
 
 #~ msgid "Unable to upload wallpaper."
 #~ msgstr "Das Hintergrundbild kann nicht hochgeladen werden."
+
+msgid "React to audio"
+msgstr "Auf Audio reagieren"
+
+msgid "Reaction strength"
+msgstr "Reaktionsstärke"
+
+msgid "Save wallpaper effects"
+msgstr "Hintergrundeffekte speichern"
+
+msgid "Wallpaper settings loaded for this monitor."
+msgstr "Hintergrundeinstellungen für diesen Monitor geladen."
+
+msgid "Wallpaper effects"
+msgstr "Hintergrundeffekte"
+
+msgid "Audio can gently change the brightness of this background."
+msgstr "Audio kann die Helligkeit dieses Hintergrunds sanft verändern."
+
+msgid "Wallpaper effect changes are not saved yet."
+msgstr "Änderungen an den Hintergrundeffekten sind noch nicht gespeichert."
+
+msgid "Wallpaper settings are unavailable for this monitor."
+msgstr "Hintergrundeinstellungen sind für diesen Monitor nicht verfügbar."
+
+msgid "Unable to load wallpaper settings for this monitor."
+msgstr "Hintergrundeinstellungen für diesen Monitor konnten nicht geladen werden."
+
+msgid "Wallpaper effects saved."
+msgstr "Hintergrundeffekte gespeichert."
+
+msgid "Wallpaper settings changed elsewhere. Select this monitor again to reload."
+msgstr "Die Hintergrundeinstellungen wurden an anderer Stelle geändert. Wählen Sie diesen Monitor erneut aus, um sie neu zu laden."
+
+msgid "Unable to save wallpaper settings; see the log."
+msgstr "Hintergrundeinstellungen konnten nicht gespeichert werden; siehe Protokoll."

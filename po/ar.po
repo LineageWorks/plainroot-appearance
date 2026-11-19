@@ -466,3 +466,39 @@ msgstr "تعذر تحميل معاينة الخلفية إلى مورد الرس
 
 #~ msgid "Unable to upload wallpaper."
 #~ msgstr "تعذر تحميل الخلفية إلى مورد الرسومات."
+
+msgid "React to audio"
+msgstr "الاستجابة للصوت"
+
+msgid "Reaction strength"
+msgstr "شدة الاستجابة"
+
+msgid "Save wallpaper effects"
+msgstr "حفظ تأثيرات الخلفية"
+
+msgid "Wallpaper settings loaded for this monitor."
+msgstr "تم تحميل إعدادات الخلفية لهذه الشاشة."
+
+msgid "Wallpaper effects"
+msgstr "تأثيرات الخلفية"
+
+msgid "Audio can gently change the brightness of this background."
+msgstr "يمكن للصوت تغيير سطوع هذه الخلفية تدريجيًا."
+
+msgid "Wallpaper effect changes are not saved yet."
+msgstr "لم تُحفظ تغييرات تأثير الخلفية بعد."
+
+msgid "Wallpaper settings are unavailable for this monitor."
+msgstr "إعدادات الخلفية غير متاحة لهذه الشاشة."
+
+msgid "Unable to load wallpaper settings for this monitor."
+msgstr "تعذر تحميل إعدادات الخلفية لهذه الشاشة."
+
+msgid "Wallpaper effects saved."
+msgstr "تم حفظ تأثيرات الخلفية."
+
+msgid "Wallpaper settings changed elsewhere. Select this monitor again to reload."
+msgstr "تم تغيير إعدادات الخلفية في مكان آخر. اختر هذه الشاشة مجددًا لإعادة تحميلها."
+
+msgid "Unable to save wallpaper settings; see the log."
+msgstr "تعذر حفظ إعدادات الخلفية؛ راجع السجل."

@@ -272,10 +272,17 @@ bool AppearanceUi::build(std::string* error) {
       context_, PLAINROOT_UI_AXIS_VERTICAL, 20.0F, 0.0F);
   auto* display_page = plainroot_ui_box_create_v1(
       context_, PLAINROOT_UI_AXIS_VERTICAL, 20.0F, 0.0F);
+  auto* display_scroll =
+      plainroot_ui_scroll_area_create_v1(context_, 0.0F, 0.0F, 1.0F);
+  auto* display_page_content = plainroot_ui_box_create_v1(
+      context_, PLAINROOT_UI_AXIS_VERTICAL, 20.0F, 0.0F);
   if (desktop_page == nullptr || desktop_scroll == nullptr ||
       desktop_content == nullptr || display_page == nullptr ||
+      display_scroll == nullptr || display_page_content == nullptr ||
       !append(desktop_page, desktop_scroll, error) ||
-      !append(desktop_scroll, desktop_content, error)) {
+      !append(desktop_scroll, desktop_content, error) ||
+      !append(display_page, display_scroll, error) ||
+      !append(display_scroll, display_page_content, error)) {
     set_error(error, tr("Unable to assemble the appearance controls."));
     return false;
   }
@@ -404,14 +411,14 @@ bool AppearanceUi::build(std::string* error) {
       !append(action_row, apply_button, error))
     return false;
 
-  if (!add_heading(display_page, tr("Target monitor"),
+  if (!add_heading(display_page_content, tr("Target monitor"),
                    tr("Choose the monitor for wallpaper and theme changes."),
                    error, PLAINROOT_UI_LABEL_HEADLINE_SMALL))
     return false;
   auto* display_card = make_card(context_, PLAINROOT_UI_CARD_FILLED);
   auto* display_content = make_card_content(context_);
   if (display_card == nullptr || display_content == nullptr ||
-      !append(display_page, display_card, error) ||
+      !append(display_page_content, display_card, error) ||
       !append(display_card, display_content, error) ||
       !add_heading(display_content, tr("Target monitor"), nullptr, error))
     return false;
@@ -453,6 +460,47 @@ bool AppearanceUi::build(std::string* error) {
                                 PLAINROOT_UI_COLOR_ON_SURFACE_VARIANT_V3),
                      error)) {
     return false;
+  }
+
+  if (!outputs_.empty()) {
+    auto* effects_card = make_card(context_, PLAINROOT_UI_CARD_FILLED);
+    auto* effects_content = make_card_content(context_);
+    wallpaper_reactive_switch_ = plainroot_ui_switch_create_v1(
+        context_, tr("React to audio"), length(tr("React to audio")),
+        wallpaper_state_.audio_reactive_enabled, 0.0F,
+        wallpaper_state_edited, this);
+    wallpaper_gain_slider_ = plainroot_ui_slider_create_v1(
+        context_, tr("Reaction strength"), length(tr("Reaction strength")),
+        0.0, 10.0, 0.1, wallpaper_state_.audio_gain, 1.0F,
+        wallpaper_state_edited, this);
+    auto* save_wallpaper_state = plainroot_ui_button_create_v1(
+        context_, tr("Save wallpaper effects"),
+        length(tr("Save wallpaper effects")), 0.0F,
+        save_wallpaper_state_clicked, this);
+    wallpaper_state_status_ = make_label(
+        context_, tr("Wallpaper settings loaded for this monitor."),
+        PLAINROOT_UI_COLOR_ON_SURFACE_VARIANT_V3,
+        PLAINROOT_UI_LABEL_BODY_SMALL);
+    auto* effects_actions = plainroot_ui_box_create_v1(
+        context_, PLAINROOT_UI_AXIS_VERTICAL, 8.0F, 0.0F);
+    if (save_wallpaper_state != nullptr)
+      (void)plainroot_ui_button_set_style_v1(
+          save_wallpaper_state, PLAINROOT_UI_BUTTON_STYLE_FILLED);
+    if (effects_card == nullptr || effects_content == nullptr ||
+        wallpaper_reactive_switch_ == nullptr ||
+        wallpaper_gain_slider_ == nullptr || save_wallpaper_state == nullptr ||
+        wallpaper_state_status_ == nullptr || effects_actions == nullptr ||
+        !append(display_page_content, effects_card, error) ||
+        !append(effects_card, effects_content, error) ||
+        !add_heading(effects_content, tr("Wallpaper effects"),
+                     tr("Audio can gently change the brightness of this background."),
+                     error) ||
+        !append(effects_content, wallpaper_reactive_switch_, error) ||
+        !append(effects_content, wallpaper_gain_slider_, error) ||
+        !append(effects_content, effects_actions, error) ||
+        !append(effects_actions, wallpaper_state_status_, error) ||
+        !append(effects_actions, save_wallpaper_state, error))
+      return false;
   }
 
   if (!add_page(desktop_page, 1, tr("Desktop"), PLAINROOT_UI_ICON_HOME,

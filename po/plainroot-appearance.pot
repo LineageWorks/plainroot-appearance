@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: plainroot-appearance 0.3.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-31 08:59+0200\n"
+"POT-Creation-Date: 2026-11-19 22:53+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -19,8 +19,8 @@ msgstr ""
 
 #: src/appearance_ui.cpp:123 src/appearance_ui.cpp:147
 #: src/appearance_ui.cpp:225 src/appearance_ui.cpp:241
-#: src/appearance_ui.cpp:262 src/appearance_ui.cpp:279
-#: src/appearance_ui.cpp:469
+#: src/appearance_ui.cpp:262 src/appearance_ui.cpp:286
+#: src/appearance_ui.cpp:517
 msgid "Unable to assemble the appearance controls."
 msgstr ""
 
@@ -88,7 +88,7 @@ msgstr ""
 msgid "Theme options"
 msgstr ""
 
-#: src/appearance_ui.cpp:233 src/main.cpp:486
+#: src/appearance_ui.cpp:233 src/main.cpp:539
 msgid "PlainrootDE Appearance"
 msgstr ""
 
@@ -100,99 +100,127 @@ msgstr ""
 msgid "Close navigation"
 msgstr ""
 
-#: src/appearance_ui.cpp:284
+#: src/appearance_ui.cpp:291
 msgid "Loading wallpaper palette…"
 msgstr ""
 
-#: src/appearance_ui.cpp:288
+#: src/appearance_ui.cpp:295
 msgid "Selected wallpaper preview"
 msgstr ""
 
-#: src/appearance_ui.cpp:310
+#: src/appearance_ui.cpp:317
 msgid "The preview updates as you change these choices."
 msgstr ""
 
-#: src/appearance_ui.cpp:313
+#: src/appearance_ui.cpp:320
 msgid "Apply to desktop"
 msgstr ""
 
-#: src/appearance_ui.cpp:316
+#: src/appearance_ui.cpp:323
 msgid "Settings are unchanged until you apply."
 msgstr ""
 
-#: src/appearance_ui.cpp:339 src/wallpaper_command.cpp:183
+#: src/appearance_ui.cpp:346 src/wallpaper_command.cpp:192
 msgid "No wallpapers found."
 msgstr ""
 
-#: src/appearance_ui.cpp:354 src/theme_model.cpp:81
+#: src/appearance_ui.cpp:361 src/theme_model.cpp:81
 msgid "Wallpaper"
 msgstr ""
 
-#: src/appearance_ui.cpp:355
+#: src/appearance_ui.cpp:362
 msgid "Choose an image to sample its palette."
 msgstr ""
 
-#: src/appearance_ui.cpp:391
+#: src/appearance_ui.cpp:398
 msgid "Palette preview"
 msgstr ""
 
-#: src/appearance_ui.cpp:392
+#: src/appearance_ui.cpp:399
 msgid "Compare light and dark color palettes."
 msgstr ""
 
-#: src/appearance_ui.cpp:407 src/appearance_ui.cpp:416
+#: src/appearance_ui.cpp:414 src/appearance_ui.cpp:423
 msgid "Target monitor"
 msgstr ""
 
-#: src/appearance_ui.cpp:408
+#: src/appearance_ui.cpp:415
 msgid "Choose the monitor for wallpaper and theme changes."
 msgstr ""
 
-#: src/appearance_ui.cpp:420
+#: src/appearance_ui.cpp:427
 msgid "Choose a target monitor"
 msgstr ""
 
-#: src/appearance_ui.cpp:439 src/appearance_ui.cpp:440
+#: src/appearance_ui.cpp:446 src/appearance_ui.cpp:447
 msgid "Set selected monitor as default"
 msgstr ""
 
-#: src/appearance_ui.cpp:443
+#: src/appearance_ui.cpp:450
 msgid "The default monitor is saved for future sessions."
 msgstr ""
 
-#: src/appearance_ui.cpp:452
+#: src/appearance_ui.cpp:459
 msgid "No monitor information is available."
 msgstr ""
 
-#: src/appearance_ui.cpp:458
+#: src/appearance_ui.cpp:469
+msgid "React to audio"
+msgstr ""
+
+#: src/appearance_ui.cpp:473
+msgid "Reaction strength"
+msgstr ""
+
+#: src/appearance_ui.cpp:477 src/appearance_ui.cpp:478
+msgid "Save wallpaper effects"
+msgstr ""
+
+#: src/appearance_ui.cpp:481 src/appearance_ui_selection.cpp:288
+msgid "Wallpaper settings loaded for this monitor."
+msgstr ""
+
+#: src/appearance_ui.cpp:495
+msgid "Wallpaper effects"
+msgstr ""
+
+#: src/appearance_ui.cpp:496
+msgid "Audio can gently change the brightness of this background."
+msgstr ""
+
+#: src/appearance_ui.cpp:506
 msgid "Desktop"
 msgstr ""
 
-#: src/appearance_ui.cpp:460
+#: src/appearance_ui.cpp:508
 msgid "Display"
 msgstr ""
 
-#: src/appearance_ui.cpp:464 src/appearance_ui.cpp:465
+#: src/appearance_ui.cpp:512 src/appearance_ui.cpp:513
 msgid "Desktop options"
 msgstr ""
 
-#: src/appearance_ui_selection.cpp:220
+#: src/appearance_ui_selection.cpp:28
+msgid "Wallpaper effect changes are not saved yet."
+msgstr ""
+
+#: src/appearance_ui_selection.cpp:239
 msgid "Preview loaded; the saved theme uses a different wallpaper."
 msgstr ""
 
-#: src/appearance_ui_selection.cpp:230
+#: src/appearance_ui_selection.cpp:249
 msgid "Wallpaper palette ready."
 msgstr ""
 
-#: src/appearance_ui_selection.cpp:234
+#: src/appearance_ui_selection.cpp:253
 msgid "Preview ready. Select Wallpaper image to use these colors."
 msgstr ""
 
-#: src/appearance_ui_selection.cpp:281
+#: src/appearance_ui_selection.cpp:349
 msgid "Apply changes the wallpaper."
 msgstr ""
 
-#: src/appearance_ui_selection.cpp:282
+#: src/appearance_ui_selection.cpp:350
 msgid "Apply keeps the wallpaper."
 msgstr ""
 
@@ -252,59 +280,80 @@ msgstr ""
 msgid "Color role"
 msgstr ""
 
-#: src/main.cpp:182 src/main.cpp:186
+#: src/main.cpp:153 src/main.cpp:157
 msgid "Usage: plainroot-appearance [--debug] [FONT_PATH]"
 msgstr ""
 
-#: src/main.cpp:314
+#: src/main.cpp:285
 #, c-format
 msgid "Display %u"
 msgstr ""
 
-#: src/main.cpp:405
-msgid "Choose a wallpaper matching the selected theme before applying."
+#: src/main.cpp:376
+msgid "Wallpaper settings are unavailable for this monitor."
 msgstr ""
 
-#: src/main.cpp:411
-msgid "No monitor is available."
+#: src/main.cpp:395 src/main.cpp:411
+msgid "Unable to load wallpaper settings for this monitor."
 msgstr ""
 
-#: src/main.cpp:425
-msgid "Appearance applied."
-msgstr ""
-
-#: src/main.cpp:426
-msgid "Apply failed; see the log."
-msgstr ""
-
-#: src/main.cpp:435
+#: src/main.cpp:417 src/main.cpp:488
 msgid "The selected monitor has no stable output name."
 msgstr ""
 
-#: src/main.cpp:446
-msgid "settings service is unavailable"
+#: src/main.cpp:435
+msgid "Wallpaper effects saved."
+msgstr ""
+
+#: src/main.cpp:448
+msgid ""
+"Wallpaper settings changed elsewhere. Select this monitor again to reload."
 msgstr ""
 
 #: src/main.cpp:449
+msgid "Unable to save wallpaper settings; see the log."
+msgstr ""
+
+#: src/main.cpp:456
+msgid "Choose a wallpaper matching the selected theme before applying."
+msgstr ""
+
+#: src/main.cpp:462
+msgid "No monitor is available."
+msgstr ""
+
+#: src/main.cpp:476
+msgid "Appearance applied."
+msgstr ""
+
+#: src/main.cpp:477
+msgid "Apply failed; see the log."
+msgstr ""
+
+#: src/main.cpp:499
+msgid "settings service is unavailable"
+msgstr ""
+
+#: src/main.cpp:502
 #, c-format
 msgid "Unable to save default monitor: %s"
 msgstr ""
 
-#: src/main.cpp:465
+#: src/main.cpp:518
 #, c-format
 msgid "Default monitor and palette source saved: %s"
 msgstr ""
 
-#: src/main.cpp:469
+#: src/main.cpp:522
 msgid "Default monitor saved, but its assigned wallpaper could not be loaded."
 msgstr ""
 
-#: src/main.cpp:473
+#: src/main.cpp:526
 msgid ""
 "Default monitor saved; it has no assigned wallpaper. Choose a palette image."
 msgstr ""
 
-#: src/main.cpp:476
+#: src/main.cpp:529
 msgid "Default monitor saved, but its wallpaper assignment could not be read."
 msgstr ""
 
@@ -320,41 +369,41 @@ msgstr ""
 msgid "Unknown palette"
 msgstr ""
 
-#: src/theme_model.cpp:99 src/wallpaper_command.cpp:30
+#: src/theme_model.cpp:99 src/wallpaper_command.cpp:62
 msgid "Unknown"
 msgstr ""
 
-#: src/wallpaper_catalog.cpp:83 src/wallpaper_catalog.cpp:95
+#: src/wallpaper_catalog.cpp:73 src/wallpaper_catalog.cpp:85
 #, c-format
 msgid "Assigned monitor wallpaper · %s"
 msgstr ""
 
-#: src/wallpaper_command.cpp:27
+#: src/wallpaper_command.cpp:59
 msgid "Home"
 msgstr ""
 
-#: src/wallpaper_command.cpp:29
+#: src/wallpaper_command.cpp:61
 msgid "System"
 msgstr ""
 
-#: src/wallpaper_command.cpp:105
+#: src/wallpaper_command.cpp:119
 msgid ""
 "Usage: plainroot-appearance wallpapers [--location all|system|home] [--json]"
 msgstr ""
 
-#: src/wallpaper_command.cpp:159
+#: src/wallpaper_command.cpp:168
 msgid "Invalid location. Choose all, system, or home."
 msgstr ""
 
-#: src/wallpaper_command.cpp:164
+#: src/wallpaper_command.cpp:173
 msgid "Invalid arguments. Use --help for command usage."
 msgstr ""
 
-#: src/wallpaper_command.cpp:175
+#: src/wallpaper_command.cpp:184
 msgid "Could not list available wallpapers."
 msgstr ""
 
-#: src/wallpaper_command.cpp:185
+#: src/wallpaper_command.cpp:194
 #, c-format
 msgid "Available wallpapers: %zu\n"
 msgstr ""

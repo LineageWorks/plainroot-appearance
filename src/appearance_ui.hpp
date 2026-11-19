@@ -5,6 +5,7 @@
 
 #include <plainroot/ui/widgets.h>
 #include <plainroot/toolkit/toolkit.h>
+#include <plainroot/settings/client.h>
 
 #include <array>
 #include <cstddef>
@@ -67,6 +68,29 @@ class AppearanceUi final {
   void set_default_output_request(std::function<void()> request) {
     default_output_request_ = std::move(request);
   }
+  void set_wallpaper_state_request(
+      std::function<void(const std::string&)> request) {
+    wallpaper_state_request_ = std::move(request);
+  }
+  void set_wallpaper_state_save_request(std::function<void()> request) {
+    wallpaper_state_save_request_ = std::move(request);
+  }
+  void set_wallpaper_state(
+      const plainroot_settings_wallpaper_state_v1& state,
+      std::string image_path, std::string solid_color,
+      bool update_controls = true);
+  void set_wallpaper_state_unavailable(const std::string& message);
+  plainroot_settings_wallpaper_state_v1 wallpaper_state_for_save() const;
+  bool wallpaper_state_ready() const noexcept {
+    return wallpaper_state_ready_;
+  }
+  const std::string& wallpaper_state_image_path() const noexcept {
+    return wallpaper_state_image_path_;
+  }
+  const std::string& wallpaper_state_solid_color() const noexcept {
+    return wallpaper_state_solid_color_;
+  }
+  void set_wallpaper_state_status(const std::string& message);
   void mark_default_output(const std::string& stable_name);
   void set_default_output_status(const std::string& message);
   void set_apply_status(const std::string& message);
@@ -120,6 +144,10 @@ class AppearanceUi final {
   static void apply_clicked(void* user_data, plainroot_ui_widget* button);
   static void default_output_clicked(void* user_data,
                                      plainroot_ui_widget* button);
+  static void wallpaper_state_edited(void* user_data,
+                                     plainroot_ui_widget* widget);
+  static void save_wallpaper_state_clicked(void* user_data,
+                                           plainroot_ui_widget* button);
   bool build(std::string* error);
   bool append(plainroot_ui_widget* parent, plainroot_ui_widget* child,
               std::string* error);
@@ -146,6 +174,8 @@ class AppearanceUi final {
   std::function<void(std::size_t)> wallpaper_request_;
   std::function<void()> apply_request_;
   std::function<void()> default_output_request_;
+  std::function<void(const std::string&)> wallpaper_state_request_;
+  std::function<void()> wallpaper_state_save_request_;
   plainroot_ui_context* context_ = nullptr;
   plainroot_toolkit_navigation_host* navigation_host_ = nullptr;
   plainroot_ui_widget* theme_menu_ = nullptr;
@@ -155,6 +185,9 @@ class AppearanceUi final {
   plainroot_ui_widget* profile_menu_ = nullptr;
   plainroot_ui_widget* output_dropdown_ = nullptr;
   plainroot_ui_widget* default_output_status_ = nullptr;
+  plainroot_ui_widget* wallpaper_reactive_switch_ = nullptr;
+  plainroot_ui_widget* wallpaper_gain_slider_ = nullptr;
+  plainroot_ui_widget* wallpaper_state_status_ = nullptr;
   plainroot_ui_widget* apply_status_ = nullptr;
   plainroot_ui_widget* pictures_scroll_ = nullptr;
   plainroot_ui_widget* pictures_list_ = nullptr;
@@ -167,6 +200,13 @@ class AppearanceUi final {
   std::size_t selected_output_ = 0;
   bool has_initial_selection_ = false;
   bool selected_wallpaper_palette_ready_ = false;
+  bool loading_wallpaper_state_ = false;
+  bool wallpaper_state_ready_ = false;
+  plainroot_settings_wallpaper_state_v1 wallpaper_state_ = {
+      sizeof(plainroot_settings_wallpaper_state_v1),
+      PLAINROOT_SETTINGS_WALLPAPER_NONE, 0, 0, 0, 1.0};
+  std::string wallpaper_state_image_path_;
+  std::string wallpaper_state_solid_color_;
   ThemeSelection selection_{};
 };
 

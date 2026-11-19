@@ -20,6 +20,21 @@ void AppearanceUi::default_output_clicked(void* user_data,
     owner->default_output_request_();
 }
 
+void AppearanceUi::wallpaper_state_edited(void* user_data,
+                                           plainroot_ui_widget*) {
+  auto* owner = static_cast<AppearanceUi*>(user_data);
+  if (owner == nullptr || owner->loading_wallpaper_state_) return;
+  owner->set_wallpaper_state_status(
+      tr("Wallpaper effect changes are not saved yet."));
+}
+
+void AppearanceUi::save_wallpaper_state_clicked(void* user_data,
+                                                 plainroot_ui_widget*) {
+  auto* owner = static_cast<AppearanceUi*>(user_data);
+  if (owner != nullptr && owner->wallpaper_state_save_request_)
+    owner->wallpaper_state_save_request_();
+}
+
 void AppearanceUi::choice_changed(void* user_data,
                                   plainroot_ui_widget* widget) {
   auto* binding = static_cast<ChoiceBinding*>(user_data);
@@ -29,8 +44,12 @@ void AppearanceUi::choice_changed(void* user_data,
   if (binding->kind == ChoiceKind::output) {
     if (plainroot_ui_dropdown_get_value_v1(widget, &value, &has_value) ==
             PLAINROOT_UI_RESULT_OK && has_value != 0 && value >= 0 &&
-        static_cast<std::size_t>(value) < owner.outputs_.size())
+        static_cast<std::size_t>(value) < owner.outputs_.size()) {
       owner.selected_output_ = static_cast<std::size_t>(value);
+      const auto& output = owner.outputs_[owner.selected_output_];
+      if (owner.wallpaper_state_request_ && !output.stable_name.empty())
+        owner.wallpaper_state_request_(output.stable_name);
+    }
   } else if (binding->kind == ChoiceKind::pictures) {
     if (plainroot_ui_list_box_get_value_v1(widget, &value, &has_value) ==
             PLAINROOT_UI_RESULT_OK && has_value != 0 && value >= 0 &&
@@ -247,6 +266,55 @@ void AppearanceUi::set_apply_status(const std::string& message) {
   if (apply_status_ == nullptr) return;
   (void)plainroot_ui_widget_set_text_v1(
       apply_status_, message.c_str(), static_cast<uint32_t>(message.size()));
+}
+
+void AppearanceUi::set_wallpaper_state(
+    const plainroot_settings_wallpaper_state_v1& state,
+    std::string image_path, std::string solid_color, bool update_controls) {
+  loading_wallpaper_state_ = true;
+  wallpaper_state_ = state;
+  wallpaper_state_image_path_ = std::move(image_path);
+  wallpaper_state_solid_color_ = std::move(solid_color);
+  wallpaper_state_ready_ = true;
+  if (update_controls && wallpaper_reactive_switch_ != nullptr)
+    (void)plainroot_ui_switch_set_checked_v1(
+        wallpaper_reactive_switch_, state.audio_reactive_enabled);
+  if (update_controls && wallpaper_gain_slider_ != nullptr)
+    (void)plainroot_ui_slider_set_value_v1(wallpaper_gain_slider_,
+                                           state.audio_gain);
+  loading_wallpaper_state_ = false;
+  if (update_controls)
+    set_wallpaper_state_status(
+        tr("Wallpaper settings loaded for this monitor."));
+}
+
+void AppearanceUi::set_wallpaper_state_unavailable(
+    const std::string& message) {
+  wallpaper_state_ready_ = false;
+  set_wallpaper_state_status(message);
+}
+
+plainroot_settings_wallpaper_state_v1
+AppearanceUi::wallpaper_state_for_save() const {
+  auto state = wallpaper_state_;
+  state.struct_size = sizeof(state);
+  uint32_t enabled = 0;
+  double gain = state.audio_gain;
+  if (wallpaper_reactive_switch_ != nullptr)
+    (void)plainroot_ui_switch_get_checked_v1(wallpaper_reactive_switch_,
+                                             &enabled);
+  if (wallpaper_gain_slider_ != nullptr)
+    (void)plainroot_ui_slider_get_value_v1(wallpaper_gain_slider_, &gain);
+  state.audio_reactive_enabled = enabled;
+  state.audio_gain = gain;
+  return state;
+}
+
+void AppearanceUi::set_wallpaper_state_status(const std::string& message) {
+  if (wallpaper_state_status_ == nullptr) return;
+  (void)plainroot_ui_widget_set_text_v1(
+      wallpaper_state_status_, message.c_str(),
+      static_cast<uint32_t>(message.size()));
 }
 
 void AppearanceUi::mark_default_output(const std::string& stable_name) {

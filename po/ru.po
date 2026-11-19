@@ -472,3 +472,39 @@ msgstr "Не удалось загрузить предпросмотр обое
 
 #~ msgid "Unable to upload wallpaper."
 #~ msgstr "Не удалось загрузить обои в графический ресурс."
+
+msgid "React to audio"
+msgstr "Реагировать на звук"
+
+msgid "Reaction strength"
+msgstr "Сила реакции"
+
+msgid "Save wallpaper effects"
+msgstr "Сохранить эффекты обоев"
+
+msgid "Wallpaper settings loaded for this monitor."
+msgstr "Настройки обоев для этого монитора загружены."
+
+msgid "Wallpaper effects"
+msgstr "Эффекты обоев"
+
+msgid "Audio can gently change the brightness of this background."
+msgstr "Звук может плавно изменять яркость этих обоев."
+
+msgid "Wallpaper effect changes are not saved yet."
+msgstr "Изменения аудиоэффектов обоев ещё не сохранены."
+
+msgid "Wallpaper settings are unavailable for this monitor."
+msgstr "Настройки обоев для этого монитора недоступны."
+
+msgid "Unable to load wallpaper settings for this monitor."
+msgstr "Не удалось загрузить настройки обоев для этого монитора."
+
+msgid "Wallpaper effects saved."
+msgstr "Эффекты обоев сохранены."
+
+msgid "Wallpaper settings changed elsewhere. Select this monitor again to reload."
+msgstr "Настройки обоев изменились в другом месте. Выберите этот монитор снова, чтобы загрузить их."
+
+msgid "Unable to save wallpaper settings; see the log."
+msgstr "Не удалось сохранить настройки обоев; подробности в журнале."
