@@ -1,7 +1,6 @@
 src/appearance_ui.cpp
 src/appearance_ui_selection.cpp
 src/appearance_ui_contrast.cpp
-src/appearance_ui_visualizer.cpp
 src/appearance_ui_wallpaper.cpp
 src/main.cpp
 src/theme_model.cpp

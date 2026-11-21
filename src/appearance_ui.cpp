@@ -1,6 +1,5 @@
 #include "appearance_ui.hpp"
 
-#include <algorithm>
 #include <string_view>
 #include <utility>
 
@@ -50,40 +49,9 @@ bool AppearanceUi::initialize(const std::string& font_path,
                               std::vector<WallpaperSource> wallpapers,
                               std::vector<DisplayTarget> outputs,
                               const ThemeSelection* initial_selection,
-                              VisualizerPreferences visualizer_preferences,
-                              std::vector<AudioSourceChoice> audio_sources,
                               std::string* error) {
   wallpapers_ = std::move(wallpapers);
   outputs_ = std::move(outputs);
-  visualizer_preferences_ = std::move(visualizer_preferences);
-  visualizer_source_choices_.push_back(
-      {PLAINROOT_SETTINGS_VISUALIZER_SOURCE_DEFAULT_OUTPUT_MONITOR, {},
-       tr("Default output monitor")});
-  for (auto& source : audio_sources) {
-    const bool duplicate = std::any_of(
-        visualizer_source_choices_.begin(), visualizer_source_choices_.end(),
-        [&](const AudioSourceChoice& existing) {
-          return existing.kind == source.kind &&
-                 existing.node_name == source.node_name;
-        });
-    if (!duplicate) visualizer_source_choices_.push_back(std::move(source));
-  }
-  if (visualizer_preferences_.state.source_kind !=
-          PLAINROOT_SETTINGS_VISUALIZER_SOURCE_DEFAULT_OUTPUT_MONITOR &&
-      std::none_of(visualizer_source_choices_.begin(),
-                   visualizer_source_choices_.end(), [&](const auto& source) {
-                     return source.kind ==
-                                visualizer_preferences_.state.source_kind &&
-                            source.node_name ==
-                                visualizer_preferences_.source_node_name;
-                   })) {
-    const auto label = format(
-        trf("Unavailable audio source: %s"),
-        visualizer_preferences_.source_node_name.c_str());
-    visualizer_source_choices_.push_back(
-        {visualizer_preferences_.state.source_kind,
-         visualizer_preferences_.source_node_name, label});
-  }
   if (initial_selection != nullptr &&
       (initial_selection->source != PaletteSource::wallpaper ||
        !wallpapers_.empty())) {
@@ -537,8 +505,6 @@ bool AppearanceUi::build(std::string* error) {
         !append(effects_actions, save_wallpaper_state, error))
       return false;
   }
-
-  if (!build_visualizer_page(error)) return false;
 
   if (!add_page(desktop_page, 1, tr("Desktop"), PLAINROOT_UI_ICON_HOME,
                 error) ||
