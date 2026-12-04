@@ -4,6 +4,7 @@
 #include "theme_contrast.hpp"
 
 #include <plainroot/core/log.hpp>
+#include <plainroot/ui/style.h>
 
 #include <algorithm>
 #include <string>
@@ -118,13 +119,23 @@ bool AppearanceUi::build_color_previews(plainroot_ui_widget* parent,
     auto& preview = color_previews_[index];
     preview.background_role = kPairs[index][0];
     preview.foreground_role = kPairs[index][1];
-    preview.label = plainroot_ui_label_create_v1(
+    if (index < 1 || index > 3) continue;
+
+    auto* row = plainroot_ui_box_create_v1(
+        context_, PLAINROOT_UI_AXIS_HORIZONTAL, 8.0F, 0.0F);
+    const std::string_view name = pair_name(index);
+    auto* label = plainroot_ui_label_create_v1(
+        context_, name.data(), static_cast<uint32_t>(name.size()),
+        PLAINROOT_UI_COLOR_ON_SURFACE_V3, 1.0F);
+    auto* swatches = plainroot_ui_label_create_v1(
         context_, "", 0, PLAINROOT_UI_COLOR_ON_SURFACE_V3, 0.0F);
-    if (preview.label == nullptr ||
-        plainroot_ui_widget_set_render_callback_v1(
-            preview.label, render_contrast_preview, &preview) !=
+    if (!append(parent, row, error) || !append(row, label, error) ||
+        !append(row, swatches, error) ||
+        plainroot_ui_widget_set_minimum_size_v1(swatches, 64.0F, 24.0F) !=
             PLAINROOT_UI_RESULT_OK ||
-        !append(parent, preview.label, error))
+        plainroot_ui_widget_set_render_callback_v1(
+            swatches, render_contrast_preview, &preview) !=
+            PLAINROOT_UI_RESULT_OK)
       return false;
   }
   return true;
@@ -144,14 +155,10 @@ void AppearanceUi::update_color_previews() {
     copy_color(light, preview.foreground_role, &preview.light_foreground);
     copy_color(dark, preview.background_role, &preview.dark_background);
     copy_color(dark, preview.foreground_role, &preview.dark_foreground);
-    if (preview.label == nullptr) continue;
     const double light_ratio = wcag_contrast_ratio(
         preview.light_foreground.data(), preview.light_background.data());
     const double dark_ratio = wcag_contrast_ratio(
         preview.dark_foreground.data(), preview.dark_background.data());
-    const auto value = std::string(pair_name(index));
-    (void)plainroot_ui_widget_set_text_v1(
-        preview.label, value.c_str(), static_cast<uint32_t>(value.size()));
     const auto debug_message =
         std::string("contrast role=") + pair_key(index) +
         " light=" + std::to_string(light_ratio) +
@@ -170,9 +177,7 @@ int AppearanceUi::render_contrast_preview(
   constexpr float tile_width = 30.0F;
   constexpr float tile_height = 18.0F;
   constexpr float gap = 4.0F;
-  constexpr float right_padding = 2.0F;
-  const float start_x = bounds->x + bounds->width -
-      tile_width * 2.0F - gap - right_padding;
+  const float start_x = bounds->x;
   const float y = bounds->y + std::max(0.0F, (bounds->height - tile_height) * 0.5F);
   const plainroot_ui_rect_v1 clip{sizeof(clip), bounds->x, bounds->y,
                                 bounds->width, bounds->height};

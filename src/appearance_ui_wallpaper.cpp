@@ -1,5 +1,10 @@
 #include "appearance_ui.hpp"
 
+#include <plainroot/render/canvas.hpp>
+#include <plainroot/ui/content.h>
+#include <plainroot/ui/style.h>
+
+#include <algorithm>
 #include <cctype>
 #include <cmath>
 #include <filesystem>
@@ -8,6 +13,45 @@
 #include "i18n.hpp"
 
 namespace plainroot::appearance {
+
+void AppearanceUi::accept_thumbnail(std::size_t index,
+                                    plainroot_render_image_id image,
+                                    uint32_t width, uint32_t height) {
+  auto& thumbnail = thumbnails_.at(index);
+  thumbnail.image = image;
+  thumbnail.width = width;
+  thumbnail.height = height;
+}
+
+int AppearanceUi::render_thumbnail(void* user_data,
+                                   const plainroot_ui_rect_v1* bounds,
+                                   const plainroot_ui_theme_v1*,
+                                   plainroot_render_command_list_v2* commands) {
+  auto& thumbnail = *static_cast<Thumbnail*>(user_data);
+  auto& owner = *thumbnail.owner;
+  if (!thumbnail.requested && owner.thumbnail_request_) {
+    thumbnail.requested = true;
+    owner.thumbnail_request_(thumbnail.index);
+  }
+  if (thumbnail.image == 0) return 1;
+
+  constexpr float slot_width = 80.0F;
+  constexpr float slot_height = 44.0F;
+  constexpr float inset = 8.0F;
+  const float scale = std::min(slot_width / thumbnail.width,
+                               slot_height / thumbnail.height);
+  const float width = thumbnail.width * scale;
+  const float height = thumbnail.height * scale;
+  const float slot_x = owner.rtl_ ? bounds->x + bounds->width - slot_width - inset
+                                   : bounds->x + inset;
+  plainroot::render::Canvas2D canvas(
+      commands, {bounds->x, bounds->y, bounds->width, bounds->height});
+  return canvas.draw_image(thumbnail.image,
+                           {slot_x + (slot_width - width) * 0.5F,
+                            bounds->y + (bounds->height - height) * 0.5F,
+                            width, height}) && canvas.finish();
+}
+
 namespace {
 
 enum class AssignmentChoice : int32_t {
@@ -47,7 +91,7 @@ bool AppearanceUi::build_wallpaper_assignment_controls(
       !append(parent, card, error) || !append(card, content, error) ||
       !add_heading(
           content, tr("Wallpaper assignment"),
-          tr("Choose an image, solid color, or black for this monitor. Apply saves only the wallpaper assignment; the theme preview stays separate."),
+          tr("Change the wallpaper for this monitor."),
           error))
     return false;
 
@@ -60,20 +104,14 @@ bool AppearanceUi::build_wallpaper_assignment_controls(
       static_cast<uint32_t>(wallpaper_state_solid_color_.size()),
       tr("Solid color (#RRGGBB)"), length(tr("Solid color (#RRGGBB)")), 7,
       0.0F, wallpaper_assignment_edited, this);
-  auto* image_hint = plainroot_ui_label_create_v1(
-      context_, tr("Use selected image applies the image preview from the Desktop page."),
-      length(tr("Use selected image applies the image preview from the Desktop page.")),
-      PLAINROOT_UI_COLOR_ON_SURFACE_VARIANT_V3, 0.0F);
-  wallpaper_assignment_status_ = plainroot_ui_label_create_v1(
-      context_, tr("Choose an assignment preview; the saved wallpaper stays unchanged until you apply it."),
-      length(tr("Choose an assignment preview; the saved wallpaper stays unchanged until you apply it.")),
-      PLAINROOT_UI_COLOR_ON_SURFACE_VARIANT_V3, 0.0F);
+  wallpaper_assignment_status_ = plainroot_ui_rich_text_create_v1(
+      context_, 0.0F, 0.0F);
   wallpaper_assignment_apply_button_ = plainroot_ui_button_create_v1(
       context_, tr("Apply wallpaper assignment"),
       length(tr("Apply wallpaper assignment")), 0.0F,
       apply_wallpaper_assignment_clicked, this);
   if (wallpaper_assignment_dropdown_ == nullptr ||
-      wallpaper_assignment_color_field_ == nullptr || image_hint == nullptr ||
+      wallpaper_assignment_color_field_ == nullptr ||
       wallpaper_assignment_status_ == nullptr ||
       wallpaper_assignment_apply_button_ == nullptr) {
     set_error(error, tr("Unable to assemble the appearance controls."));
@@ -101,10 +139,10 @@ bool AppearanceUi::build_wallpaper_assignment_controls(
           PLAINROOT_UI_RESULT_OK ||
       !append(content, wallpaper_assignment_dropdown_, error) ||
       !append(content, wallpaper_assignment_color_field_, error) ||
-      !append(content, image_hint, error) ||
       !append(content, wallpaper_assignment_status_, error) ||
-      !append(content, wallpaper_assignment_apply_button_, error))
+      !append_end_action(content, wallpaper_assignment_apply_button_, error))
     return false;
+  (void)plainroot_ui_widget_set_visible_v1(wallpaper_assignment_color_field_, 0);
   return true;
 }
 
@@ -125,6 +163,9 @@ void AppearanceUi::wallpaper_assignment_edited(void* user_data,
     return;
   }
 
+  (void)plainroot_ui_widget_set_visible_v1(
+      owner->wallpaper_assignment_color_field_,
+      choice == static_cast<int32_t>(AssignmentChoice::solid_color));
   switch (static_cast<AssignmentChoice>(choice)) {
     case AssignmentChoice::selected_image:
       owner->set_wallpaper_assignment_status(
@@ -263,16 +304,13 @@ void AppearanceUi::mark_wallpaper_assignment_saved(
         static_cast<uint32_t>(color.size()));
   }
   loading_wallpaper_state_ = false;
-  set_wallpaper_assignment_status(
-      tr("Wallpaper assignment saved to settings. The display will update after wallpaperd reads these settings."));
+  (void)plainroot_ui_widget_set_visible_v1(wallpaper_assignment_color_field_, 0);
+  set_wallpaper_assignment_status(tr("Wallpaper assignment saved."));
 }
 
 void AppearanceUi::set_wallpaper_assignment_status(
     const std::string& message) {
-  if (wallpaper_assignment_status_ == nullptr) return;
-  (void)plainroot_ui_widget_set_text_v1(
-      wallpaper_assignment_status_, message.c_str(),
-      static_cast<uint32_t>(message.size()));
+  set_paragraph(wallpaper_assignment_status_, message);
 }
 
 bool AppearanceUi::wallpaper_preferences_have_unapplied_changes() const {

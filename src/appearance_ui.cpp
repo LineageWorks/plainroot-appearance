@@ -1,5 +1,8 @@
 #include "appearance_ui.hpp"
 
+#include <plainroot/ui/content.h>
+#include <plainroot/ui/style.h>
+
 #include <string_view>
 #include <utility>
 
@@ -70,11 +73,9 @@ bool AppearanceUi::initialize(const std::string& font_path,
   const auto theme = make_ui_theme(selection_);
   plainroot_ui_context_options_v1 options_v1{};
   options_v1.struct_size = sizeof(options_v1);
-  options_v1.text_direction =
-      plainroot_i18n_get_layout_direction_for_tag_v1(language_tag) ==
-              PLAINROOT_I18N_LAYOUT_DIRECTION_RTL
-          ? PLAINROOT_UI_TEXT_RTL
-          : PLAINROOT_UI_TEXT_LTR;
+  rtl_ = plainroot_i18n_get_layout_direction_for_tag_v1(language_tag) ==
+         PLAINROOT_I18N_LAYOUT_DIRECTION_RTL;
+  options_v1.text_direction = rtl_ ? PLAINROOT_UI_TEXT_RTL : PLAINROOT_UI_TEXT_LTR;
   options_v1.language = language_tag;
   plainroot_ui_context_options_v2 options_v2{};
   options_v2.struct_size = sizeof(options_v2);
@@ -124,6 +125,25 @@ bool AppearanceUi::append(plainroot_ui_widget* parent,
   return false;
 }
 
+bool AppearanceUi::append_end_action(plainroot_ui_widget* parent,
+                                     plainroot_ui_widget* action,
+                                     std::string* error) {
+  auto* alignment = plainroot_ui_alignment_create_v1(
+      context_, PLAINROOT_UI_ALIGN_END, PLAINROOT_UI_ALIGN_CENTER, 0.0F);
+  return append(parent, alignment, error) && append(alignment, action, error);
+}
+
+void AppearanceUi::set_paragraph(plainroot_ui_widget* widget,
+                                 std::string_view text) {
+  if (widget == nullptr) return;
+  (void)plainroot_ui_rich_text_clear_v1(widget);
+  (void)plainroot_ui_widget_set_visible_v1(widget, !text.empty());
+  if (!text.empty())
+    (void)plainroot_ui_rich_text_append_v1(
+        widget, text.data(), static_cast<uint32_t>(text.size()),
+        PLAINROOT_UI_COLOR_ON_SURFACE_VARIANT_V3, 0, nullptr, 0, nullptr, nullptr);
+}
+
 bool AppearanceUi::add_heading(plainroot_ui_widget* parent, const char* title,
                                const char* description, std::string* error,
                                uint32_t typography) {
@@ -131,10 +151,10 @@ bool AppearanceUi::add_heading(plainroot_ui_widget* parent, const char* title,
       make_label(context_, title, PLAINROOT_UI_COLOR_ON_SURFACE_V3, typography);
   if (!append(parent, label, error)) return false;
   if (description == nullptr || *description == '\0') return true;
-  auto* detail = make_label(context_, description,
-                            PLAINROOT_UI_COLOR_ON_SURFACE_VARIANT_V3,
-                            PLAINROOT_UI_LABEL_BODY_MEDIUM);
-  return append(parent, detail, error);
+  auto* detail = plainroot_ui_rich_text_create_v1(context_, 0.0F, 0.0F);
+  if (!append(parent, detail, error)) return false;
+  set_paragraph(detail, description);
+  return true;
 }
 
 bool AppearanceUi::add_page(plainroot_ui_widget* page, uint32_t id,
@@ -264,16 +284,24 @@ bool AppearanceUi::build(std::string* error) {
   }
   if (!build_menus(error)) return false;
 
+  float section_gap = 16.0F;
+  (void)plainroot_ui_context_spacing_v2(context_, PLAINROOT_UI_SPACE_4,
+                                        &section_gap);
   auto* desktop_page = plainroot_ui_box_create_v1(
-      context_, PLAINROOT_UI_AXIS_VERTICAL, 20.0F, 0.0F);
+      context_, PLAINROOT_UI_AXIS_VERTICAL, section_gap, 0.0F);
+  // The navigation host supplies the outer page viewport. Keep this inner
+  // viewport's preferred height small so the footer still fits at short heights.
   auto* desktop_scroll =
-      plainroot_ui_scroll_area_create_v1(context_, 0.0F, 0.0F, 1.0F);
-  auto* desktop_content = plainroot_ui_box_create_v1(
-      context_, PLAINROOT_UI_AXIS_VERTICAL, 20.0F, 0.0F);
+      plainroot_ui_vertical_scroll_area_create_v1(context_, 1.0F, 48.0F, 1.0F);
+  // The host has already reserved space for navigation. Reflow the same
+  // widgets using the width the page actually receives.
+  auto* desktop_content = plainroot_ui_adaptive_box_create_v1(
+      context_, PLAINROOT_UI_AXIS_VERTICAL, PLAINROOT_UI_AXIS_HORIZONTAL,
+      800.0F, section_gap, 0.0F);
   auto* display_page = plainroot_ui_box_create_v1(
       context_, PLAINROOT_UI_AXIS_VERTICAL, 20.0F, 0.0F);
   auto* display_scroll =
-      plainroot_ui_scroll_area_create_v1(context_, 0.0F, 0.0F, 1.0F);
+      plainroot_ui_vertical_scroll_area_create_v1(context_, 1.0F, 48.0F, 1.0F);
   auto* display_page_content = plainroot_ui_box_create_v1(
       context_, PLAINROOT_UI_AXIS_VERTICAL, 20.0F, 0.0F);
   if (desktop_page == nullptr || desktop_scroll == nullptr ||
@@ -294,46 +322,42 @@ bool AppearanceUi::build(std::string* error) {
                    PLAINROOT_UI_LABEL_BODY_SMALL);
     const char* preview_accessible = tr("Selected wallpaper preview");
     wallpaper_preview_ = plainroot_ui_image_create_v1(
-        context_, 0, 1, 1, 640.0F, 360.0F, PLAINROOT_UI_IMAGE_FIT_CONTAIN,
-        preview_accessible, length(preview_accessible), 2.0F);
+        context_, 0, 1, 1, 320.0F, 176.0F, PLAINROOT_UI_IMAGE_FIT_CONTAIN,
+        preview_accessible, length(preview_accessible), 0.0F);
+    if (wallpaper_preview_ == nullptr || wallpaper_status_ == nullptr) {
+      set_error(error, tr("Unable to assemble the appearance controls."));
+      return false;
+    }
   }
   auto* preview_card = make_card(context_, PLAINROOT_UI_CARD_ELEVATED);
   auto* preview_content = plainroot_ui_box_create_v1(
       context_, PLAINROOT_UI_AXIS_VERTICAL, 16.0F, 0.0F);
-  auto* desktop_split = plainroot_ui_split_pane_create_v1(
-      context_, PLAINROOT_UI_AXIS_HORIZONTAL, 0.67F, 620.0F, 340.0F,
-      1.0F, 1.0F);
   auto* preview_column = plainroot_ui_box_create_v1(
-      context_, PLAINROOT_UI_AXIS_VERTICAL, 20.0F, 1.0F);
+      context_, PLAINROOT_UI_AXIS_VERTICAL, section_gap, 2.0F);
   auto* wallpaper_column = plainroot_ui_box_create_v1(
       context_, PLAINROOT_UI_AXIS_VERTICAL, 16.0F, 1.0F);
   auto* wallpaper_image_alignment = plainroot_ui_alignment_create_v1(
-      context_, PLAINROOT_UI_ALIGN_CENTER, PLAINROOT_UI_ALIGN_CENTER, 0.0F);
+      context_, PLAINROOT_UI_ALIGN_STRETCH, PLAINROOT_UI_ALIGN_CENTER, 0.0F);
   auto* preview_details = plainroot_ui_box_create_v1(
       context_, PLAINROOT_UI_AXIS_VERTICAL, 8.0F, 0.0F);
   theme_name_ = make_label(context_, "", PLAINROOT_UI_COLOR_ON_SURFACE_V3,
-                           PLAINROOT_UI_LABEL_HEADLINE_SMALL);
-  theme_summary_ = make_label(
-      context_, tr("The preview updates as you change these choices."),
-      PLAINROOT_UI_COLOR_ON_SURFACE_VARIANT_V3, PLAINROOT_UI_LABEL_BODY_MEDIUM);
-  auto* apply_button = plainroot_ui_button_create_v1(
+                           PLAINROOT_UI_LABEL_TITLE_SMALL);
+  apply_scope_ = plainroot_ui_rich_text_create_v1(context_, 0.0F, 0.0F);
+  apply_button_ = plainroot_ui_button_create_v1(
       context_, tr("Apply to desktop"), length(tr("Apply to desktop")), 0.0F,
       apply_clicked, this);
-  apply_status_ = make_label(
-      context_, tr("Settings are unchanged until you apply."),
-      PLAINROOT_UI_COLOR_ON_SURFACE_VARIANT_V3, PLAINROOT_UI_LABEL_BODY_SMALL);
-  if (apply_button != nullptr)
-    (void)plainroot_ui_button_set_style_v1(apply_button,
+  apply_status_ = plainroot_ui_rich_text_create_v1(context_, 0.0F, 0.0F);
+  if (apply_button_ != nullptr)
+    (void)plainroot_ui_button_set_style_v1(apply_button_,
                                            PLAINROOT_UI_BUTTON_STYLE_FILLED);
   if (preview_card == nullptr || preview_content == nullptr ||
-      desktop_split == nullptr || preview_column == nullptr ||
+      preview_column == nullptr ||
       wallpaper_column == nullptr || wallpaper_image_alignment == nullptr ||
       preview_details == nullptr ||
-      theme_name_ == nullptr || theme_summary_ == nullptr ||
-      apply_button == nullptr || apply_status_ == nullptr ||
-      !append(desktop_content, desktop_split, error) ||
-      !append(desktop_split, preview_column, error) ||
-      !append(desktop_split, wallpaper_column, error) ||
+      theme_name_ == nullptr || apply_scope_ == nullptr ||
+      apply_button_ == nullptr || apply_status_ == nullptr ||
+      !append(desktop_content, preview_column, error) ||
+      !append(desktop_content, wallpaper_column, error) ||
       !append(preview_column, preview_card, error) ||
       !append(preview_card, preview_content, error))
     return false;
@@ -349,8 +373,7 @@ bool AppearanceUi::build(std::string* error) {
     return false;
   }
   if (!append(preview_content, preview_details, error) ||
-      !append(preview_details, theme_name_, error) ||
-      !append(preview_details, theme_summary_, error))
+      !append(preview_details, theme_name_, error))
     return false;
 
   auto* wallpaper_card = make_card(context_, PLAINROOT_UI_CARD_FILLED);
@@ -362,29 +385,50 @@ bool AppearanceUi::build(std::string* error) {
                    tr("Choose an image to sample its palette."), error))
     return false;
   if (!wallpapers_.empty()) {
-    pictures_scroll_ =
-        plainroot_ui_scroll_area_create_v1(context_, 0.0F, 480.0F, 1.0F);
+    auto* pictures_scroll =
+        plainroot_ui_vertical_scroll_area_create_v1(context_, 464.0F, 360.0F, 1.0F);
     auto* pictures_content_box = plainroot_ui_box_create_v1(
         context_, PLAINROOT_UI_AXIS_VERTICAL, 0.0F, 0.0F);
     bindings_.push_back({this, ChoiceKind::pictures});
     pictures_list_ = plainroot_ui_list_box_create_v1(
         context_, 4.0F, 0.0F, choice_changed, &bindings_.back());
-    if (!append(pictures_scroll_, pictures_content_box, error) ||
+    if (!append(pictures_scroll, pictures_content_box, error) ||
         !append(pictures_content_box, pictures_list_, error))
       return false;
+    constexpr std::string_view thumbnail_styles =
+        ".wallpaper-option { padding: 0px 8px 0px 96px; }";
+    constexpr std::string_view thumbnail_class = "wallpaper-option";
+    if (plainroot_ui_context_set_stylesheet_v1(
+            context_, thumbnail_styles.data(), thumbnail_styles.size()) !=
+        PLAINROOT_UI_RESULT_OK)
+      return false;
+    thumbnails_.resize(wallpapers_.size());
     for (std::size_t index = 0; index < wallpapers_.size(); ++index) {
       const auto& label = wallpapers_[index].label;
       auto* option = plainroot_ui_list_box_option_create_v1(
           context_, label.c_str(), static_cast<uint32_t>(label.size()),
           static_cast<int32_t>(index), 0.0F);
-      if (!append(pictures_list_, option, error)) return false;
+      thumbnails_[index] = {this, index};
+      if (!append(pictures_list_, option, error) ||
+          plainroot_ui_widget_set_minimum_size_v1(option, 0.0F, 56.0F) !=
+              PLAINROOT_UI_RESULT_OK ||
+          plainroot_ui_widget_set_style_classes_v1(
+              option, thumbnail_class.data(), thumbnail_class.size()) !=
+              PLAINROOT_UI_RESULT_OK ||
+          plainroot_ui_widget_set_tooltip_v1(
+              option, label.c_str(), static_cast<uint32_t>(label.size())) !=
+              PLAINROOT_UI_RESULT_OK ||
+          plainroot_ui_widget_set_render_callback_v1(
+              option, render_thumbnail, &thumbnails_[index]) !=
+              PLAINROOT_UI_RESULT_OK)
+        return false;
     }
     const bool initial_wallpaper_is_unknown =
         has_initial_selection_ && selection_.source == PaletteSource::wallpaper;
     if ((!initial_wallpaper_is_unknown &&
          plainroot_ui_list_box_set_value_v1(pictures_list_, 0) !=
              PLAINROOT_UI_RESULT_OK) ||
-        !append(wallpaper_content, pictures_scroll_, error)) {
+        !append(wallpaper_content, pictures_scroll, error)) {
       set_error(error, "unable to create the scrollable wallpaper list");
       return false;
     }
@@ -400,21 +444,18 @@ bool AppearanceUi::build(std::string* error) {
       !build_color_previews(colors_content, error))
     return false;
 
-  auto* action_alignment = plainroot_ui_alignment_create_v1(
-      context_, PLAINROOT_UI_ALIGN_END, PLAINROOT_UI_ALIGN_CENTER, 0.0F);
-  auto* action_row = plainroot_ui_box_create_v1(
-      context_, PLAINROOT_UI_AXIS_HORIZONTAL, 12.0F, 0.0F);
-  if (action_alignment == nullptr || action_row == nullptr ||
-      !append(desktop_page, action_alignment, error) ||
-      !append(action_alignment, action_row, error) ||
-      !append(action_row, apply_status_, error) ||
-      !append(action_row, apply_button, error))
+  auto* footer = plainroot_ui_adaptive_box_create_v1(
+      context_, PLAINROOT_UI_AXIS_VERTICAL, PLAINROOT_UI_AXIS_HORIZONTAL,
+      700.0F, 8.0F, 0.0F);
+  auto* footer_text = plainroot_ui_box_create_v1(
+      context_, PLAINROOT_UI_AXIS_VERTICAL, 4.0F, 1.0F);
+  if (!append(desktop_page, footer, error) ||
+      !append(footer, footer_text, error) ||
+      !append(footer_text, apply_scope_, error) ||
+      !append(footer_text, apply_status_, error) ||
+      !append_end_action(footer, apply_button_, error))
     return false;
 
-  if (!add_heading(display_page_content, tr("Target monitor"),
-                   tr("Choose the monitor for wallpaper and theme changes."),
-                   error, PLAINROOT_UI_LABEL_HEADLINE_SMALL))
-    return false;
   auto* display_card = make_card(context_, PLAINROOT_UI_CARD_FILLED);
   auto* display_content = make_card_content(context_);
   if (display_card == nullptr || display_content == nullptr ||
@@ -451,7 +492,7 @@ bool AppearanceUi::build(std::string* error) {
         PLAINROOT_UI_COLOR_ON_SURFACE_VARIANT_V3,
         PLAINROOT_UI_LABEL_BODY_SMALL);
     if (default_output_button == nullptr || default_output_status_ == nullptr ||
-        !append(display_content, default_output_button, error) ||
+        !append_end_action(display_content, default_output_button, error) ||
         !append(display_content, default_output_status_, error))
       return false;
   } else if (!append(display_content,
@@ -502,7 +543,7 @@ bool AppearanceUi::build(std::string* error) {
         !append(effects_content, wallpaper_gain_slider_, error) ||
         !append(effects_content, effects_actions, error) ||
         !append(effects_actions, wallpaper_state_status_, error) ||
-        !append(effects_actions, save_wallpaper_state, error))
+        !append_end_action(effects_actions, save_wallpaper_state, error))
       return false;
   }
 

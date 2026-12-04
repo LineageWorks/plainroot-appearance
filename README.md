@@ -16,13 +16,16 @@ limits, and build dependencies. Selecting an image loads its preview on a
 worker thread and samples up to five perceptually distinct, visible colors.
 Material 3 Tonal Spot turns the seed into semantic roles for
 primary, secondary, tertiary, error, and surfaces in light and dark variants.
-The generated theme preview shows paired role colors and their WCAG contrast
-ratios. The version 6 manifest keeps the complete Material role set, sampled
-colors, and the previous accent palette field for compatibility. Nord and
+The Desktop page shows the whole wallpaper, a scrollable thumbnail picker,
+and paired light and dark samples for the primary, secondary, and tertiary
+colors. The preview and picker stack at narrow widths and sit side by side
+when the content area has room. Full role contrast ratios are available in
+the debug log. The version 6 manifest keeps the complete Material role set,
+sampled colors, and the previous accent palette field for compatibility. Nord and
 Solarized remain built-in palette sources; Default, Retro, Modern, and Compact
-are style profiles. Changing a preview updates the theme summary and light/dark
-contrast preview and recolors the Appearance window immediately. It does not
-change the desktop theme or other apps until **Apply to desktop** is selected.
+are style profiles. Preview changes recolor the Appearance window. Use
+**Apply to desktop** to save the theme system-wide and assign the selected
+image to the named monitor when using a wallpaper-derived theme.
 For wallpaper sampling, choose a palette strategy: **Balanced** ranks common
 color neighborhoods with a slight saturation preference, **Dominant colors**
 prioritizes image coverage, and **Vivid colors** favors saturated regions.

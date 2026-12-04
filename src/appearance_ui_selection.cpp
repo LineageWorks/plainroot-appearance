@@ -2,6 +2,7 @@
 #include "i18n.hpp"
 
 #include <plainroot/core/log.hpp>
+#include <plainroot/ui/style.h>
 
 #include <filesystem>
 #include <string>
@@ -246,7 +247,7 @@ void AppearanceUi::accept_wallpaper_preview(
     (void)plainroot_ui_list_box_set_value_v1(
         pictures_list_, static_cast<int32_t>(index));
     update_preview();
-    set_wallpaper_status(index, tr("Wallpaper palette ready."));
+    set_wallpaper_status(index, {});
   } else {
     set_wallpaper_status(
         index,
@@ -258,14 +259,13 @@ void AppearanceUi::set_wallpaper_status(std::size_t index,
                                         const std::string& message) {
   if (index != selected_wallpaper_ || wallpaper_status_ == nullptr)
     return;
+  (void)plainroot_ui_widget_set_visible_v1(wallpaper_status_, !message.empty());
   (void)plainroot_ui_widget_set_text_v1(
       wallpaper_status_, message.c_str(), static_cast<uint32_t>(message.size()));
 }
 
 void AppearanceUi::set_apply_status(const std::string& message) {
-  if (apply_status_ == nullptr) return;
-  (void)plainroot_ui_widget_set_text_v1(
-      apply_status_, message.c_str(), static_cast<uint32_t>(message.size()));
+  set_paragraph(apply_status_, message);
 }
 
 void AppearanceUi::set_wallpaper_state(
@@ -309,6 +309,8 @@ void AppearanceUi::set_wallpaper_state(
         tr("Wallpaper settings loaded for this monitor."));
   }
   if (show_current_assignment) {
+    if (wallpaper_assignment_color_field_ != nullptr)
+      (void)plainroot_ui_widget_set_visible_v1(wallpaper_assignment_color_field_, 0);
     switch (state.assignment_kind) {
       case PLAINROOT_SETTINGS_WALLPAPER_IMAGE:
         set_wallpaper_assignment_status(
@@ -374,6 +376,14 @@ void AppearanceUi::set_default_output_status(const std::string& message) {
 }
 
 void AppearanceUi::update_preview() {
+  const bool wallpaper_source = selection_.source == PaletteSource::wallpaper;
+  const auto* output = selected_output();
+  if (apply_button_ != nullptr)
+    (void)plainroot_ui_widget_set_enabled_v1(
+        apply_button_, !wallpaper_source ||
+                           (selected_wallpaper_palette_ready_ && output != nullptr &&
+                            !output->stable_name.empty()));
+  set_apply_status({});
   const bool has_preview_palette =
       selection_.source != PaletteSource::wallpaper ||
       selection_.wallpaper_palette_size > 0;
@@ -382,18 +392,24 @@ void AppearanceUi::update_preview() {
     (void)plainroot_ui_context_set_theme_v5(context_, &theme);
   }
 
-  const auto label = generated_theme_label(selection_);
+  const auto* wallpaper_source_file = wallpaper(selected_wallpaper_);
+  const auto label = wallpaper_source && wallpaper_source_file != nullptr
+      ? wallpaper_source_file->path.filename().string()
+      : std::string(source_name(selection_.source));
   if (theme_name_ != nullptr) {
     (void)plainroot_ui_widget_set_text_v1(theme_name_, label.c_str(),
                                         static_cast<uint32_t>(label.size()));
   }
-  if (theme_summary_ != nullptr) {
-    const char* summary = selection_.source == PaletteSource::wallpaper
-        ? tr("Apply changes the wallpaper.")
-        : tr("Apply keeps the wallpaper.");
-    (void)plainroot_ui_widget_set_text_v1(
-        theme_summary_, summary,
-        static_cast<uint32_t>(std::char_traits<char>::length(summary)));
+  if (apply_scope_ != nullptr) {
+    std::string scope;
+    if (!wallpaper_source)
+      scope = tr("Applies the theme system-wide.");
+    else if (output != nullptr && !output->stable_name.empty())
+      scope = format(trf("Applies the theme system-wide and changes the wallpaper on %s."),
+                     output->label.c_str());
+    else
+      scope = tr("No monitor is available.");
+    set_paragraph(apply_scope_, scope);
   }
   const auto id = generated_theme_id(selection_);
   const std::string debug_message =

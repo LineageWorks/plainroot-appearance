@@ -6,6 +6,7 @@
 
 #include <cstddef>
 #include <condition_variable>
+#include <deque>
 #include <memory>
 #include <mutex>
 #include <optional>
@@ -22,6 +23,7 @@ class WallpaperLoader final {
   ~WallpaperLoader();
   void set_window(plainroot_toolkit_window* window) noexcept { window_ = window; }
   void request(std::size_t index);
+  void request_thumbnail(std::size_t index) noexcept;
   void join();
 
  private:
@@ -29,7 +31,9 @@ class WallpaperLoader final {
   struct Request {
     std::size_t index;
     std::string path;
-    PaletteStrategy strategy;
+    PaletteStrategy strategy = PaletteStrategy::balanced;
+    uint64_t preview_revision = 0;
+    bool thumbnail = false;
   };
   static void complete(void* user_data);
   static void destroy_result(void* user_data);
@@ -44,6 +48,8 @@ class WallpaperLoader final {
   std::mutex mutex_;
   std::condition_variable ready_;
   std::optional<Request> pending_;
+  std::deque<Request> thumbnails_;
+  uint64_t preview_revision_ = 0;
   std::thread worker_;
   bool stopping_ = false;
 };

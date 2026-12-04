@@ -747,3 +747,20 @@ msgstr "Не удалось загрузить предпросмотр обое
 
 #~ msgid "Unable to upload wallpaper."
 #~ msgstr "Не удалось загрузить обои в графический ресурс."
+
+#: src/appearance_ui_selection.cpp
+msgid "Applies the theme system-wide."
+msgstr "Применяет тему для всей системы."
+
+#: src/appearance_ui_selection.cpp
+#, c-format
+msgid "Applies the theme system-wide and changes the wallpaper on %s."
+msgstr "Применяет тему для всей системы и меняет обои на мониторе %s."
+
+#: src/appearance_ui_wallpaper.cpp
+msgid "Change the wallpaper for this monitor."
+msgstr "Измените обои для этого монитора."
+
+#: src/appearance_ui_wallpaper.cpp
+msgid "Wallpaper assignment saved."
+msgstr "Назначение обоев сохранено."

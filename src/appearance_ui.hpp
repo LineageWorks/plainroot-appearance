@@ -12,6 +12,7 @@
 #include <cstdint>
 #include <functional>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -57,6 +58,11 @@ class AppearanceUi final {
     wallpaper_request_ = std::move(request);
   }
   void request_selected_wallpaper();
+  void set_thumbnail_request(std::function<void(std::size_t)> request) {
+    thumbnail_request_ = std::move(request);
+  }
+  void accept_thumbnail(std::size_t index, plainroot_render_image_id image,
+                        uint32_t width, uint32_t height);
   bool select_wallpaper_path(const std::string& path);
   std::size_t selected_wallpaper() const noexcept {
     return selected_wallpaper_;
@@ -140,10 +146,23 @@ class AppearanceUi final {
     int32_t value;
     plainroot_ui_widget* item;
   };
+  struct Thumbnail {
+    AppearanceUi* owner = nullptr;
+    std::size_t index = 0;
+    plainroot_render_image_id image = 0;
+    uint32_t width = 0;
+    uint32_t height = 0;
+    bool requested = false;
+  };
+
+  static int render_thumbnail(void* user_data,
+                              const plainroot_ui_rect_v1* bounds,
+                              const plainroot_ui_theme_v1* theme,
+                              plainroot_render_command_list_v2* commands);
+
   struct ContrastPreview {
     uint32_t background_role = 0;
     uint32_t foreground_role = 0;
-    plainroot_ui_widget* label = nullptr;
     std::array<float, 4> light_background{};
     std::array<float, 4> light_foreground{};
     std::array<float, 4> dark_background{};
@@ -177,6 +196,9 @@ class AppearanceUi final {
                                           std::string* error);
   bool append(plainroot_ui_widget* parent, plainroot_ui_widget* child,
               std::string* error);
+  bool append_end_action(plainroot_ui_widget* parent, plainroot_ui_widget* action,
+                         std::string* error);
+  static void set_paragraph(plainroot_ui_widget* widget, std::string_view text);
   bool add_heading(plainroot_ui_widget* parent, const char* title,
                    const char* description, std::string* error,
                    uint32_t typography = PLAINROOT_UI_LABEL_TITLE_MEDIUM);
@@ -198,6 +220,9 @@ class AppearanceUi final {
   std::vector<ChoiceBinding> bindings_;
   std::vector<MenuChoiceBinding> menu_bindings_;
   std::function<void(std::size_t)> wallpaper_request_;
+  std::function<void(std::size_t)> thumbnail_request_;
+  std::vector<Thumbnail> thumbnails_;
+  bool rtl_ = false;
   std::function<void()> apply_request_;
   std::function<void()> default_output_request_;
   std::function<void(const std::string&)> wallpaper_state_request_;
@@ -219,13 +244,13 @@ class AppearanceUi final {
   plainroot_ui_widget* wallpaper_assignment_color_field_ = nullptr;
   plainroot_ui_widget* wallpaper_assignment_status_ = nullptr;
   plainroot_ui_widget* wallpaper_assignment_apply_button_ = nullptr;
+  plainroot_ui_widget* apply_button_ = nullptr;
   plainroot_ui_widget* apply_status_ = nullptr;
-  plainroot_ui_widget* pictures_scroll_ = nullptr;
   plainroot_ui_widget* pictures_list_ = nullptr;
   plainroot_ui_widget* wallpaper_preview_ = nullptr;
   plainroot_ui_widget* wallpaper_status_ = nullptr;
   plainroot_ui_widget* theme_name_ = nullptr;
-  plainroot_ui_widget* theme_summary_ = nullptr;
+  plainroot_ui_widget* apply_scope_ = nullptr;
   std::array<ContrastPreview, 13> color_previews_{};
   std::size_t selected_wallpaper_ = 0;
   std::size_t selected_output_ = 0;

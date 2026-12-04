@@ -771,3 +771,20 @@ msgstr "Die Hintergrundbildvorschau kann nicht hochgeladen werden."
 
 #~ msgid "Unable to upload wallpaper."
 #~ msgstr "Das Hintergrundbild kann nicht hochgeladen werden."
+
+#: src/appearance_ui_selection.cpp
+msgid "Applies the theme system-wide."
+msgstr "Wendet das Design systemweit an."
+
+#: src/appearance_ui_selection.cpp
+#, c-format
+msgid "Applies the theme system-wide and changes the wallpaper on %s."
+msgstr "Wendet das Design systemweit an und ändert das Hintergrundbild auf %s."
+
+#: src/appearance_ui_wallpaper.cpp
+msgid "Change the wallpaper for this monitor."
+msgstr "Ändern Sie das Hintergrundbild für diesen Monitor."
+
+#: src/appearance_ui_wallpaper.cpp
+msgid "Wallpaper assignment saved."
+msgstr "Hintergrundzuweisung gespeichert."

@@ -731,3 +731,20 @@ msgstr "تعذر تحميل معاينة الخلفية إلى مورد الرس
 
 #~ msgid "Unable to upload wallpaper."
 #~ msgstr "تعذر تحميل الخلفية إلى مورد الرسومات."
+
+#: src/appearance_ui_selection.cpp
+msgid "Applies the theme system-wide."
+msgstr "يطبّق السمة على مستوى النظام."
+
+#: src/appearance_ui_selection.cpp
+#, c-format
+msgid "Applies the theme system-wide and changes the wallpaper on %s."
+msgstr "يطبّق السمة على مستوى النظام ويغيّر الخلفية على %s."
+
+#: src/appearance_ui_wallpaper.cpp
+msgid "Change the wallpaper for this monitor."
+msgstr "غيّر خلفية هذه الشاشة."
+
+#: src/appearance_ui_wallpaper.cpp
+msgid "Wallpaper assignment saved."
+msgstr "تم حفظ تعيين الخلفية."

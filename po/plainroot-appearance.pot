@@ -539,3 +539,20 @@ msgstr ""
 #: src/wallpaper_loader.cpp:209
 msgid "Unable to upload wallpaper preview."
 msgstr ""
+
+#: src/appearance_ui_selection.cpp
+msgid "Applies the theme system-wide."
+msgstr ""
+
+#: src/appearance_ui_selection.cpp
+#, c-format
+msgid "Applies the theme system-wide and changes the wallpaper on %s."
+msgstr ""
+
+#: src/appearance_ui_wallpaper.cpp
+msgid "Change the wallpaper for this monitor."
+msgstr ""
+
+#: src/appearance_ui_wallpaper.cpp
+msgid "Wallpaper assignment saved."
+msgstr ""

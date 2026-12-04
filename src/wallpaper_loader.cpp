@@ -18,6 +18,8 @@ namespace plainroot::appearance {
 struct WallpaperLoader::LoadedImage {
   WallpaperLoader* loader = nullptr;
   std::size_t index = 0;
+  uint64_t preview_revision = 0;
+  bool thumbnail = false;
   uint32_t width = 0;
   uint32_t height = 0;
   std::size_t row_stride = 0;
@@ -47,11 +49,30 @@ void WallpaperLoader::request(std::size_t index) {
       std::lock_guard lock(mutex_);
       if (stopping_) return;
       pending_ = Request{index, source->path.string(),
-                         ui_->selection().palette_strategy};
+                         ui_->selection().palette_strategy, ++preview_revision_};
     }
     ready_.notify_one();
   } catch (...) {
     ui_->set_wallpaper_status(index, tr("Unable to start wallpaper decoding."));
+  }
+}
+
+void WallpaperLoader::request_thumbnail(std::size_t index) noexcept {
+  const auto* source = ui_ == nullptr ? nullptr : ui_->wallpaper(index);
+  if (source == nullptr || application_ == nullptr || window_ == nullptr) return;
+  try {
+    if (!worker_.joinable())
+      worker_ = std::thread(&WallpaperLoader::worker_loop, this);
+    {
+      std::lock_guard lock(mutex_);
+      if (stopping_) return;
+      thumbnails_.push_back({index, source->path.string(),
+                             PaletteStrategy::balanced, 0, true});
+    }
+    ready_.notify_one();
+  } catch (...) {
+    (void)plainroot::core::logging::write(
+        PLAINROOT_LOG_LEVEL_WARN, "wallpaper", "unable to queue wallpaper thumbnail");
   }
 }
 
@@ -70,10 +91,17 @@ void WallpaperLoader::worker_loop() {
     Request request{};
     {
       std::unique_lock lock(mutex_);
-      ready_.wait(lock, [this] { return stopping_ || pending_.has_value(); });
+      ready_.wait(lock, [this] {
+        return stopping_ || pending_.has_value() || !thumbnails_.empty();
+      });
       if (stopping_) return;
-      request = std::move(*pending_);
-      pending_.reset();
+      if (pending_) {
+        request = std::move(*pending_);
+        pending_.reset();
+      } else {
+        request = std::move(thumbnails_.front());
+        thumbnails_.pop_front();
+      }
     }
     (void)plainroot::core::logging::write(
         PLAINROOT_LOG_LEVEL_DEBUG, "wallpaper",
@@ -109,17 +137,21 @@ std::unique_ptr<WallpaperLoader::LoadedImage> WallpaperLoader::load(
     result = std::make_unique<LoadedImage>();
     result->loader = this;
     result->index = request.index;
+    result->preview_revision = request.preview_revision;
+    result->thumbnail = request.thumbnail;
     plainroot::image::Image image;
     if (!plainroot::image::Image::load_file(request.path, &image,
                                           &result->error))
       return result;
-    result->palette = extract_wallpaper_palette(
-        image.width(), image.height(), image.row_stride(),
-        {image.rgba(), image.byte_count()}, request.strategy);
+    if (!request.thumbnail)
+      result->palette = extract_wallpaper_palette(
+          image.width(), image.height(), image.row_stride(),
+          {image.rgba(), image.byte_count()}, request.strategy);
     const uint32_t source_width = image.width();
     const uint32_t source_height = image.height();
+    const double max_edge = request.thumbnail ? 160.0 : 1920.0;
     const double scale =
-        std::min(1.0, 1920.0 / std::max(source_width, source_height));
+        std::min(1.0, max_edge / std::max(source_width, source_height));
     result->width =
         std::max(1U, static_cast<uint32_t>(source_width * scale));
     result->height =
@@ -179,12 +211,15 @@ void WallpaperLoader::destroy_result(void* user_data) {
 }
 
 void WallpaperLoader::apply(LoadedImage& result) {
-  if (ui_ == nullptr || window_ == nullptr ||
-      ui_->selected_wallpaper() != result.index)
+  if (ui_ == nullptr || window_ == nullptr) return;
+  if (!result.thumbnail && (ui_->selected_wallpaper() != result.index ||
+                            result.preview_revision != preview_revision_))
     return;
   if (!result.error.empty()) {
+    if (result.thumbnail) return;
     ui_->set_wallpaper_status(result.index,
                               tr("Unable to load wallpaper preview."));
+    (void)plainroot_toolkit_window_request_redraw(window_);
     return;
   }
 
@@ -196,6 +231,19 @@ void WallpaperLoader::apply(LoadedImage& result) {
   image.rgba = result.rgba.data();
   image.byte_count = result.rgba.size();
   std::array<char, 512> error{};
+  if (result.thumbnail) {
+    plainroot_render_image_id thumbnail = 0;
+    if (plainroot_toolkit_window_create_image_v1(
+            window_, &image, &thumbnail, error.data(), error.size()) ==
+        PLAINROOT_TOOLKIT_RESULT_OK) {
+      ui_->accept_thumbnail(result.index, thumbnail, result.width, result.height);
+      (void)plainroot_toolkit_window_request_redraw(window_);
+    } else {
+      (void)plainroot::core::logging::write(
+          PLAINROOT_LOG_LEVEL_WARN, "wallpaper", "unable to upload wallpaper thumbnail");
+    }
+    return;
+  }
   const auto status = preview_image_ == 0
       ? plainroot_toolkit_window_create_image_v1(
             window_, &image, &preview_image_, error.data(), error.size())
@@ -207,6 +255,7 @@ void WallpaperLoader::apply(LoadedImage& result) {
         error[0] == '\0' ? "unable to upload wallpaper preview" : error.data());
     ui_->set_wallpaper_status(
         result.index, tr("Unable to upload wallpaper preview."));
+    (void)plainroot_toolkit_window_request_redraw(window_);
     return;
   }
   if (const auto* source = ui_->wallpaper(result.index); source != nullptr) {
