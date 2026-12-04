@@ -76,18 +76,6 @@ void AppearanceUi::menu_choice_clicked(void* user_data,
     binding->owner->apply_menu_choice(binding->kind, binding->value);
 }
 
-void AppearanceUi::theme_menu_clicked(void* user_data,
-                                      plainroot_ui_widget* action) {
-  auto* owner = static_cast<AppearanceUi*>(user_data);
-  if (owner != nullptr) owner->open_menu(owner->theme_menu_, action);
-}
-
-void AppearanceUi::desktop_menu_clicked(void* user_data,
-                                        plainroot_ui_widget* action) {
-  auto* owner = static_cast<AppearanceUi*>(user_data);
-  if (owner != nullptr) owner->open_menu(owner->desktop_menu_, action);
-}
-
 bool AppearanceUi::append_menu_choice(plainroot_ui_widget* menu,
                                       ChoiceKind kind, int32_t value,
                                       const char* label, bool selected,
@@ -98,15 +86,6 @@ bool AppearanceUi::append_menu_choice(plainroot_ui_widget* menu,
       context_, label, static_cast<uint32_t>(std::char_traits<char>::length(label)),
       selected ? 1U : 0U, 0.0F, menu_choice_clicked, &binding);
   return append(menu, binding.item, error);
-}
-
-void AppearanceUi::open_menu(plainroot_ui_widget* menu,
-                             plainroot_ui_widget* anchor) {
-  if (menu == nullptr || anchor == nullptr) return;
-  uint32_t open = 0;
-  (void)plainroot_ui_menu_get_open_v1(menu, &open);
-  (void)plainroot_ui_menu_set_anchor_v1(menu, anchor);
-  (void)plainroot_ui_menu_set_open_v1(menu, open == 0 ? 1U : 0U);
 }
 
 void AppearanceUi::apply_menu_choice(ChoiceKind kind, int32_t value) {

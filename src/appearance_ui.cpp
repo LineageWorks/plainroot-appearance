@@ -236,12 +236,12 @@ bool AppearanceUi::build_menus(std::string* error) {
       !add_submenu(tr("Style profile"), profile_menu_))
     return false;
 
-  const plainroot_toolkit_app_bar_action_v2 theme_action{
-      sizeof(plainroot_toolkit_app_bar_action_v2), 1,
-      PLAINROOT_UI_ICON_SETTINGS, tr("Theme options"),
-      length(tr("Theme options")), 1, theme_menu_clicked, this};
-  if (plainroot_toolkit_navigation_host_set_global_action_v2(
-          navigation_host_, &theme_action) != PLAINROOT_TOOLKIT_RESULT_OK) {
+  const char* theme_options = tr("Theme options");
+  const plainroot_toolkit_navigation_menu_v1 theme_menu{
+      sizeof(theme_menu), 1, PLAINROOT_UI_ICON_SETTINGS, theme_options,
+      length(theme_options), 1, theme_menu_};
+  if (plainroot_toolkit_navigation_host_set_global_menu_v1(
+          navigation_host_, &theme_menu) != PLAINROOT_TOOLKIT_RESULT_OK) {
     set_error(error, tr("Unable to assemble the appearance controls."));
     return false;
   }
@@ -551,12 +551,12 @@ bool AppearanceUi::build(std::string* error) {
                 error) ||
       !add_page(display_page, 2, tr("Display"), PLAINROOT_UI_ICON_INFO, error))
     return false;
-  const plainroot_toolkit_app_bar_action_v2 desktop_action{
-      sizeof(plainroot_toolkit_app_bar_action_v2), 2,
-      PLAINROOT_UI_ICON_MORE, tr("Desktop options"),
-      length(tr("Desktop options")), 1, desktop_menu_clicked, this};
-  if (plainroot_toolkit_navigation_host_set_destination_actions_v2(
-          navigation_host_, 1, &desktop_action, 1) !=
+  const char* desktop_options = tr("Desktop options");
+  const plainroot_toolkit_navigation_menu_v1 desktop_menu{
+      sizeof(desktop_menu), 2, PLAINROOT_UI_ICON_MORE, desktop_options,
+      length(desktop_options), 1, desktop_menu_};
+  if (plainroot_toolkit_navigation_host_set_destination_menu_v1(
+          navigation_host_, 1, &desktop_menu) !=
       PLAINROOT_TOOLKIT_RESULT_OK) {
     set_error(error, tr("Unable to assemble the appearance controls."));
     return false;

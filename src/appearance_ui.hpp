@@ -172,10 +172,6 @@ class AppearanceUi final {
   static void choice_changed(void* user_data, plainroot_ui_widget* widget);
   static void menu_choice_clicked(void* user_data,
                                   plainroot_ui_widget* widget);
-  static void theme_menu_clicked(void* user_data,
-                                 plainroot_ui_widget* action);
-  static void desktop_menu_clicked(void* user_data,
-                                  plainroot_ui_widget* action);
   static int render_contrast_preview(void* user_data,
                                      const plainroot_ui_rect_v1* bounds,
                                      const plainroot_ui_theme_v1* theme,
@@ -210,7 +206,6 @@ class AppearanceUi final {
                           std::string* error);
   void apply_menu_choice(ChoiceKind kind, int32_t value);
   void sync_menu_selections();
-  void open_menu(plainroot_ui_widget* menu, plainroot_ui_widget* anchor);
   bool build_color_previews(plainroot_ui_widget* parent, std::string* error);
   void update_preview();
   void update_color_previews();
