@@ -74,6 +74,7 @@ appearance_operations_library = shared_library(
   [
     'src/appearance_operations.cpp',
     'src/appearance_operations_apply.cpp',
+    'src/theme_targets.cpp',
     'src/gtk_theme_exporter.cpp',
     'src/terminal_theme_exporter.cpp',
     'src/wezterm_theme_exporter.cpp',
@@ -85,7 +86,7 @@ appearance_operations_library = shared_library(
   ],
   include_directories: include_directories('include', 'src'),
   dependencies: [ui_dep, core_dep, i18n_dep, settings_client_dep,
-                 openssl_dep, mcu_dep],
+                 openssl_dep, mcu_dep, jansson_dep],
   cpp_args: ['-DPLAINROOT_APPEARANCE_OPERATIONS_BUILD',
              '-fvisibility-inlines-hidden'],
   version: '0.1.0',
@@ -116,6 +117,7 @@ pkg.generate(
     'plainroot-settings-client >= 0.1.0',
     'openssl >= 3.0',
     'absl_strings',
+    'jansson',
   ],
 )
 
@@ -147,3 +149,8 @@ executable(
                  jansson_dep],
   install: true,
 )
+
+if get_option('alacritty_theme_extension')
+  install_subdir('extensions/org.alacritty.Alacritty',
+    install_dir: get_option('datadir') / 'plainroot/appearance/generators')
+endif

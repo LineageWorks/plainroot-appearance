@@ -4,3 +4,10 @@ option(
   value: '',
   description: 'Path to the Material Color Utilities source checkout',
 )
+
+option(
+  'alacritty_theme_extension',
+  type: 'boolean',
+  value: false,
+  description: 'Install the optional Alacritty theme generator attachment',
+)

@@ -105,6 +105,13 @@ or Starship configuration files.
 See [`plainroot-appearance-roadmap.md`](../plainroot-docs/plainroot-appearance-roadmap.md)
 for the naming model and migration plan.
 
+## Attach app and widget generators
+
+Applications, widgets, and third-party extensions can install a generator
+manifest. Each attachment maps semantic colors for a native target or
+renders files for the target application's native import mechanism.
+[Theme generator contract](THEME-GENERATORS.md)
+
 ## Build from the project-family checkout
 
 Build `plainroot-core` and `plainroot-toolkit` and their dependencies first, then

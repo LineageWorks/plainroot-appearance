@@ -2,6 +2,7 @@
 #include "generated_file.hpp"
 #include "gtk_theme_exporter.hpp"
 #include "terminal_theme_exporter.hpp"
+#include "theme_targets.hpp"
 #include "wezterm_theme_exporter.hpp"
 
 #include <plainroot/settings/client.h>
@@ -40,14 +41,14 @@ void write_json_string(std::ostream& output, std::string_view value) {
 
 std::filesystem::path data_directory() {
   const char* xdg_data = std::getenv("XDG_DATA_HOME");
-  if (xdg_data != nullptr && *xdg_data != '\0') return xdg_data;
+  if (xdg_data != nullptr && *xdg_data == '/') return xdg_data;
   const char* home = std::getenv("HOME");
   return std::filesystem::path(home == nullptr ? "." : home) / ".local" /
          "share";
 }
 
 bool write_theme_bundle(const ThemeSelection& selection,
-                        std::filesystem::path* saved_path,
+                        std::vector<ThemeTargetFile>& target_files,
                         std::string* error) {
   const auto theme = make_ui_theme(selection);
   const auto status_theme = make_ui_theme_v5(selection);
@@ -259,7 +260,7 @@ bool write_theme_bundle(const ThemeSelection& selection,
          << "    \"focus_width\": " << theme.base.base.focus_width << ",\n"
          << "    \"motion_scale\": " << theme.base.base.motion_scale << "\n"
          << "  }\n}\n";
-  const std::string serialized = output.str();
+  std::string serialized = output.str();
   plainroot_ui_theme_v5 validated_theme{};
   validated_theme.struct_size = sizeof(validated_theme);
   if (plainroot_ui_theme_parse_bundle_json_v1(
@@ -270,9 +271,9 @@ bool write_theme_bundle(const ThemeSelection& selection,
       *error = "generated theme bundle failed semantic validation";
     return false;
   }
-  if (!detail::write_generated_file(path, serialized, error)) return false;
-  if (saved_path != nullptr) *saved_path = path;
-  return true;
+  if (!generate_theme_targets(data_directory(), material_roles, serialized, target_files, error))
+    return false;
+  return detail::write_generated_file(path, serialized, error);
 }
 
 class AppearanceApplyLock {
@@ -421,7 +422,8 @@ plainroot_appearance_result_v1 apply_prepared_appearance(
     return PLAINROOT_APPEARANCE_RESULT_CONFLICT;
   }
 
-  if (!write_theme_bundle(selection, nullptr, &operation_error)) {
+  std::vector<ThemeTargetFile> target_files;
+  if (!write_theme_bundle(selection, target_files, &operation_error)) {
     plainroot_settings_client_destroy(client);
     set_outcome(report, PLAINROOT_APPEARANCE_APPLY_TARGET_THEME_BUNDLE,
                 PLAINROOT_APPEARANCE_APPLY_FAILED);
@@ -470,6 +472,14 @@ plainroot_appearance_result_v1 apply_prepared_appearance(
   }
   set_outcome(report, PLAINROOT_APPEARANCE_APPLY_TARGET_WEZTERM_THEME,
               PLAINROOT_APPEARANCE_APPLY_SUCCEEDED);
+
+  if (!write_theme_targets(data_directory(), target_files, &operation_error)) {
+    plainroot_settings_client_destroy(client);
+    set_outcome(report, PLAINROOT_APPEARANCE_APPLY_TARGET_THEME_BUNDLE,
+                PLAINROOT_APPEARANCE_APPLY_FAILED);
+    if (message != nullptr) *message = operation_error;
+    return PLAINROOT_APPEARANCE_RESULT_IO_ERROR;
+  }
 
   error.fill('\0');
   const char* color_scheme = selection.variant == ColorVariant::dark
