@@ -154,3 +154,16 @@ if get_option('alacritty_theme_extension')
   install_subdir('extensions/org.alacritty.Alacritty',
     install_dir: get_option('datadir') / 'plainroot/appearance/generators')
 endif
+
+gtk_theme_exporter_test = executable(
+  'plainroot-gtk-theme-exporter-tests',
+  [
+    'tests/gtk_theme_exporter_test.cpp',
+    'src/gtk_theme_exporter.cpp',
+    'src/material_theme_generator.cpp',
+    'src/operations_theme_model.cpp',
+  ],
+  include_directories: include_directories('src'),
+  dependencies: [ui_dep, core_dep, i18n_dep, mcu_dep],
+)
+test('Material 3 GTK theme files and variants', gtk_theme_exporter_test)

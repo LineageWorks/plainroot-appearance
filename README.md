@@ -105,6 +105,21 @@ or Starship configuration files.
 See [`plainroot-appearance-roadmap.md`](../plainroot-docs/plainroot-appearance-roadmap.md)
 for the naming model and migration plan.
 
+## Generated GTK themes
+
+Appearance uses the selected Material 3 palette to style GTK 3 and GTK 4.
+Their theme directories contain `gtk.css` for the applied mode and explicit
+light and dark stylesheets for toolkits that request a variant. The generator
+inherits each GTK version's native widget baseline and applies paired colors
+to suggested and destructive actions, outlined inputs, selected rows and
+tabs, checkboxes, radios, switches, sliders, and progress bars. Focus, hover,
+press, and disabled states have separate treatments. GTK controls retain their
+native text direction and input behavior.
+
+The theme is selected through the usual Appearance Apply action. GTK
+applications that accept the active theme load it by name. Some applications
+own their styling and use the desktop light or dark preference separately.
+
 ## Attach app and widget generators
 
 Applications, widgets, and third-party extensions can install a generator
