@@ -11,3 +11,10 @@ option(
   value: false,
   description: 'Install the optional Alacritty theme generator attachment',
 )
+
+option(
+  'cursor_theme_generation',
+  type: 'feature',
+  value: 'auto',
+  description: 'Generate recolored Oreo Xcursor and Hyprcursor themes',
+)

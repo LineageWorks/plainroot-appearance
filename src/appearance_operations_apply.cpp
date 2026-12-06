@@ -4,6 +4,9 @@
 #include "terminal_theme_exporter.hpp"
 #include "theme_targets.hpp"
 #include "wezterm_theme_exporter.hpp"
+#ifdef PLAINROOT_APPEARANCE_CURSOR_EXPORT
+#include "cursor_theme_exporter.hpp"
+#endif
 
 #include <plainroot/settings/client.h>
 
@@ -472,6 +475,16 @@ plainroot_appearance_result_v1 apply_prepared_appearance(
   }
   set_outcome(report, PLAINROOT_APPEARANCE_APPLY_TARGET_WEZTERM_THEME,
               PLAINROOT_APPEARANCE_APPLY_SUCCEEDED);
+
+#ifdef PLAINROOT_APPEARANCE_CURSOR_EXPORT
+  if (!export_cursor_theme(selection, data_directory(), &operation_error)) {
+    plainroot_settings_client_destroy(client);
+    set_outcome(report, PLAINROOT_APPEARANCE_APPLY_TARGET_THEME_BUNDLE,
+                PLAINROOT_APPEARANCE_APPLY_FAILED);
+    if (message != nullptr) *message = operation_error;
+    return PLAINROOT_APPEARANCE_RESULT_IO_ERROR;
+  }
+#endif
 
   if (!write_theme_targets(data_directory(), target_files, &operation_error)) {
     plainroot_settings_client_destroy(client);

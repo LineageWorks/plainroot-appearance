@@ -120,6 +120,27 @@ The theme is selected through the usual Appearance Apply action. GTK
 applications that accept the active theme load it by name. Some applications
 own their styling and use the desktop light or dark preference separately.
 
+## Generated cursor theme
+
+Apply recolors the Oreo cursor artwork with the selected Material 3 palette
+and writes `Plainroot-Oreo` under `$XDG_DATA_HOME/icons/` (by default,
+`~/.local/share/icons/`). The same theme contains Xcursor images at 16, 24,
+32, 48, 64, and 96 pixels and scalable Hyprcursor artwork. It includes the
+Wayland cursor-shape protocol names, legacy Xcursor aliases, and Oreo’s wait
+and progress animations.
+
+Select `Plainroot-Oreo` in the desktop’s cursor settings. On desktops that use
+GSettings, run `gsettings set org.gnome.desktop.interface cursor-theme Plainroot-Oreo`.
+On Hyprland, `hyprctl setcursor Plainroot-Oreo 24` selects the Hyprcursor theme at
+24 pixels. Later Appearance applies regenerate the same theme name with the current
+palette. Run the same command to reload the theme in a running compositor.
+When using a custom `XDG_DATA_HOME`, include it in the compositor’s
+`XDG_DATA_DIRS` so Hyprcursor can find the generated theme.
+
+Cursor generation uses the Oreo sources provided by `plainroot-art` and is
+available when built with libXcursor, librsvg, and libarchive. Set
+`-Dcursor_theme_generation=enabled` to require these dependencies at build time.
+
 ## Attach app and widget generators
 
 Applications, widgets, and third-party extensions can install a generator

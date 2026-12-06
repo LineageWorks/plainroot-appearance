@@ -69,6 +69,23 @@ mcu_dep = declare_dependency(
   dependencies: [absl_strings_dep],
 )
 
+cursor_feature = get_option('cursor_theme_generation')
+cursor_dependencies = [
+  dependency('xcursor', required: cursor_feature),
+  dependency('librsvg-2.0', version: '>= 2.46', required: cursor_feature),
+  dependency('libarchive', required: cursor_feature),
+]
+cursor_sources = []
+cursor_args = []
+cursor_package_requires = []
+if cursor_dependencies[0].found() and cursor_dependencies[1].found() and cursor_dependencies[2].found()
+  cursor_sources = ['src/cursor_theme_exporter.cpp']
+  cursor_args = ['-DPLAINROOT_APPEARANCE_CURSOR_EXPORT']
+  cursor_package_requires = ['xcursor', 'librsvg-2.0 >= 2.46', 'libarchive']
+else
+  cursor_dependencies = []
+endif
+
 appearance_operations_library = shared_library(
   'plainroot-appearance-operations',
   [
@@ -83,12 +100,12 @@ appearance_operations_library = shared_library(
     'src/wallpaper_palette.cpp',
     'src/wallpaper_catalog_discovery.cpp',
     'src/wallpaper_catalog_api.cpp',
-  ],
+  ] + cursor_sources,
   include_directories: include_directories('include', 'src'),
   dependencies: [ui_dep, core_dep, i18n_dep, settings_client_dep,
-                 openssl_dep, mcu_dep, jansson_dep],
+                 openssl_dep, mcu_dep, jansson_dep] + cursor_dependencies,
   cpp_args: ['-DPLAINROOT_APPEARANCE_OPERATIONS_BUILD',
-             '-fvisibility-inlines-hidden'],
+             '-fvisibility-inlines-hidden'] + cursor_args,
   version: '0.1.0',
   soversion: '0',
   gnu_symbol_visibility: 'hidden',
@@ -118,7 +135,7 @@ pkg.generate(
     'openssl >= 3.0',
     'absl_strings',
     'jansson',
-  ],
+  ] + cursor_package_requires,
 )
 
 install_data(
