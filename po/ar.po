@@ -461,24 +461,6 @@ msgstr "خدمة الإعدادات غير متاحة."
 msgid "Unable to save default monitor: %s"
 msgstr "تعذر حفظ الشاشة الافتراضية: %s"
 
-#: src/main.cpp:612
-#, c-format
-msgid "Default monitor and palette source saved: %s"
-msgstr "حُفظت الشاشة الافتراضية ومصدر لوحة الألوان: %s"
-
-#: src/main.cpp:616
-msgid "Default monitor saved, but its assigned wallpaper could not be loaded."
-msgstr "حُفظت الشاشة الافتراضية، لكن تعذر تحميل الخلفية المعينة لها."
-
-#: src/main.cpp:620
-msgid ""
-"Default monitor saved; it has no assigned wallpaper. Choose a palette image."
-msgstr "حُفظت الشاشة الافتراضية دون خلفية معينة. اختر صورة للوحة الألوان."
-
-#: src/main.cpp:623
-msgid "Default monitor saved, but its wallpaper assignment could not be read."
-msgstr "حُفظت الشاشة الافتراضية، لكن تعذرت قراءة الخلفية المعينة لها."
-
 #: src/theme_model.cpp:79
 msgid "Nord palette"
 msgstr "لوحة Nord"
@@ -748,3 +730,55 @@ msgstr "غيّر خلفية هذه الشاشة."
 #: src/appearance_ui_wallpaper.cpp
 msgid "Wallpaper assignment saved."
 msgstr "تم حفظ تعيين الخلفية."
+
+msgid "Theme settings"
+msgstr "إعدادات السمة"
+
+msgid "Color mode"
+msgstr "نمط الألوان"
+
+msgid "Show sample interface"
+msgstr "إظهار نموذج الواجهة"
+
+msgid "Theme preview"
+msgstr "معاينة السمة"
+
+msgid "Sample input field"
+msgstr "حقل إدخال نموذجي"
+
+msgid "Wallpaper collection"
+msgstr "مجموعة الخلفيات"
+
+msgid "Advanced semantic colors and contrast"
+msgstr "الألوان الدلالية والتباين"
+
+#, c-format
+msgid "%s · Light %.2f:1 · Dark %.2f:1"
+msgstr "%s · فاتح %.2f:1 · داكن %.2f:1"
+
+msgid "Changes affect the selected monitor only."
+msgstr "تؤثر التغييرات في الشاشة المحددة فقط."
+
+msgid "Default monitor"
+msgstr "الشاشة الافتراضية"
+
+msgid "Select a connected monitor to continue."
+msgstr "اختر شاشة متصلة للمتابعة."
+
+msgid "The selected monitor disconnected. Select a connected monitor to continue."
+msgstr "انقطع اتصال الشاشة المحددة. اختر شاشة متصلة للمتابعة."
+
+msgid "Window controls"
+msgstr "عناصر التحكم في النافذة"
+
+msgid "Minimize to tray"
+msgstr "تصغير إلى علبة النظام"
+
+msgid "Toggle floating mode"
+msgstr "تبديل وضع النافذة العائمة"
+
+msgid "Close Appearance"
+msgstr "إغلاق المظهر"
+
+msgid "Default monitor saved."
+msgstr "تم حفظ الشاشة الافتراضية."

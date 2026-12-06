@@ -451,24 +451,6 @@ msgstr ""
 msgid "Unable to save default monitor: %s"
 msgstr ""
 
-#: src/main.cpp:612
-#, c-format
-msgid "Default monitor and palette source saved: %s"
-msgstr ""
-
-#: src/main.cpp:616
-msgid "Default monitor saved, but its assigned wallpaper could not be loaded."
-msgstr ""
-
-#: src/main.cpp:620
-msgid ""
-"Default monitor saved; it has no assigned wallpaper. Choose a palette image."
-msgstr ""
-
-#: src/main.cpp:623
-msgid "Default monitor saved, but its wallpaper assignment could not be read."
-msgstr ""
-
 #: src/theme_model.cpp:79
 msgid "Nord palette"
 msgstr ""
@@ -555,4 +537,56 @@ msgstr ""
 
 #: src/appearance_ui_wallpaper.cpp
 msgid "Wallpaper assignment saved."
+msgstr ""
+
+msgid "Theme settings"
+msgstr ""
+
+msgid "Color mode"
+msgstr ""
+
+msgid "Show sample interface"
+msgstr ""
+
+msgid "Theme preview"
+msgstr ""
+
+msgid "Sample input field"
+msgstr ""
+
+msgid "Wallpaper collection"
+msgstr ""
+
+msgid "Advanced semantic colors and contrast"
+msgstr ""
+
+#, c-format
+msgid "%s · Light %.2f:1 · Dark %.2f:1"
+msgstr ""
+
+msgid "Changes affect the selected monitor only."
+msgstr ""
+
+msgid "Default monitor"
+msgstr ""
+
+msgid "Select a connected monitor to continue."
+msgstr ""
+
+msgid "The selected monitor disconnected. Select a connected monitor to continue."
+msgstr ""
+
+msgid "Window controls"
+msgstr ""
+
+msgid "Minimize to tray"
+msgstr ""
+
+msgid "Toggle floating mode"
+msgstr ""
+
+msgid "Close Appearance"
+msgstr ""
+
+msgid "Default monitor saved."
 msgstr ""

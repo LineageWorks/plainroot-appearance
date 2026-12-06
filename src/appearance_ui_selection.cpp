@@ -4,7 +4,6 @@
 #include <plainroot/core/log.hpp>
 #include <plainroot/ui/style.h>
 
-#include <filesystem>
 #include <string>
 
 namespace plainroot::appearance {
@@ -42,53 +41,31 @@ void AppearanceUi::choice_changed(void* user_data,
   auto& owner = *binding->owner;
   int32_t value = 0;
   uint32_t has_value = 0;
+  if (owner.syncing_theme_settings_ ||
+      plainroot_ui_dropdown_get_value_v1(widget, &value, &has_value) !=
+          PLAINROOT_UI_RESULT_OK || !has_value)
+    return;
   if (binding->kind == ChoiceKind::output) {
-    if (plainroot_ui_dropdown_get_value_v1(widget, &value, &has_value) ==
-            PLAINROOT_UI_RESULT_OK && has_value != 0 && value >= 0 &&
-        static_cast<std::size_t>(value) < owner.outputs_.size()) {
-      owner.selected_output_ = static_cast<std::size_t>(value);
-      const auto& output = owner.outputs_[owner.selected_output_];
-      if (owner.wallpaper_state_request_ && !output.stable_name.empty())
-        owner.wallpaper_state_request_(output.stable_name);
-    }
-  } else if (binding->kind == ChoiceKind::pictures) {
-    if (plainroot_ui_list_box_get_value_v1(widget, &value, &has_value) ==
-            PLAINROOT_UI_RESULT_OK && has_value != 0 && value >= 0 &&
-        static_cast<std::size_t>(value) < owner.wallpapers_.size()) {
-      owner.selected_wallpaper_ = static_cast<std::size_t>(value);
-      owner.selection_.source = PaletteSource::wallpaper;
-      owner.selection_.wallpaper_label =
-          owner.wallpapers_[owner.selected_wallpaper_].label;
-      owner.selection_.wallpaper_content_id.clear();
-      owner.selected_wallpaper_palette_ready_ = false;
-      owner.selection_.wallpaper_palette_size = 0;
-      if (owner.wallpaper_request_)
-        owner.wallpaper_request_(owner.selected_wallpaper_);
-    }
+    if (!owner.syncing_monitor_selection_ && value >= 0)
+      owner.select_monitor(static_cast<std::size_t>(value));
+    return;
   }
-  owner.update_preview();
+  owner.change_theme_setting(binding->kind, value);
 }
 
-void AppearanceUi::menu_choice_clicked(void* user_data,
-                                       plainroot_ui_widget*) {
-  auto* binding = static_cast<MenuChoiceBinding*>(user_data);
-  if (binding != nullptr && binding->owner != nullptr)
-    binding->owner->apply_menu_choice(binding->kind, binding->value);
+void AppearanceUi::preview_sample_changed(void* user_data, plainroot_ui_widget* widget) {
+  auto& owner = *static_cast<AppearanceUi*>(user_data);
+  uint32_t visible = 0;
+  if (plainroot_ui_switch_get_checked_v1(widget, &visible) == PLAINROOT_UI_RESULT_OK)
+    (void)plainroot_ui_widget_set_visible_v1(owner.preview_sample_, visible);
 }
 
-bool AppearanceUi::append_menu_choice(plainroot_ui_widget* menu,
-                                      ChoiceKind kind, int32_t value,
-                                      const char* label, bool selected,
-                                      std::string* error) {
-  menu_bindings_.push_back({this, kind, value, nullptr});
-  auto& binding = menu_bindings_.back();
-  binding.item = plainroot_ui_menu_radio_item_create_v1(
-      context_, label, static_cast<uint32_t>(std::char_traits<char>::length(label)),
-      selected ? 1U : 0U, 0.0F, menu_choice_clicked, &binding);
-  return append(menu, binding.item, error);
+void AppearanceUi::wallpaper_tile_clicked(void* user_data, plainroot_ui_widget*) {
+  auto& thumbnail = *static_cast<Thumbnail*>(user_data);
+  thumbnail.owner->select_wallpaper(thumbnail.index);
 }
 
-void AppearanceUi::apply_menu_choice(ChoiceKind kind, int32_t value) {
+void AppearanceUi::change_theme_setting(ChoiceKind kind, int32_t value) {
   bool request_wallpaper = false;
   switch (kind) {
     case ChoiceKind::source:
@@ -130,7 +107,6 @@ void AppearanceUi::apply_menu_choice(ChoiceKind kind, int32_t value) {
         selection_.variant = static_cast<ColorVariant>(value);
       break;
     case ChoiceKind::output:
-    case ChoiceKind::pictures:
       return;
   }
   update_preview();
@@ -138,34 +114,30 @@ void AppearanceUi::apply_menu_choice(ChoiceKind kind, int32_t value) {
     wallpaper_request_(selected_wallpaper_);
 }
 
-void AppearanceUi::sync_menu_selections() {
-  for (const auto& binding : menu_bindings_) {
-    int32_t selected_value = 0;
-    switch (binding.kind) {
-      case ChoiceKind::source:
-        selected_value = static_cast<int32_t>(selection_.source);
-        break;
-      case ChoiceKind::profile:
-        selected_value = static_cast<int32_t>(selection_.profile);
-        break;
-      case ChoiceKind::palette_strategy:
-        selected_value = static_cast<int32_t>(selection_.palette_strategy);
-        break;
-      case ChoiceKind::variant:
-        selected_value = static_cast<int32_t>(selection_.variant);
-        break;
-      case ChoiceKind::output:
-      case ChoiceKind::pictures:
-        continue;
-    }
-    const uint32_t selected = binding.value == selected_value ? 1U : 0U;
-    uint32_t current = 0;
-    if (plainroot_ui_menu_radio_item_get_selected_v1(
-            binding.item, &current) == PLAINROOT_UI_RESULT_OK &&
-        current != selected)
-      (void)plainroot_ui_menu_radio_item_set_selected_v1(binding.item,
-                                                        selected);
-  }
+void AppearanceUi::sync_theme_settings() {
+  const std::array values{static_cast<int32_t>(selection_.source),
+      static_cast<int32_t>(selection_.palette_strategy), static_cast<int32_t>(selection_.variant),
+      static_cast<int32_t>(selection_.profile)};
+  syncing_theme_settings_ = true;
+  for (std::size_t index = 0; index < values.size(); ++index)
+    (void)plainroot_ui_dropdown_set_value_v1(theme_settings_[index], values[index]);
+  (void)plainroot_ui_widget_set_enabled_v1(
+      theme_settings_[1], selection_.source == PaletteSource::wallpaper);
+  syncing_theme_settings_ = false;
+}
+
+void AppearanceUi::select_wallpaper(std::size_t index) {
+  if (index >= thumbnails_.size()) return;
+  (void)plainroot_ui_selection_tile_set_selected_v1(thumbnails_[selected_wallpaper_].tile, 0);
+  selected_wallpaper_ = index;
+  (void)plainroot_ui_selection_tile_set_selected_v1(thumbnails_[index].tile, 1);
+  selection_.source = PaletteSource::wallpaper;
+  selection_.wallpaper_label = wallpapers_[index].label;
+  selection_.wallpaper_content_id.clear();
+  selection_.wallpaper_palette_size = 0;
+  selected_wallpaper_palette_ready_ = false;
+  update_preview();
+  request_selected_wallpaper();
 }
 
 const WallpaperSource* AppearanceUi::wallpaper(std::size_t index) const noexcept {
@@ -181,25 +153,6 @@ void AppearanceUi::request_selected_wallpaper() {
     }
     wallpaper_request_(selected_wallpaper_);
   }
-}
-
-bool AppearanceUi::select_wallpaper_path(const std::string& path) {
-  const auto target = std::filesystem::path(path).lexically_normal();
-  for (std::size_t index = 0; index < wallpapers_.size(); ++index) {
-    if (wallpapers_[index].path.lexically_normal() != target) continue;
-    selected_wallpaper_ = index;
-    selection_.source = PaletteSource::wallpaper;
-    selection_.wallpaper_label = wallpapers_[index].label;
-    selection_.wallpaper_content_id.clear();
-    selection_.wallpaper_palette_size = 0;
-    selected_wallpaper_palette_ready_ = false;
-    (void)plainroot_ui_list_box_set_value_v1(
-        pictures_list_, static_cast<int32_t>(index));
-    update_preview();
-    request_selected_wallpaper();
-    return true;
-  }
-  return false;
 }
 
 void AppearanceUi::accept_wallpaper_preview(
@@ -223,8 +176,6 @@ void AppearanceUi::accept_wallpaper_preview(
     selection_.wallpaper_palette = palette.colors;
     selection_.wallpaper_palette_size = palette.count;
     selected_wallpaper_palette_ready_ = true;
-    (void)plainroot_ui_list_box_set_value_v1(
-        pictures_list_, static_cast<int32_t>(index));
     update_preview();
     set_wallpaper_status(index, {});
   } else {
@@ -309,11 +260,13 @@ void AppearanceUi::set_wallpaper_state(
         break;
     }
   }
+  update_display_actions();
 }
 
 void AppearanceUi::set_wallpaper_state_unavailable(
     const std::string& message) {
   wallpaper_state_ready_ = false;
+  update_display_actions();
   set_wallpaper_state_status(message);
   set_wallpaper_assignment_status(message);
 }
@@ -344,6 +297,8 @@ void AppearanceUi::set_wallpaper_state_status(const std::string& message) {
 void AppearanceUi::mark_default_output(const std::string& stable_name) {
   for (auto& output : outputs_)
     output.is_default = output.stable_name == stable_name;
+  sync_monitor_selection();
+  update_display_actions();
   update_preview();
 }
 
@@ -402,7 +357,7 @@ void AppearanceUi::update_preview() {
   (void)plainroot::core::logging::write(PLAINROOT_LOG_LEVEL_DEBUG, "theme",
                                         debug_message);
   update_color_previews();
-  sync_menu_selections();
+  sync_theme_settings();
 }
 
 }  // namespace plainroot::appearance

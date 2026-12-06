@@ -21,6 +21,7 @@ threads_dep = dependency('threads')
 openssl_dep = dependency('openssl', version: '>= 3.0')
 absl_strings_dep = dependency('absl_strings')
 jansson_dep = dependency('jansson')
+gio_dep = dependency('gio-2.0')
 
 subdir('po')
 
@@ -152,6 +153,8 @@ executable(
     'src/appearance_ui.cpp',
     'src/appearance_ui_selection.cpp',
     'src/appearance_ui_wallpaper.cpp',
+    'src/appearance_ui_display.cpp',
+    'src/appearance_window.cpp',
     'src/appearance_ui_contrast.cpp',
     'src/theme_model.cpp',
     'src/theme_contrast.cpp',
@@ -163,7 +166,7 @@ executable(
   link_with: appearance_operations_library,
   dependencies: [toolkit_dep, ui_dep, image_dep, core_dep,
                  i18n_dep, settings_client_dep, threads_dep,
-                 jansson_dep],
+                 jansson_dep, gio_dep],
   install: true,
 )
 

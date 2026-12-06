@@ -470,27 +470,6 @@ msgstr "Служба настроек недоступна."
 msgid "Unable to save default monitor: %s"
 msgstr "Не удалось сохранить основной монитор: %s"
 
-#: src/main.cpp:612
-#, c-format
-msgid "Default monitor and palette source saved: %s"
-msgstr "Основной монитор и источник палитры сохранены: %s"
-
-#: src/main.cpp:616
-msgid "Default monitor saved, but its assigned wallpaper could not be loaded."
-msgstr ""
-"Основной монитор сохранён, но не удалось загрузить назначенные ему обои."
-
-#: src/main.cpp:620
-msgid ""
-"Default monitor saved; it has no assigned wallpaper. Choose a palette image."
-msgstr ""
-"Основной монитор сохранён, но для него не назначены обои. Выберите "
-"изображение для палитры."
-
-#: src/main.cpp:623
-msgid "Default monitor saved, but its wallpaper assignment could not be read."
-msgstr "Основной монитор сохранён, но не удалось прочитать назначение обоев."
-
 #: src/theme_model.cpp:79
 msgid "Nord palette"
 msgstr "Палитра Nord"
@@ -764,3 +743,55 @@ msgstr "Измените обои для этого монитора."
 #: src/appearance_ui_wallpaper.cpp
 msgid "Wallpaper assignment saved."
 msgstr "Назначение обоев сохранено."
+
+msgid "Theme settings"
+msgstr "Настройки темы"
+
+msgid "Color mode"
+msgstr "Цветовой режим"
+
+msgid "Show sample interface"
+msgstr "Показать пример интерфейса"
+
+msgid "Theme preview"
+msgstr "Предпросмотр темы"
+
+msgid "Sample input field"
+msgstr "Пример поля ввода"
+
+msgid "Wallpaper collection"
+msgstr "Коллекция обоев"
+
+msgid "Advanced semantic colors and contrast"
+msgstr "Семантические цвета и контраст"
+
+#, c-format
+msgid "%s · Light %.2f:1 · Dark %.2f:1"
+msgstr "%s · светлая %.2f:1 · тёмная %.2f:1"
+
+msgid "Changes affect the selected monitor only."
+msgstr "Изменения затронут только выбранный монитор."
+
+msgid "Default monitor"
+msgstr "Монитор по умолчанию"
+
+msgid "Select a connected monitor to continue."
+msgstr "Выберите подключённый монитор, чтобы продолжить."
+
+msgid "The selected monitor disconnected. Select a connected monitor to continue."
+msgstr "Выбранный монитор отключён. Выберите подключённый монитор, чтобы продолжить."
+
+msgid "Window controls"
+msgstr "Управление окном"
+
+msgid "Minimize to tray"
+msgstr "Свернуть в область уведомлений"
+
+msgid "Toggle floating mode"
+msgstr "Переключить плавающий режим"
+
+msgid "Close Appearance"
+msgstr "Закрыть оформление"
+
+msgid "Default monitor saved."
+msgstr "Монитор по умолчанию сохранён."

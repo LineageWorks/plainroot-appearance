@@ -28,6 +28,7 @@ struct DisplayTarget {
   bool is_default = false;
   std::string stable_name;
   std::string label;
+  bool operator==(const DisplayTarget&) const = default;
 };
 
 struct WallpaperAssignmentPreview {
@@ -63,7 +64,7 @@ class AppearanceUi final {
   }
   void accept_thumbnail(std::size_t index, plainroot_render_image_id image,
                         uint32_t width, uint32_t height);
-  bool select_wallpaper_path(const std::string& path);
+  void reset_window_images();
   std::size_t selected_wallpaper() const noexcept {
     return selected_wallpaper_;
   }
@@ -74,6 +75,7 @@ class AppearanceUi final {
     return selected_output_ < outputs_.size() ? &outputs_[selected_output_]
                                                : nullptr;
   }
+  bool replace_outputs(std::vector<DisplayTarget> outputs, std::string* error);
   const ThemeSelection& selection() const noexcept { return selection_; }
   void set_apply_request(std::function<void()> request) {
     apply_request_ = std::move(request);
@@ -134,21 +136,20 @@ class AppearanceUi final {
     palette_strategy,
     output,
     variant,
-    pictures,
   };
   struct ChoiceBinding {
     AppearanceUi* owner;
     ChoiceKind kind;
   };
-  struct MenuChoiceBinding {
-    AppearanceUi* owner;
-    ChoiceKind kind;
-    int32_t value;
-    plainroot_ui_widget* item;
+  struct MonitorTile {
+    AppearanceUi* owner = nullptr;
+    std::size_t index = 0;
+    plainroot_ui_widget* widget = nullptr;
   };
   struct Thumbnail {
     AppearanceUi* owner = nullptr;
     std::size_t index = 0;
+    plainroot_ui_widget* tile = nullptr;
     plainroot_render_image_id image = 0;
     uint32_t width = 0;
     uint32_t height = 0;
@@ -167,15 +168,24 @@ class AppearanceUi final {
     std::array<float, 4> light_foreground{};
     std::array<float, 4> dark_background{};
     std::array<float, 4> dark_foreground{};
+    plainroot_ui_widget* ratios = nullptr;
   };
 
   static void choice_changed(void* user_data, plainroot_ui_widget* widget);
-  static void menu_choice_clicked(void* user_data,
-                                  plainroot_ui_widget* widget);
+  static void monitor_tile_clicked(void* user_data, plainroot_ui_widget*);
+  static int render_monitor_tile(void* user_data, const plainroot_ui_rect_v1* bounds,
+                                 const plainroot_ui_theme_v1* theme,
+                                 plainroot_render_command_list_v2* commands);
+  static void wallpaper_tile_clicked(void* user_data, plainroot_ui_widget*);
+  static void preview_sample_changed(void* user_data, plainroot_ui_widget*);
   static int render_contrast_preview(void* user_data,
                                      const plainroot_ui_rect_v1* bounds,
                                      const plainroot_ui_theme_v1* theme,
                                      plainroot_render_command_list_v2* commands);
+  static int render_palette_strip(void* user_data,
+                                  const plainroot_ui_rect_v1* bounds,
+                                  const plainroot_ui_theme_v1* theme,
+                                  plainroot_render_command_list_v2* commands);
   static void apply_clicked(void* user_data, plainroot_ui_widget* button);
   static void default_output_clicked(void* user_data,
                                      plainroot_ui_widget* button);
@@ -200,12 +210,16 @@ class AppearanceUi final {
                    uint32_t typography = PLAINROOT_UI_LABEL_TITLE_MEDIUM);
   bool add_page(plainroot_ui_widget* page, uint32_t id, const char* label,
                 uint32_t icon, std::string* error);
-  bool build_menus(std::string* error);
-  bool append_menu_choice(plainroot_ui_widget* menu, ChoiceKind kind,
-                          int32_t value, const char* label, bool selected,
-                          std::string* error);
-  void apply_menu_choice(ChoiceKind kind, int32_t value);
-  void sync_menu_selections();
+  bool build_theme_settings(plainroot_ui_widget* parent, std::string* error);
+  bool build_wallpaper_preview(plainroot_ui_widget* parent, std::string* error);
+  bool build_wallpaper_collection(plainroot_ui_widget* parent, std::string* error);
+  void change_theme_setting(ChoiceKind kind, int32_t value);
+  void sync_theme_settings();
+  void select_wallpaper(std::size_t index);
+  void select_monitor(std::size_t index);
+  bool build_output_selector(std::string* error);
+  void sync_monitor_selection();
+  void update_display_actions();
   bool build_color_previews(plainroot_ui_widget* parent, std::string* error);
   void update_preview();
   void update_color_previews();
@@ -213,7 +227,8 @@ class AppearanceUi final {
   std::vector<WallpaperSource> wallpapers_;
   std::vector<DisplayTarget> outputs_;
   std::vector<ChoiceBinding> bindings_;
-  std::vector<MenuChoiceBinding> menu_bindings_;
+  ChoiceBinding output_binding_{this, ChoiceKind::output};
+  std::vector<MonitorTile> monitor_tiles_;
   std::function<void(std::size_t)> wallpaper_request_;
   std::function<void(std::size_t)> thumbnail_request_;
   std::vector<Thumbnail> thumbnails_;
@@ -225,11 +240,14 @@ class AppearanceUi final {
   std::function<void()> wallpaper_assignment_apply_request_;
   plainroot_ui_context* context_ = nullptr;
   plainroot_toolkit_navigation_host* navigation_host_ = nullptr;
-  plainroot_ui_widget* theme_menu_ = nullptr;
-  plainroot_ui_widget* desktop_menu_ = nullptr;
-  plainroot_ui_widget* source_menu_ = nullptr;
-  plainroot_ui_widget* palette_strategy_menu_ = nullptr;
-  plainroot_ui_widget* profile_menu_ = nullptr;
+  std::array<plainroot_ui_widget*, 4> theme_settings_{};
+  bool syncing_theme_settings_ = false;
+  plainroot_ui_widget* preview_sample_ = nullptr;
+  plainroot_ui_widget* output_selector_host_ = nullptr;
+  plainroot_ui_widget* output_selector_ = nullptr;
+  plainroot_ui_widget* default_output_button_ = nullptr;
+  plainroot_ui_widget* save_wallpaper_effects_button_ = nullptr;
+  bool syncing_monitor_selection_ = false;
   plainroot_ui_widget* output_dropdown_ = nullptr;
   plainroot_ui_widget* default_output_status_ = nullptr;
   plainroot_ui_widget* wallpaper_reactive_switch_ = nullptr;
@@ -241,14 +259,19 @@ class AppearanceUi final {
   plainroot_ui_widget* wallpaper_assignment_apply_button_ = nullptr;
   plainroot_ui_widget* apply_button_ = nullptr;
   plainroot_ui_widget* apply_status_ = nullptr;
-  plainroot_ui_widget* pictures_list_ = nullptr;
   plainroot_ui_widget* wallpaper_preview_ = nullptr;
   plainroot_ui_widget* wallpaper_status_ = nullptr;
   plainroot_ui_widget* theme_name_ = nullptr;
   plainroot_ui_widget* apply_scope_ = nullptr;
   std::array<ContrastPreview, 13> color_previews_{};
+  struct PaletteStrip {
+    const AppearanceUi* owner;
+    bool dark;
+  };
+  std::array<PaletteStrip, 2> palette_strips_{{{this, false}, {this, true}}};
   std::size_t selected_wallpaper_ = 0;
   std::size_t selected_output_ = 0;
+  bool monitor_selection_required_ = false;
   bool has_initial_selection_ = false;
   bool selected_wallpaper_palette_ready_ = false;
   bool loading_wallpaper_state_ = false;

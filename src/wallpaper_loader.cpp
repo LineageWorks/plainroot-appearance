@@ -19,6 +19,7 @@ struct WallpaperLoader::LoadedImage {
   WallpaperLoader* loader = nullptr;
   std::size_t index = 0;
   uint64_t preview_revision = 0;
+  uint64_t window_generation = 0;
   bool thumbnail = false;
   uint32_t width = 0;
   uint32_t height = 0;
@@ -33,6 +34,17 @@ WallpaperLoader::WallpaperLoader(plainroot_toolkit_application* application,
     : application_(application), ui_(ui) {}
 
 WallpaperLoader::~WallpaperLoader() { join(); }
+
+void WallpaperLoader::set_window(plainroot_toolkit_window* window) {
+  if (window_ == window) return;
+  window_ = window;
+  ++window_generation_;
+  preview_image_ = 0;
+  ui_->reset_window_images();
+  std::lock_guard lock(mutex_);
+  pending_.reset();
+  thumbnails_.clear();
+}
 
 void WallpaperLoader::request(std::size_t index) {
   const auto* source = ui_ == nullptr ? nullptr : ui_->wallpaper(index);
@@ -49,7 +61,7 @@ void WallpaperLoader::request(std::size_t index) {
       std::lock_guard lock(mutex_);
       if (stopping_) return;
       pending_ = Request{index, source->path.string(),
-                         ui_->selection().palette_strategy, ++preview_revision_};
+                         ui_->selection().palette_strategy, ++preview_revision_, window_generation_};
     }
     ready_.notify_one();
   } catch (...) {
@@ -67,7 +79,7 @@ void WallpaperLoader::request_thumbnail(std::size_t index) noexcept {
       std::lock_guard lock(mutex_);
       if (stopping_) return;
       thumbnails_.push_back({index, source->path.string(),
-                             PaletteStrategy::balanced, 0, true});
+                             PaletteStrategy::balanced, 0, window_generation_, true});
     }
     ready_.notify_one();
   } catch (...) {
@@ -138,6 +150,7 @@ std::unique_ptr<WallpaperLoader::LoadedImage> WallpaperLoader::load(
     result->loader = this;
     result->index = request.index;
     result->preview_revision = request.preview_revision;
+    result->window_generation = request.window_generation;
     result->thumbnail = request.thumbnail;
     plainroot::image::Image image;
     if (!plainroot::image::Image::load_file(request.path, &image,
@@ -211,7 +224,7 @@ void WallpaperLoader::destroy_result(void* user_data) {
 }
 
 void WallpaperLoader::apply(LoadedImage& result) {
-  if (ui_ == nullptr || window_ == nullptr) return;
+  if (ui_ == nullptr || window_ == nullptr || result.window_generation != window_generation_) return;
   if (!result.thumbnail && (ui_->selected_wallpaper() != result.index ||
                             result.preview_revision != preview_revision_))
     return;

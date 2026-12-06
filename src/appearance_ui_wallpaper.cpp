@@ -23,6 +23,15 @@ void AppearanceUi::accept_thumbnail(std::size_t index,
   thumbnail.height = height;
 }
 
+void AppearanceUi::reset_window_images() {
+  if (wallpaper_preview_ != nullptr)
+    (void)plainroot_ui_image_set_resource_v1(wallpaper_preview_, 0, 1, 1);
+  for (auto& thumbnail : thumbnails_) {
+    thumbnail.image = 0;
+    thumbnail.requested = false;
+  }
+}
+
 int AppearanceUi::render_thumbnail(void* user_data,
                                    const plainroot_ui_rect_v1* bounds,
                                    const plainroot_ui_theme_v1*,
@@ -35,21 +44,24 @@ int AppearanceUi::render_thumbnail(void* user_data,
   }
   if (thumbnail.image == 0) return 1;
 
-  constexpr float slot_width = 80.0F;
-  constexpr float slot_height = 44.0F;
-  constexpr float inset = 8.0F;
-  const float scale = std::min(slot_width / thumbnail.width,
-                               slot_height / thumbnail.height);
-  const float width = thumbnail.width * scale;
-  const float height = thumbnail.height * scale;
-  const float slot_x = owner.rtl_ ? bounds->x + bounds->width - slot_width - inset
-                                   : bounds->x + inset;
+  if (thumbnail.width == 0 || thumbnail.height == 0) return 1;
+  constexpr float inset = 6.0F;
+  const float width = std::min(bounds->width - 2.0F * inset, 110.0F);
+  const float height = width * (9.0F / 16.0F);
+  if (width <= 0.0F || height > bounds->height - 30.0F) return 1;
+  const float aspect = static_cast<float>(thumbnail.width) / thumbnail.height;
+  constexpr float tile_aspect = 16.0F / 9.0F;
+  const float u = std::min(1.0F, tile_aspect / aspect);
+  const float v = std::min(1.0F, aspect / tile_aspect);
   plainroot::render::Canvas2D canvas(
       commands, {bounds->x, bounds->y, bounds->width, bounds->height});
   return canvas.draw_image(thumbnail.image,
-                           {slot_x + (slot_width - width) * 0.5F,
-                            bounds->y + (bounds->height - height) * 0.5F,
-                            width, height}) && canvas.finish();
+                           {bounds->x + (bounds->width - width) * 0.5F,
+                            bounds->y + inset, width, height},
+                           {1, 1, 1, 1},
+                           {(1 - u) * 0.5F, (1 - v) * 0.5F,
+                            (1 + u) * 0.5F, (1 + v) * 0.5F}) && canvas.finish();
+
 }
 
 namespace {
@@ -80,8 +92,6 @@ bool valid_solid_color(std::string_view value) {
 
 bool AppearanceUi::build_wallpaper_assignment_controls(
     plainroot_ui_widget* parent, std::string* error) {
-  if (outputs_.empty()) return true;
-
   auto* card =
       plainroot_ui_card_create_v1(context_, PLAINROOT_UI_CARD_FILLED, 0.0F);
   auto* content =

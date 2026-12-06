@@ -16,12 +16,14 @@ limits, and build dependencies. Selecting an image loads its preview on a
 worker thread and samples up to five perceptually distinct, visible colors.
 Material 3 Tonal Spot turns the seed into semantic roles for
 primary, secondary, tertiary, error, and surfaces in light and dark variants.
-The Desktop page shows the whole wallpaper, a scrollable thumbnail picker,
-and paired light and dark samples for the primary, secondary, and tertiary
-colors. The preview and picker stack at narrow widths and sit side by side
-when the content area has room. Full role contrast ratios are available in
-the debug log. The version 6 manifest keeps the complete Material role set,
-sampled colors, and the previous accent palette field for compatibility. Nord and
+The Desktop page shows the whole wallpaper with an optional sample interface.
+Theme settings sit beside the preview when space allows and stack beneath it
+at narrow widths. The wallpaper catalog uses a keyboard-accessible thumbnail
+grid. Paired light and dark swatches show the generated palette, and
+**Advanced semantic colors and contrast** expands the contrast ratios for
+semantic text roles. The debug log also records the ratios. The version 6
+manifest keeps the complete Material role set, sampled colors, and the
+previous accent palette field for compatibility. Nord and
 Solarized remain built-in palette sources; Default, Retro, Modern, and Compact
 are style profiles. Preview changes recolor the Appearance window. Use
 **Apply to desktop** to save the theme system-wide and assign the selected
@@ -37,24 +39,33 @@ the active desktop theme remains unchanged until you apply it.
 One connected monitor is selected as the wallpaper apply target. Appearance
 uses the saved default output from `plainroot-settingsd` when it is connected.
 Otherwise, it falls back to the output at logical `(0, 0)`, then the first
-output reported by the compositor. Choose a monitor in the target dropdown
+output reported by the compositor. Choose a monitor from the Display tiles
+or the **Choose a target monitor** dropdown
 and select **Set selected monitor as default** to save it across sessions.
 Appearance uses that output's saved wallpaper assignment as the initial
 palette image, including files outside the usual wallpaper folders. Other
 connected outputs' assigned images are also added to the picker. If the
 default output has no assigned wallpaper, choose an image from the catalog.
-Wayland does not provide a standard primary-output flag, so the fallback is a
-startup convention. The available output list is a startup snapshot and does
-not yet refresh after monitor hotplug. Generated theme identity remains
-independent of its selected output. Future multi-monitor palette sampling
+The fallback uses the compositor's logical output positions. Display updates
+the list while monitors connect and disconnect. When the current target
+disconnects, select a connected monitor before saving any per-monitor changes.
+Generated theme identity remains independent of its selected output.
+Future multi-monitor palette sampling
 will keep the default monitor as its strongest influence.
 
 The Display page previews and saves per-output wallpaper assignments through
-the typed settings client: a selected image, a solid `#RRGGBB` color, or clear
-to black. Applying an assignment saves only that assignment; it does not apply
-the theme preview. The same page stores per-output audio-reactive wallpaper
-settings. Wallpaperd has not yet switched to reading these typed assignments,
-so saving one may not update the rendered background yet.
+the typed settings client. Assign the selected image, use a solid `#RRGGBB`
+color, or clear to black. Display has separate actions for applying the
+assignment, saving audio-reactive effects, and setting the default monitor.
+These actions preserve the current Desktop preview. Wallpaperd listens for
+saved assignments and effects.
+
+**Close Appearance** exits the application. **Window controls** offers
+**Minimize to tray** when a system tray host is available. Activating the tray
+icon restores the current page and preview. On supported Hyprland sessions,
+the menu also offers **Toggle floating mode**.
+
+The Desktop and Display layouts follow the [Appearance v1.0 design studies](https://github.com/LineageWorks/plainroot-art/tree/71d0d89c834f1e0b0f2e741978ef58060cdd7dc7/design-system/applications/appearance/v1.0).
 
 The same wallpaper catalog is available through the versioned operations C
 API, the standalone `plainroot-appearance wallpapers` command, and

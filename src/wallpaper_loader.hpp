@@ -21,7 +21,7 @@ class WallpaperLoader final {
   WallpaperLoader(plainroot_toolkit_application* application,
                   AppearanceUi* ui) noexcept;
   ~WallpaperLoader();
-  void set_window(plainroot_toolkit_window* window) noexcept { window_ = window; }
+  void set_window(plainroot_toolkit_window* window);
   void request(std::size_t index);
   void request_thumbnail(std::size_t index) noexcept;
   void join();
@@ -33,6 +33,7 @@ class WallpaperLoader final {
     std::string path;
     PaletteStrategy strategy = PaletteStrategy::balanced;
     uint64_t preview_revision = 0;
+    uint64_t window_generation = 0;
     bool thumbnail = false;
   };
   static void complete(void* user_data);
@@ -50,6 +51,7 @@ class WallpaperLoader final {
   std::optional<Request> pending_;
   std::deque<Request> thumbnails_;
   uint64_t preview_revision_ = 0;
+  uint64_t window_generation_ = 0;
   std::thread worker_;
   bool stopping_ = false;
 };

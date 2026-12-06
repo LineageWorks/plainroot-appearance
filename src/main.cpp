@@ -1,4 +1,5 @@
 #include "appearance_ui.hpp"
+#include "appearance_window.hpp"
 #include "appearance_apply.hpp"
 #include "i18n.hpp"
 #include "theme_model.hpp"
@@ -33,11 +34,6 @@ using plainroot::appearance::format;
 using plainroot::appearance::tr;
 using plainroot::appearance::trf;
 
-struct RunState {
-  plainroot::appearance::AppearanceUi* ui;
-  plainroot::appearance::WallpaperLoader* loader;
-};
-
 struct SettingsRefreshState {
   plainroot::appearance::AppearanceUi* ui = nullptr;
   plainroot_settings_client* client = nullptr;
@@ -52,6 +48,110 @@ class LoggingLifetime final {
 void log(plainroot_log_level_v1 level, std::string_view component,
          std::string_view message) {
   (void)plainroot::core::logging::write(level, component, message);
+}
+
+std::vector<plainroot::appearance::DisplayTarget> display_targets(
+    plainroot_toolkit_application* application, plainroot_settings_client* settings_client) {
+  std::array<char, 256> preferred_output{};
+  std::array<char, 512> message{};
+  bool has_preferred_output = false;
+  const auto default_output_result = settings_client == nullptr
+      ? PLAINROOT_SETTINGS_RESULT_BUS_ERROR
+      : plainroot_settings_client_get_default_output_v1(
+            settings_client, preferred_output.data(), preferred_output.size(),
+            message.data(), message.size());
+  if (default_output_result == PLAINROOT_SETTINGS_RESULT_OK) {
+    has_preferred_output = preferred_output[0] != '\0';
+  } else {
+    log(PLAINROOT_LOG_LEVEL_WARN, "settings",
+        "unable to read the saved default monitor; using the compositor output fallback");
+  }
+
+  std::vector<plainroot::appearance::DisplayTarget> outputs;
+  const auto output_count =
+      plainroot_toolkit_application_output_count_v1(application);
+  outputs.reserve(output_count);
+  for (std::size_t index = 0; index < output_count; ++index) {
+    plainroot_toolkit_output_v1 output{};
+    output.struct_size = sizeof(output);
+    if (plainroot_toolkit_application_get_output_v1(application, index,
+                                                   &output) !=
+        PLAINROOT_TOOLKIT_RESULT_OK) {
+      log(PLAINROOT_LOG_LEVEL_WARN, "display",
+          "skipping an output whose metadata could not be read");
+      continue;
+    }
+    plainroot::appearance::DisplayTarget target{};
+    target.output_id = output.output_id;
+    target.x = output.x;
+    target.y = output.y;
+    target.width = output.width_logical;
+    target.height = output.height_logical;
+    target.scale = output.scale;
+    target.stable_name = output.name;
+    const char* output_name = output.name[0] != '\0'
+        ? output.name
+        : output.description[0] != '\0' ? output.description : nullptr;
+    target.label = output_name == nullptr
+        ? format(trf("Display %u"), static_cast<unsigned>(index + 1))
+        : output_name;
+    if (target.width > 0 && target.height > 0)
+      target.label += " · " + std::to_string(target.width) + "×" +
+                      std::to_string(target.height);
+    outputs.push_back(std::move(target));
+  }
+  std::ranges::stable_sort(outputs, [](const auto& left, const auto& right) {
+    if (left.y != right.y) return left.y < right.y;
+    return left.x < right.x;
+  });
+  if (!outputs.empty()) {
+    std::size_t default_index = 0;
+    bool found_saved_output = false;
+    if (has_preferred_output) {
+      for (std::size_t index = 0; index < outputs.size(); ++index) {
+        if (outputs[index].stable_name == preferred_output.data()) {
+          default_index = index;
+          found_saved_output = true;
+          break;
+        }
+      }
+    }
+    if (!found_saved_output) {
+      bool found_origin_output = false;
+      for (std::size_t index = 0; index < outputs.size(); ++index) {
+        if (outputs[index].x == 0 && outputs[index].y == 0) {
+          default_index = index;
+          found_origin_output = true;
+          break;
+        }
+      }
+      if (!found_origin_output)
+        log(PLAINROOT_LOG_LEVEL_WARN, "display",
+            "no output is positioned at the desktop origin; using the first reported output as default");
+      if (has_preferred_output)
+        log(PLAINROOT_LOG_LEVEL_WARN, "display",
+            "saved default monitor is disconnected; using the compositor output fallback");
+    }
+    outputs[default_index].is_default = true;
+    log(PLAINROOT_LOG_LEVEL_DEBUG, "display",
+        "selected default generation target " + outputs[default_index].label);
+  } else {
+    log(PLAINROOT_LOG_LEVEL_WARN, "display",
+        "no monitor outputs were reported by the Wayland compositor");
+  }
+
+  return outputs;
+}
+
+void outputs_changed(void* user_data, plainroot_toolkit_application* application) {
+  auto& refresh = *static_cast<SettingsRefreshState*>(user_data);
+  try {
+    std::string error;
+    if (!refresh.ui->replace_outputs(display_targets(application, refresh.client), &error))
+      log(PLAINROOT_LOG_LEVEL_ERROR, "display", error);
+  } catch (const std::exception& ex) {
+    log(PLAINROOT_LOG_LEVEL_ERROR, "display", ex.what());
+  }
 }
 
 void wallpaper_state_changed(void* user_data, const char* output_name,
@@ -191,17 +291,6 @@ ArgumentResult parse_arguments(int argc, char** argv, bool* debug,
   return ArgumentResult::ok;
 }
 
-void window_ready(void* user_data, plainroot_toolkit_window* window) {
-  auto& state = *static_cast<RunState*>(user_data);
-  state.loader->set_window(window);
-  state.ui->set_thumbnail_request([loader = state.loader](std::size_t index) {
-    loader->request_thumbnail(index);
-  });
-  log(PLAINROOT_LOG_LEVEL_DEBUG, "window",
-      "window is ready; requesting the initial wallpaper preview");
-  state.ui->request_selected_wallpaper();
-}
-
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -257,6 +346,7 @@ int main(int argc, char** argv) {
   std::array<char, 512> message{};
   plainroot_toolkit_application_options_v1 application_options{};
   application_options.struct_size = sizeof(application_options);
+  application_options.flags = PLAINROOT_TOOLKIT_APPLICATION_KEEP_ALIVE;
   auto* application = plainroot_toolkit_application_create_v1(
       &application_options, message.data(), message.size());
   if (application == nullptr) {
@@ -272,90 +362,9 @@ int main(int argc, char** argv) {
   if (has_initial_theme_selection)
     log(PLAINROOT_LOG_LEVEL_DEBUG, "theme",
         "restored the active generated theme selection before building the window");
-  std::array<char, 256> preferred_output{};
-  bool has_preferred_output = false;
-  const auto default_output_result = settings_client == nullptr
-      ? PLAINROOT_SETTINGS_RESULT_BUS_ERROR
-      : plainroot_settings_client_get_default_output_v1(
-            settings_client, preferred_output.data(), preferred_output.size(),
-            message.data(), message.size());
-  if (default_output_result == PLAINROOT_SETTINGS_RESULT_OK) {
-    has_preferred_output = preferred_output[0] != '\0';
-  } else {
-    log(PLAINROOT_LOG_LEVEL_WARN, "settings",
-        "unable to read the saved default monitor; using the compositor output fallback");
-  }
-
-  std::vector<plainroot::appearance::DisplayTarget> outputs;
-  const auto output_count =
-      plainroot_toolkit_application_output_count_v1(application);
-  outputs.reserve(output_count);
-  for (std::size_t index = 0; index < output_count; ++index) {
-    plainroot_toolkit_output_v1 output{};
-    output.struct_size = sizeof(output);
-    if (plainroot_toolkit_application_get_output_v1(application, index,
-                                                   &output) !=
-        PLAINROOT_TOOLKIT_RESULT_OK) {
-      log(PLAINROOT_LOG_LEVEL_WARN, "display",
-          "skipping an output whose metadata could not be read");
-      continue;
-    }
-    plainroot::appearance::DisplayTarget target{};
-    target.output_id = output.output_id;
-    target.x = output.x;
-    target.y = output.y;
-    target.width = output.width_logical;
-    target.height = output.height_logical;
-    target.scale = output.scale;
-    target.stable_name = output.name;
-    const char* output_name = output.name[0] != '\0'
-        ? output.name
-        : output.description[0] != '\0' ? output.description : nullptr;
-    target.label = output_name == nullptr
-        ? format(trf("Display %u"), static_cast<unsigned>(index + 1))
-        : output_name;
-    if (target.width > 0 && target.height > 0)
-      target.label += " · " + std::to_string(target.width) + "×" +
-                      std::to_string(target.height);
-    outputs.push_back(std::move(target));
-  }
-  if (!outputs.empty()) {
-    std::size_t default_index = 0;
-    bool found_saved_output = false;
-    if (has_preferred_output) {
-      for (std::size_t index = 0; index < outputs.size(); ++index) {
-        if (outputs[index].stable_name == preferred_output.data()) {
-          default_index = index;
-          found_saved_output = true;
-          break;
-        }
-      }
-    }
-    if (!found_saved_output) {
-      bool found_origin_output = false;
-      for (std::size_t index = 0; index < outputs.size(); ++index) {
-        if (outputs[index].x == 0 && outputs[index].y == 0) {
-          default_index = index;
-          found_origin_output = true;
-          break;
-        }
-      }
-      if (!found_origin_output)
-        log(PLAINROOT_LOG_LEVEL_WARN, "display",
-            "no output is positioned at the desktop origin; using the first reported output as default");
-      if (has_preferred_output)
-        log(PLAINROOT_LOG_LEVEL_WARN, "display",
-            "saved default monitor is disconnected; using the compositor output fallback");
-    }
-    outputs[default_index].is_default = true;
-    log(PLAINROOT_LOG_LEVEL_DEBUG, "display",
-        "selected default generation target " + outputs[default_index].label);
-  } else {
-    log(PLAINROOT_LOG_LEVEL_WARN, "display",
-        "no monitor outputs were reported by the Wayland compositor");
-  }
-
   plainroot::appearance::AppearanceUi ui;
+  auto outputs = display_targets(application, settings_client);
+
   auto wallpapers = plainroot::appearance::discover_wallpapers();
   if (settings_client != nullptr) {
     for (const auto& output : outputs) {
@@ -599,74 +608,22 @@ int main(int argc, char** argv) {
           format(trf("Unable to save default monitor: %s"), detail.c_str()));
       return;
     }
-    const auto name = target->stable_name;
-    ui.mark_default_output(name);
-    std::array<char, 4096> assigned_wallpaper{};
-    std::array<char, 512> wallpaper_error{};
-    const auto wallpaper_result =
-        plainroot_settings_client_get_wallpaper_for_output_v1(
-            settings_client, name.c_str(), assigned_wallpaper.data(),
-            assigned_wallpaper.size(), wallpaper_error.data(),
-            wallpaper_error.size());
-    if (wallpaper_result == PLAINROOT_SETTINGS_RESULT_OK &&
-        assigned_wallpaper[0] != '\0') {
-      if (ui.select_wallpaper_path(assigned_wallpaper.data())) {
-        ui.set_default_output_status(format(
-            trf("Default monitor and palette source saved: %s"),
-            target->label.c_str()));
-      } else {
-        ui.set_default_output_status(tr(
-            "Default monitor saved, but its assigned wallpaper could not be loaded."));
-      }
-    } else if (wallpaper_result == PLAINROOT_SETTINGS_RESULT_OK) {
-      ui.set_default_output_status(tr(
-          "Default monitor saved; it has no assigned wallpaper. Choose a palette image."));
-    } else {
-      ui.set_default_output_status(tr(
-          "Default monitor saved, but its wallpaper assignment could not be read."));
-    }
+    ui.mark_default_output(target->stable_name);
+    ui.set_default_output_status(tr("Default monitor saved."));
   });
   ui.set_wallpaper_request([&wallpaper_loader](std::size_t index) {
     wallpaper_loader.request(index);
   });
-  RunState run_state{&ui, &wallpaper_loader};
 
-  plainroot_toolkit_window_options_v1 window_options{};
-  window_options.struct_size = sizeof(window_options);
-  window_options.title = tr("PlainrootDE Appearance");
-  window_options.app_id = "org.plainroot.plainroot.appearance";
-  window_options.initial_width = 1440;
-  window_options.initial_height = 900;
-  window_options.minimum_width = 320;
-  window_options.minimum_height = 280;
-  window_options.ui_context = ui.context();
-  window_options.clear_color[0] = 0.055F;
-  window_options.clear_color[1] = 0.065F;
-  window_options.clear_color[2] = 0.085F;
-  window_options.clear_color[3] = 1.0F;
-  plainroot_toolkit_window* window = nullptr;
-  if (plainroot_toolkit_window_create_v1(
-          application, &window_options, nullptr, nullptr, &window,
-          message.data(), message.size()) != PLAINROOT_TOOLKIT_RESULT_OK) {
-    log(PLAINROOT_LOG_LEVEL_ERROR, "window", message.data());
-    plainroot_toolkit_application_destroy(application);
-    plainroot_settings_client_destroy(settings_client);
-    return 1;
-  }
-  if (plainroot_toolkit_navigation_host_attach_window_v1(
-          ui.navigation_host(), window) != PLAINROOT_TOOLKIT_RESULT_OK) {
-    log(PLAINROOT_LOG_LEVEL_ERROR, "window",
-        "unable to attach the appearance navigation host");
-    plainroot_toolkit_window_destroy(window);
-    plainroot_toolkit_application_destroy(application);
-    plainroot_settings_client_destroy(settings_client);
-    return 1;
-  }
-  if (plainroot_toolkit_window_set_ready_callback_v1(
-          window, window_ready, &run_state) != PLAINROOT_TOOLKIT_RESULT_OK) {
-    log(PLAINROOT_LOG_LEVEL_ERROR, "window",
-        "unable to register the window ready callback");
-    plainroot_toolkit_window_destroy(window);
+  if (plainroot_toolkit_application_set_outputs_changed_callback_v1(
+          application, outputs_changed, &settings_refresh) != PLAINROOT_TOOLKIT_RESULT_OK)
+    log(PLAINROOT_LOG_LEVEL_WARN, "display", "unable to subscribe to monitor changes");
+
+  plainroot::appearance::AppearanceWindow window(application, ui, wallpaper_loader);
+  if (!window.initialize(&error)) {
+    log(PLAINROOT_LOG_LEVEL_ERROR, "window", error);
+    window.shutdown();
+    wallpaper_loader.join();
     plainroot_toolkit_application_destroy(application);
     plainroot_settings_client_destroy(settings_client);
     return 1;
@@ -679,7 +636,7 @@ int main(int argc, char** argv) {
     log(PLAINROOT_LOG_LEVEL_ERROR, "application", message.data());
   else
     log(PLAINROOT_LOG_LEVEL_INFO, "application", "application stopped");
-  plainroot_toolkit_window_destroy(window);
+  window.shutdown();
   plainroot_toolkit_application_destroy(application);
   plainroot_settings_client_destroy(settings_client);
   return result == PLAINROOT_TOOLKIT_RESULT_OK ? 0 : 1;

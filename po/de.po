@@ -480,30 +480,6 @@ msgstr "Der Einstellungsdienst ist nicht verfügbar."
 msgid "Unable to save default monitor: %s"
 msgstr "Standardbildschirm kann nicht gespeichert werden: %s"
 
-#: src/main.cpp:612
-#, c-format
-msgid "Default monitor and palette source saved: %s"
-msgstr "Standardbildschirm und Palettenquelle gespeichert: %s"
-
-#: src/main.cpp:616
-msgid "Default monitor saved, but its assigned wallpaper could not be loaded."
-msgstr ""
-"Der Standardbildschirm wurde gespeichert, aber sein zugewiesenes "
-"Hintergrundbild konnte nicht geladen werden."
-
-#: src/main.cpp:620
-msgid ""
-"Default monitor saved; it has no assigned wallpaper. Choose a palette image."
-msgstr ""
-"Der Standardbildschirm wurde gespeichert, hat aber kein zugewiesenes "
-"Hintergrundbild. Wählen Sie ein Palettenbild aus."
-
-#: src/main.cpp:623
-msgid "Default monitor saved, but its wallpaper assignment could not be read."
-msgstr ""
-"Der Standardbildschirm wurde gespeichert, aber seine "
-"Hintergrundbildzuweisung konnte nicht gelesen werden."
-
 #: src/theme_model.cpp:79
 msgid "Nord palette"
 msgstr "Nord-Palette"
@@ -788,3 +764,55 @@ msgstr "Ändern Sie das Hintergrundbild für diesen Monitor."
 #: src/appearance_ui_wallpaper.cpp
 msgid "Wallpaper assignment saved."
 msgstr "Hintergrundzuweisung gespeichert."
+
+msgid "Theme settings"
+msgstr "Themeinstellungen"
+
+msgid "Color mode"
+msgstr "Farbmodus"
+
+msgid "Show sample interface"
+msgstr "Beispieloberfläche anzeigen"
+
+msgid "Theme preview"
+msgstr "Themenvorschau"
+
+msgid "Sample input field"
+msgstr "Beispiel-Eingabefeld"
+
+msgid "Wallpaper collection"
+msgstr "Hintergrundbildsammlung"
+
+msgid "Advanced semantic colors and contrast"
+msgstr "Semantische Farben und Kontrast"
+
+#, c-format
+msgid "%s · Light %.2f:1 · Dark %.2f:1"
+msgstr "%s · Hell %.2f:1 · Dunkel %.2f:1"
+
+msgid "Changes affect the selected monitor only."
+msgstr "Änderungen betreffen nur den ausgewählten Bildschirm."
+
+msgid "Default monitor"
+msgstr "Standardbildschirm"
+
+msgid "Select a connected monitor to continue."
+msgstr "Wählen Sie einen verbundenen Bildschirm aus."
+
+msgid "The selected monitor disconnected. Select a connected monitor to continue."
+msgstr "Die Verbindung zum ausgewählten Bildschirm wurde getrennt. Wählen Sie einen verbundenen Bildschirm aus."
+
+msgid "Window controls"
+msgstr "Fenstersteuerung"
+
+msgid "Minimize to tray"
+msgstr "In den Infobereich minimieren"
+
+msgid "Toggle floating mode"
+msgstr "Schwebenden Fenstermodus umschalten"
+
+msgid "Close Appearance"
+msgstr "Erscheinungsbild schließen"
+
+msgid "Default monitor saved."
+msgstr "Standardmonitor gespeichert."

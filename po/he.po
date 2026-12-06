@@ -460,24 +460,6 @@ msgstr "שירות ההגדרות אינו זמין."
 msgid "Unable to save default monitor: %s"
 msgstr "לא ניתן לשמור את צג ברירת המחדל: %s"
 
-#: src/main.cpp:612
-#, c-format
-msgid "Default monitor and palette source saved: %s"
-msgstr "צג ברירת המחדל ומקור פלטת הצבעים נשמרו: %s"
-
-#: src/main.cpp:616
-msgid "Default monitor saved, but its assigned wallpaper could not be loaded."
-msgstr "צג ברירת המחדל נשמר, אך לא ניתן לטעון את תמונת הרקע שהוקצתה לו."
-
-#: src/main.cpp:620
-msgid ""
-"Default monitor saved; it has no assigned wallpaper. Choose a palette image."
-msgstr "צג ברירת המחדל נשמר ללא תמונת רקע משויכת. יש לבחור תמונה לפלטת הצבעים."
-
-#: src/main.cpp:623
-msgid "Default monitor saved, but its wallpaper assignment could not be read."
-msgstr "צג ברירת המחדל נשמר, אך לא ניתן לקרוא את שיוך תמונת הרקע שלו."
-
 #: src/theme_model.cpp:79
 msgid "Nord palette"
 msgstr "פלטת Nord"
@@ -747,3 +729,55 @@ msgstr "שינוי הרקע בצג הזה."
 #: src/appearance_ui_wallpaper.cpp
 msgid "Wallpaper assignment saved."
 msgstr "הגדרת הרקע נשמרה."
+
+msgid "Theme settings"
+msgstr "הגדרות ערכת נושא"
+
+msgid "Color mode"
+msgstr "מצב צבע"
+
+msgid "Show sample interface"
+msgstr "הצגת ממשק לדוגמה"
+
+msgid "Theme preview"
+msgstr "תצוגה מקדימה של ערכת נושא"
+
+msgid "Sample input field"
+msgstr "שדה קלט לדוגמה"
+
+msgid "Wallpaper collection"
+msgstr "אוסף רקעים"
+
+msgid "Advanced semantic colors and contrast"
+msgstr "צבעים סמנטיים וניגודיות"
+
+#, c-format
+msgid "%s · Light %.2f:1 · Dark %.2f:1"
+msgstr "%s · בהיר %.2f:1 · כהה %.2f:1"
+
+msgid "Changes affect the selected monitor only."
+msgstr "השינויים חלים רק על הצג שנבחר."
+
+msgid "Default monitor"
+msgstr "צג ברירת המחדל"
+
+msgid "Select a connected monitor to continue."
+msgstr "כדי להמשיך, יש לבחור צג מחובר."
+
+msgid "The selected monitor disconnected. Select a connected monitor to continue."
+msgstr "הצג שנבחר נותק. כדי להמשיך, יש לבחור צג מחובר."
+
+msgid "Window controls"
+msgstr "פקדי חלון"
+
+msgid "Minimize to tray"
+msgstr "מזעור למגש המערכת"
+
+msgid "Toggle floating mode"
+msgstr "החלפת מצב חלון צף"
+
+msgid "Close Appearance"
+msgstr "סגירת מראה"
+
+msgid "Default monitor saved."
+msgstr "צג ברירת המחדל נשמר."
