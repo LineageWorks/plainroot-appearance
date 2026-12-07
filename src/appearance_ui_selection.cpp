@@ -196,6 +196,12 @@ void AppearanceUi::set_wallpaper_status(std::size_t index,
 
 void AppearanceUi::set_apply_status(const std::string& message) {
   set_paragraph(apply_status_, message);
+  if (apply_status_ != nullptr && !message.empty()) {
+    (void)plainroot_ui_context_announce_accessibility_v1(
+        context_, apply_status_, message.data(),
+        static_cast<uint32_t>(message.size()),
+        PLAINROOT_UI_ACCESSIBILITY_ANNOUNCEMENT_POLITE);
+  }
 }
 
 void AppearanceUi::set_wallpaper_state(
