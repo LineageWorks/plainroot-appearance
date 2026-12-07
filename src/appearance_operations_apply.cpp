@@ -365,14 +365,14 @@ plainroot_appearance_result_v1 apply_prepared_appearance(
   std::array<char, 512> expected_active{};
   std::array<char, 512> expected_gtk{};
   std::array<char, 64> expected_scheme{};
-  std::array<char, 4096> expected_wallpaper{};
+  uint64_t expected_wallpaper_revision = 0;
   const std::string snapshot_output =
       selection.source == PaletteSource::wallpaper ? output_name : "";
-  auto settings_result = plainroot_settings_client_get_appearance_snapshot_v1(
+  auto settings_result = plainroot_settings_client_get_appearance_snapshot_v2(
       client, snapshot_output.c_str(), expected_active.data(),
       expected_active.size(), expected_gtk.data(), expected_gtk.size(),
-      expected_scheme.data(), expected_scheme.size(), expected_wallpaper.data(),
-      expected_wallpaper.size(), error.data(), error.size());
+      expected_scheme.data(), expected_scheme.size(), &expected_wallpaper_revision,
+      error.data(), error.size());
   if (settings_result != PLAINROOT_SETTINGS_RESULT_OK) {
     plainroot_settings_client_destroy(client);
     set_outcome(report, PLAINROOT_APPEARANCE_APPLY_TARGET_SETTINGS,
@@ -393,13 +393,13 @@ plainroot_appearance_result_v1 apply_prepared_appearance(
   std::array<char, 512> latest_active{};
   std::array<char, 512> latest_gtk{};
   std::array<char, 64> latest_scheme{};
-  std::array<char, 4096> latest_wallpaper{};
+  uint64_t latest_wallpaper_revision = 0;
   error.fill('\0');
-  settings_result = plainroot_settings_client_get_appearance_snapshot_v1(
+  settings_result = plainroot_settings_client_get_appearance_snapshot_v2(
       client, snapshot_output.c_str(), latest_active.data(),
       latest_active.size(), latest_gtk.data(), latest_gtk.size(),
-      latest_scheme.data(), latest_scheme.size(), latest_wallpaper.data(),
-      latest_wallpaper.size(), error.data(), error.size());
+      latest_scheme.data(), latest_scheme.size(), &latest_wallpaper_revision,
+      error.data(), error.size());
   if (settings_result != PLAINROOT_SETTINGS_RESULT_OK) {
     plainroot_settings_client_destroy(client);
     set_outcome(report, PLAINROOT_APPEARANCE_APPLY_TARGET_SETTINGS,
@@ -412,7 +412,7 @@ plainroot_appearance_result_v1 apply_prepared_appearance(
   if (std::strcmp(expected_active.data(), latest_active.data()) != 0 ||
       std::strcmp(expected_gtk.data(), latest_gtk.data()) != 0 ||
       std::strcmp(expected_scheme.data(), latest_scheme.data()) != 0 ||
-      std::strcmp(expected_wallpaper.data(), latest_wallpaper.data()) != 0) {
+      expected_wallpaper_revision != latest_wallpaper_revision) {
     plainroot_settings_client_destroy(client);
     set_outcome(report, PLAINROOT_APPEARANCE_APPLY_TARGET_SETTINGS,
                 PLAINROOT_APPEARANCE_APPLY_FAILED);
@@ -497,9 +497,9 @@ plainroot_appearance_result_v1 apply_prepared_appearance(
   error.fill('\0');
   const char* color_scheme = selection.variant == ColorVariant::dark
       ? "prefer-dark" : "prefer-light";
-  settings_result = plainroot_settings_client_apply_appearance_v1(
+  settings_result = plainroot_settings_client_apply_appearance_v2(
       client, expected_active.data(), expected_gtk.data(),
-      expected_scheme.data(), expected_wallpaper.data(),
+      expected_scheme.data(), expected_wallpaper_revision,
       generated_theme_id(selection).c_str(), gtk_theme_name.c_str(),
       color_scheme, snapshot_output.c_str(),
       selection.source == PaletteSource::wallpaper ? wallpaper_path.c_str()

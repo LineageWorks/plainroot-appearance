@@ -97,6 +97,12 @@ windows follow the selected generated theme at startup and respond to later
 `ActiveTheme` and `ColorScheme` changes. Consumers that own a separate theme
 policy can opt out through the toolkit's manual-theme application flag.
 
+Apply checks the selected output's wallpaper revision before generating files
+and when committing settings. A newer color, image, or effect change causes a
+conflict. Select Apply again after reviewing the current settings. This
+operation uses `plainroot-settings-client` 0.2.0 and the matching v2
+Appearance methods in Settingsd.
+
 Apply also writes optional Bash and Vim integration files alongside the theme
 manifest in
 `$XDG_DATA_HOME/plainroot/appearance/themes/` (or

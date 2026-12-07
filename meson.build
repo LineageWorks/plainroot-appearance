@@ -16,7 +16,7 @@ ui_dep = dependency('plainroot-ui', version: '>= 0.24.0')
 image_dep = dependency('plainroot-image', version: '>= 0.1.0')
 core_dep = dependency('plainroot-core', version: '>= 0.3.0')
 i18n_dep = dependency('plainroot-i18n', version: '>= 0.1.0')
-settings_client_dep = dependency('plainroot-settings-client', version: '>= 0.1.0')
+settings_client_dep = dependency('plainroot-settings-client', version: '>= 0.2.0')
 threads_dep = dependency('threads')
 openssl_dep = dependency('openssl', version: '>= 3.0')
 absl_strings_dep = dependency('absl_strings')
@@ -132,7 +132,7 @@ pkg.generate(
     'plainroot-ui >= 0.24.0',
     'plainroot-core >= 0.5.0',
     'plainroot-i18n >= 0.1.0',
-    'plainroot-settings-client >= 0.1.0',
+    'plainroot-settings-client >= 0.2.0',
     'openssl >= 3.0',
     'absl_strings',
     'jansson',
