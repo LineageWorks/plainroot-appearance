@@ -144,6 +144,8 @@ bool export_gtk_theme(const ThemeSelection& selection,
   if (!write_css(theme_directory / "gtk-3.0", "Adwaita/gtk.css", "Adwaita/gtk-dark.css",
                  detail::gtk3_material_css, false) ||
       !write_css(theme_directory / "gtk-4.0", "Default/gtk-light.css", "Default/gtk-dark.css",
+                 detail::gtk4_material_css, false) ||
+      !write_css(theme_directory / "gtk-4.20", "Default/gtk-light.css", "Default/gtk-dark.css",
                  detail::gtk4_material_css, true) ||
       !detail::write_generated_file(theme_directory / "index.theme", metadata, error))
     return false;

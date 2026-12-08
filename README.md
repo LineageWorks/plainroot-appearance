@@ -126,9 +126,11 @@ for the naming model and migration plan.
 
 Appearance uses the selected Material 3 palette to style GTK 3 and GTK 4.
 Their theme directories contain `gtk.css` for the applied mode and explicit
-light and dark stylesheets for toolkits that request a variant. The generator
-inherits each GTK version's native widget baseline and applies paired colors
-to suggested and destructive actions, outlined inputs, selected rows and
+light and dark stylesheets for toolkits that request a variant. GTK 4.20
+and later load palette updates from versioned stylesheets as the desktop
+color preference changes. Earlier GTK releases use the static variants.
+The generator inherits each GTK version's native widget baseline and applies
+paired colors to suggested and destructive actions, outlined inputs, selected rows and
 tabs, checkboxes, radios, switches, sliders, and progress bars. Focus, hover,
 press, and disabled states have separate treatments. GTK controls retain their
 native text direction and input behavior.

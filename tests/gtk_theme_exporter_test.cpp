@@ -67,7 +67,7 @@ int main() {
           "the selected mode retains a distinct GTK theme identity");
 
     const auto themes = directory.path / "themes";
-    for (std::string_view toolkit : {"gtk-3.0", "gtk-4.0"}) {
+    for (std::string_view toolkit : {"gtk-3.0", "gtk-4.0", "gtk-4.20"}) {
       const auto light_path = themes / light_name / toolkit;
       const auto dark_path = themes / dark_name / toolkit;
       const auto light_css = read(light_path / "gtk-light.css");
@@ -84,7 +84,7 @@ int main() {
 
       constexpr std::string_view dark_query = "@media (prefers-color-scheme: dark)";
       constexpr std::string_view light_query = "@media (prefers-color-scheme: light)";
-      if (toolkit == "gtk-4.0") {
+      if (toolkit == "gtk-4.20") {
         const auto dark_override = light_css.find(dark_query);
         const auto light_override = dark_css.find(light_query);
         check(dark_override != std::string::npos && light_override != std::string::npos,
@@ -94,7 +94,7 @@ int main() {
               "each GTK 4 file carries the alternate semantic palette");
       } else {
         check(!light_css.contains(dark_query) && !dark_css.contains(light_query),
-              "GTK 3 keeps its static stylesheets");
+              "GTK 3 and older GTK 4 keep static stylesheets");
       }
     }
     check(read(themes / light_name / "index.theme").contains("GtkTheme=" + light_name + "\n"),
