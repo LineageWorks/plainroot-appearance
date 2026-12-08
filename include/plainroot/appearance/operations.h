@@ -1,3 +1,12 @@
+/**
+ * @file
+ * @brief Headless theme and wallpaper catalog, preview generation, and transactional appearance operations.
+ *
+ * Use the operations independently of graphical widgets. Preview generation
+ * and applying preferences are separate steps. Commit appearance changes
+ * through the settings service.
+ */
+
 #ifndef PLAINROOT_APPEARANCE_OPERATIONS_H
 #define PLAINROOT_APPEARANCE_OPERATIONS_H
 
@@ -63,7 +72,7 @@ typedef struct plainroot_appearance_apply_outcome_v1 {
   uint32_t status;
 } plainroot_appearance_apply_outcome_v1;
 
-/* A fixed-size report lets callers identify completed side effects after a
+/** A fixed-size report lets callers identify completed side effects after a
  * partial filesystem or settings failure. Initialize struct_size first.
  * Target statuses describe artifact groups; error_buffer includes a failed
  * file path or service diagnostic. */
@@ -99,7 +108,7 @@ typedef enum plainroot_appearance_palette_strategy_v1 {
   PLAINROOT_APPEARANCE_STRATEGY_VIVID_V1 = 3,
 } plainroot_appearance_palette_strategy_v1;
 
-/* Semantic Material color roles use this stable order in theme snapshots. */
+/** Semantic Material color roles use this stable order in theme snapshots. */
 typedef enum plainroot_appearance_color_role_v1 {
   PLAINROOT_APPEARANCE_COLOR_PRIMARY_V1 = 0,
   PLAINROOT_APPEARANCE_COLOR_ON_PRIMARY_V1,
@@ -170,7 +179,7 @@ typedef struct plainroot_appearance_palette_color_v1 {
   float weight;
 } plainroot_appearance_palette_color_v1;
 
-/* Input strings and color data are borrowed for the duration of each call.
+/** Input strings and color data are borrowed for the duration of each call.
  * Palette colors are normalized sRGB channel values in [0, 1]. */
 typedef struct plainroot_appearance_selection_v1 {
   uint32_t struct_size;
@@ -184,7 +193,7 @@ typedef struct plainroot_appearance_selection_v1 {
   size_t wallpaper_palette_count;
 } plainroot_appearance_selection_v1;
 
-/* Theme colors and metrics have semantic appearance-owned meanings. No UI,
+/** Theme colors and metrics have semantic appearance-owned meanings. No UI,
  * toolkit, renderer, or window-system structs cross this API boundary. */
 typedef struct plainroot_appearance_theme_snapshot_v1 {
   uint32_t struct_size;
@@ -239,7 +248,7 @@ typedef struct plainroot_appearance_wallpaper_v1 {
 PLAINROOT_APPEARANCE_OPERATIONS_API uint32_t
 plainroot_appearance_operations_abi_version(void);
 
-/* Wallpaper catalog strings are borrowed and remain valid until the catalog
+/** Wallpaper catalog strings are borrowed and remain valid until the catalog
  * is destroyed. HOME searches user picture directories and the optional
  * PLAINROOT_APPEARANCE_WALLPAPER_DIR; SYSTEM searches
  * /usr/share/backgrounds. ALL combines both locations. */
@@ -259,7 +268,7 @@ PLAINROOT_APPEARANCE_OPERATIONS_API void
 plainroot_appearance_wallpaper_catalog_destroy_v1(
     plainroot_appearance_wallpaper_catalog_v1 *catalog);
 
-/* IDs are stable ASCII values suitable for settings and serialized data. The
+/** IDs are stable ASCII values suitable for settings and serialized data. The
  * returned strings are immutable library-owned values; callers must not free
  * or modify them. */
 PLAINROOT_APPEARANCE_OPERATIONS_API const char *
@@ -277,7 +286,7 @@ plainroot_appearance_parse_theme_identity_v1(
     const char *theme_id, const char *color_scheme,
     plainroot_appearance_theme_identity_v1 *identity);
 
-/* Generate a theme snapshot or image palette without writing files or
+/** Generate a theme snapshot or image palette without writing files or
  * contacting the settings service. Set output struct_size before calling.
  * Error text, when requested, is UTF-8 and truncated with a trailing NUL. */
 PLAINROOT_APPEARANCE_OPERATIONS_API plainroot_appearance_result_v1
@@ -292,7 +301,7 @@ plainroot_appearance_extract_wallpaper_palette_v1(
     plainroot_appearance_wallpaper_palette_v1 *palette,
     char *error_buffer, size_t error_buffer_size);
 
-/* Plan handles are not thread-safe; serialize apply and destroy operations on
+/** Plan handles are not thread-safe; serialize apply and destroy operations on
  * each handle. Prepare validates and copies the request into an owned plan. It
  * creates no files and does not contact settingsd. A wallpaper selection
  * requires an absolute source path and a stable output identity. Apply
