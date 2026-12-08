@@ -106,11 +106,13 @@ bool export_gtk_theme(const ThemeSelection& selection,
   const auto dark = palette_css(dark_selection);
   const auto write_css = [&](const std::filesystem::path& directory,
                              std::string_view light_base, std::string_view dark_base,
-                             std::string_view toolkit_css) {
+                             std::string_view toolkit_css, bool adaptive_palette) {
     if (!detail::create_generated_directories(directory,
             "unable to create generated GTK theme directories", error))
       return false;
-    const auto stylesheet = [&](std::string_view base, const std::string& palette) {
+    const auto stylesheet = [&](std::string_view base, const std::string& palette,
+                                std::string_view alternate_scheme,
+                                const std::string& alternate_palette) {
       std::string result;
       result.reserve(palette.size() + detail::gtk_color_aliases.size() +
                      detail::gtk_material_css.size() + toolkit_css.size() + 128);
@@ -118,22 +120,31 @@ bool export_gtk_theme(const ThemeSelection& selection,
       result += base;
       result += "\");\n";
       result += palette;
+      if (adaptive_palette) {
+        // GTK 4 can load the variant file before the portal delivers the new
+        // color preference. Keep the palette responsive to that later update.
+        result += "@media (prefers-color-scheme: ";
+        result += alternate_scheme;
+        result += ") {\n";
+        result += alternate_palette;
+        result += "}\n";
+      }
       result += detail::gtk_color_aliases;
       result += detail::gtk_material_css;
       result += toolkit_css;
       return result;
     };
-    const auto light_css = stylesheet(light_base, light);
-    const auto dark_css = stylesheet(dark_base, dark);
+    const auto light_css = stylesheet(light_base, light, "dark", dark);
+    const auto dark_css = stylesheet(dark_base, dark, "light", light);
     const auto& selected = selection.variant == ColorVariant::dark ? dark_css : light_css;
     return detail::write_generated_file(directory / "gtk.css", selected, error) &&
            detail::write_generated_file(directory / "gtk-light.css", light_css, error) &&
            detail::write_generated_file(directory / "gtk-dark.css", dark_css, error);
   };
   if (!write_css(theme_directory / "gtk-3.0", "Adwaita/gtk.css", "Adwaita/gtk-dark.css",
-                 detail::gtk3_material_css) ||
+                 detail::gtk3_material_css, false) ||
       !write_css(theme_directory / "gtk-4.0", "Default/gtk-light.css", "Default/gtk-dark.css",
-                 detail::gtk4_material_css) ||
+                 detail::gtk4_material_css, true) ||
       !detail::write_generated_file(theme_directory / "index.theme", metadata, error))
     return false;
   if (theme_name != nullptr) *theme_name = name;

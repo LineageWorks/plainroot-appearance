@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Keep live GTK 4 clients on the selected palette when theme and color
+  preference notifications arrive separately.
 - Announce the result of Apply to screen readers while keeping focus on the
   Apply button.
 - Protect newer output wallpaper changes from stale Appearance applies.

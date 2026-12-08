@@ -81,6 +81,21 @@ int main() {
             "the paired schemes supply distinct semantic colors");
       const auto expected = toolkit == "gtk-3.0" ? "theme/Adwaita/gtk.css" : "theme/Default/gtk-light.css";
       check(light_css.contains(expected), "each GTK major inherits its own widget baseline");
+
+      constexpr std::string_view dark_query = "@media (prefers-color-scheme: dark)";
+      constexpr std::string_view light_query = "@media (prefers-color-scheme: light)";
+      if (toolkit == "gtk-4.0") {
+        const auto dark_override = light_css.find(dark_query);
+        const auto light_override = dark_css.find(light_query);
+        check(dark_override != std::string::npos && light_override != std::string::npos,
+              "the GTK 4 palette follows live preferences in either variant file");
+        check(token(light_css.substr(dark_override), "m3_primary") == token(dark_css, "m3_primary") &&
+                  token(dark_css.substr(light_override), "m3_primary") == token(light_css, "m3_primary"),
+              "each GTK 4 file carries the alternate semantic palette");
+      } else {
+        check(!light_css.contains(dark_query) && !dark_css.contains(light_query),
+              "GTK 3 keeps its static stylesheets");
+      }
     }
     check(read(themes / light_name / "index.theme").contains("GtkTheme=" + light_name + "\n"),
           "GTK theme metadata names the selected package");
