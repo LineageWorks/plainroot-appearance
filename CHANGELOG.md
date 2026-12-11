@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Document how to load the generated Bash, Starship, and WezTerm files.
 - Keep live GTK 4 clients on the selected palette when theme and color
   preference notifications arrive separately.
 - Announce the result of Apply to screen readers while keeping focus on the

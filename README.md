@@ -103,22 +103,21 @@ conflict. Select Apply again after reviewing the current settings. This
 operation uses `plainroot-settings-client` 0.2.0 and the matching v2
 Appearance methods in Settingsd.
 
-Apply also writes optional Bash and Vim integration files alongside the theme
+Apply writes Bash, Vim, and Starship integration files alongside the theme
 manifest in
 `$XDG_DATA_HOME/plainroot/appearance/themes/` (or
 `~/.local/share/plainroot/appearance/themes/`): a prompt script
-(`<theme-name>.bash`) and a Vim colorscheme (`<theme-name>.vim`). Apply also
-updates `~/.vim/color.vim` with the currently applied theme. Source it with
+(`<theme-name>.bash`), a Vim colorscheme (`<theme-name>.vim`), and a
+Starship palette (`<theme-name>.starship.toml`). Apply also updates
+`~/.vim/color.vim` with the currently applied theme. Source it with
 `:source ~/.vim/color.vim`, or add that command to `.vimrc` to load the
-generated colors automatically. Bash has no shared theme-loading convention,
-so `~/.bashrc.d/plainroot.sh` loads the generated script for a plain Bash
-prompt. When Starship is active, Apply also writes a Starship palette
-configuration that preserves the current Starship options; the Bash loader
-selects it through `STARSHIP_CONFIG`. Terminal color export is optional. Apply
-writes a Lua color module for terminal configuration; the exporter currently
-supports one Lua-based terminal integration, and other terminal applications
-are not configured by it. The generated output does not edit `.vimrc`, shell,
-or Starship configuration files.
+generated colors automatically. Source the generated Bash script from your
+shell configuration to use its prompt. To use the Starship palette, set
+`STARSHIP_CONFIG` to the generated TOML before initializing Starship.
+The export carries over settings from your existing Starship configuration.
+Apply also writes a WezTerm color module to
+`$XDG_CONFIG_HOME/wezterm/plainroot-appearance-colors.lua` for use from
+your WezTerm configuration.
 See [`plainroot-appearance-roadmap.md`](../plainroot-docs/plainroot-appearance-roadmap.md)
 for the naming model and migration plan.
 
