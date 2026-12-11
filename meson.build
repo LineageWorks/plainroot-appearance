@@ -104,7 +104,7 @@ appearance_operations_library = shared_library(
   ] + cursor_sources,
   include_directories: include_directories('include', 'src'),
   dependencies: [ui_dep, core_dep, i18n_dep, settings_client_dep,
-                 openssl_dep, mcu_dep, jansson_dep] + cursor_dependencies,
+                 openssl_dep, mcu_dep, jansson_dep, gio_dep] + cursor_dependencies,
   cpp_args: ['-DPLAINROOT_APPEARANCE_OPERATIONS_BUILD',
              '-fvisibility-inlines-hidden'] + cursor_args,
   version: '0.1.0',
@@ -136,6 +136,7 @@ pkg.generate(
     'openssl >= 3.0',
     'absl_strings',
     'jansson',
+    'gio-2.0',
   ] + cursor_package_requires,
 )
 
@@ -187,3 +188,13 @@ gtk_theme_exporter_test = executable(
   dependencies: [ui_dep, core_dep, i18n_dep, mcu_dep],
 )
 test('Material 3 GTK theme files and variants', gtk_theme_exporter_test)
+
+wallpaper_catalog_test = executable(
+  'plainroot-wallpaper-catalog-tests',
+  'tests/wallpaper_catalog_test.cpp',
+  include_directories: include_directories('include'),
+  link_with: appearance_operations_library,
+)
+foreach case : ['localized', 'absolute', 'disabled', 'exported-home', 'missing-target', 'fallback']
+  test('XDG Pictures wallpaper catalog: ' + case, wallpaper_catalog_test, args: [case])
+endforeach

@@ -12,6 +12,7 @@
 #include <plainroot/settings/client.h>
 #include <plainroot/toolkit/toolkit.h>
 
+#include <glib.h>
 #include <jansson.h>
 
 #include <algorithm>
@@ -294,6 +295,11 @@ ArgumentResult parse_arguments(int argc, char** argv, bool* debug,
 }  // namespace
 
 int main(int argc, char** argv) {
+  // Ignore a relative XDG config base before GLib caches the directory.
+  if (const char* config = g_getenv("XDG_CONFIG_HOME");
+      config && *config && !g_path_is_absolute(config))
+    g_unsetenv("XDG_CONFIG_HOME");
+
   bool debug = false;
   for (int index = 1; index < argc; ++index)
     if (std::string_view(argv[index]) == "--debug") debug = true;

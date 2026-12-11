@@ -1,6 +1,8 @@
 #include "wallpaper_catalog_discovery.hpp"
 #include "wallpaper_image_extensions.hpp"
 
+#include <glib.h>
+
 #include <cstdlib>
 #include <set>
 #include <utility>
@@ -12,15 +14,40 @@ constexpr std::size_t k_max_sources = 128;
 
 using SearchRoot = std::pair<std::filesystem::path, uint32_t>;
 
+bool is_home_directory(const std::filesystem::path& path,
+                       const std::filesystem::path& home) {
+  std::error_code error;
+  return std::filesystem::equivalent(path, home, error);
+}
+
+void append_pictures_root(std::vector<SearchRoot>& roots,
+                          const std::filesystem::path& home) {
+  const char* config = g_get_user_config_dir();
+  const char* configured = config != nullptr && g_path_is_absolute(config)
+      ? g_get_user_special_dir(G_USER_DIRECTORY_PICTURES)
+      : nullptr;
+  if (configured == nullptr || *configured == '\0') {
+    if (!home.empty())
+      roots.emplace_back(home / "Pictures",
+                         PLAINROOT_APPEARANCE_WALLPAPER_LOCATION_HOME_V1);
+    return;
+  }
+  // xdg-user-dirs uses the home directory to disable a special directory.
+  if (g_path_is_absolute(configured) && !is_home_directory(configured, home))
+    roots.emplace_back(configured,
+                       PLAINROOT_APPEARANCE_WALLPAPER_LOCATION_HOME_V1);
+}
+
 std::vector<SearchRoot> search_roots(uint32_t location) {
   std::vector<SearchRoot> roots;
   if (location == PLAINROOT_APPEARANCE_WALLPAPER_LOCATION_ALL_V1 ||
       location == PLAINROOT_APPEARANCE_WALLPAPER_LOCATION_HOME_V1) {
-    if (const char* home = std::getenv("HOME"); home != nullptr && *home != '\0')
-      roots.emplace_back(std::filesystem::path(home) / "Pictures",
-                         PLAINROOT_APPEARANCE_WALLPAPER_LOCATION_HOME_V1);
+    const char* home_directory = g_get_home_dir();
+    const std::filesystem::path home(home_directory != nullptr ? home_directory : "");
+    append_pictures_root(roots, home);
     if (const char* pictures = std::getenv("XDG_PICTURES_DIR");
-        pictures != nullptr && *pictures != '\0')
+        pictures != nullptr && *pictures != '\0' &&
+        !is_home_directory(pictures, home))
       roots.emplace_back(pictures,
                          PLAINROOT_APPEARANCE_WALLPAPER_LOCATION_HOME_V1);
     if (const char* custom =

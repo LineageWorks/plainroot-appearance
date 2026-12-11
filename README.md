@@ -5,8 +5,11 @@ The PlainrootDE appearance application is built on `plainroot-toolkit` and
 will remain a separate choice.
 
 The wallpaper catalog discovers files with supported wallpaper-image suffixes
-in `~/Pictures`, `/usr/share/backgrounds`, and the optional
-`PLAINROOT_APPEARANCE_WALLPAPER_DIR` or `XDG_PICTURES_DIR`. Wallpaper formats
+in the configured XDG Pictures directory and `/usr/share/backgrounds`.
+It uses `~/Pictures` when there is no Pictures setting. Pointing the Pictures
+setting at the home directory disables that search location. The optional
+`PLAINROOT_APPEARANCE_WALLPAPER_DIR` and `XDG_PICTURES_DIR` environment
+variables add search locations. Wallpaper formats
 include PNG, JPEG, GIF, BMP, WebP, JPEG XL, TIFF, static SVG, AVIF, HEIF/HEIC,
 Camera RAW, JPEG 2000, TGA, Netpbm, OpenEXR, and Radiance HDR. The catalog uses
 suffixes to find candidates; the shared decoder validates file content and may

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Discover wallpapers in the configured XDG Pictures folder and honor its disabled setting.
 - Document how to load the generated Bash, Starship, and WezTerm files.
 - Keep live GTK 4 clients on the selected palette when theme and color
   preference notifications arrive separately.
