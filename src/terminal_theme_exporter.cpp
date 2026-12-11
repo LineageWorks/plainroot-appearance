@@ -1,6 +1,8 @@
 #include "terminal_theme_exporter.hpp"
 #include "generated_file.hpp"
 
+#include <toml++/toml.hpp>
+
 #include <algorithm>
 #include <array>
 #include <cctype>
@@ -94,83 +96,6 @@ std::string theme_filename_stem(const ThemeSelection& selection) {
   return result;
 }
 
-std::string starship_config(const ThemeSelection& selection,
-                            const plainroot_ui_theme_v3& theme,
-                            std::string_view palette_name,
-                            std::string* error) {
-  auto base_path = config_directory() / "starship.toml";
-  if (const char* configured_path =
-          std::getenv("PLAINROOT_STARSHIP_BASE_CONFIG");
-      configured_path != nullptr && *configured_path != '\0')
-    base_path = configured_path;
-
-  std::ostringstream output;
-  plainroot::core::filesystem::Buffer base_contents;
-  int32_t read_error = 0;
-  const auto read_result = plainroot::core::filesystem::read_utf8(
-      base_path.native(), base_contents, {}, &read_error);
-  if (read_result == PLAINROOT_CORE_FS_OK) {
-    std::istringstream base(std::string(base_contents.text()));
-    bool in_root = true;
-    bool palette_written = false;
-    std::string line;
-    while (std::getline(base, line)) {
-      const auto first = line.find_first_not_of(" \t");
-      const std::string_view trimmed = first == std::string::npos
-          ? std::string_view{} : std::string_view(line).substr(first);
-      if (in_root && !trimmed.empty() && trimmed.front() == '[' &&
-          trimmed.find(']') != std::string_view::npos) {
-        if (!palette_written) {
-          output << "palette = '" << palette_name << "'\n";
-          palette_written = true;
-        }
-        in_root = false;
-      }
-      if (in_root) {
-        const auto equal = trimmed.find('=');
-        if (equal != std::string_view::npos) {
-          const auto key = trimmed.substr(0, equal);
-          const auto key_end = key.find_last_not_of(" \t");
-          if (key_end != std::string_view::npos &&
-              key.substr(0, key_end + 1) == "palette") {
-            if (!palette_written) {
-              output << "palette = '" << palette_name << "'\n";
-              palette_written = true;
-            }
-            continue;
-          }
-        }
-      }
-      output << line << '\n';
-    }
-    if (base.bad()) {
-      if (error != nullptr)
-        *error = "unable to read Starship configuration " + base_path.string();
-      return {};
-    }
-    if (!palette_written) output << "palette = '" << palette_name << "'\n";
-  } else if (read_result == PLAINROOT_CORE_FS_NOT_FOUND) {
-    output << "palette = '" << palette_name << "'\n";
-  } else {
-    if (error != nullptr)
-      *error = "unable to read Starship configuration " + base_path.string() +
-               ": " + detail::filesystem_error_text(read_result, read_error);
-    return {};
-  }
-
-  const auto accents = make_accent_palette(selection);
-  output << "\n[palettes." << palette_name << "]\n"
-         << "black = '" << hex(color(theme, PLAINROOT_UI_COLOR_SURFACE_V3)) << "'\n"
-         << "white = '" << hex(color(theme, PLAINROOT_UI_COLOR_ON_SURFACE_V3)) << "'\n"
-         << "red = '" << hex(color(theme, PLAINROOT_UI_COLOR_ERROR_V3)) << "'\n"
-         << "green = '" << hex(accents[0]) << "'\n"
-         << "yellow = '" << hex(accents[1]) << "'\n"
-         << "blue = '" << hex(color(theme, PLAINROOT_UI_COLOR_PRIMARY_V3)) << "'\n"
-         << "purple = '" << hex(accents[3]) << "'\n"
-         << "cyan = '" << hex(accents[4]) << "'\n";
-  return output.str();
-}
-
 std::string bash_prompt(const plainroot_ui_theme_v3& theme) {
   const auto accent = color(theme, PLAINROOT_UI_COLOR_PRIMARY_V3);
   const auto secondary = color(theme, PLAINROOT_UI_COLOR_ON_SURFACE_VARIANT_V3);
@@ -252,8 +177,76 @@ std::string vim_colorscheme(const plainroot_ui_theme_v3& theme,
 
 }  // namespace
 
+std::string prepare_starship_config(const ThemeSelection& selection,
+                                    std::string* error) {
+  const auto palette_name = theme_filename_stem(selection);
+  auto base_path = config_directory() / "starship.toml";
+  if (const char* configured_path =
+          std::getenv("PLAINROOT_STARSHIP_BASE_CONFIG");
+      configured_path != nullptr && *configured_path != '\0')
+    base_path = configured_path;
+
+  toml::table config;
+  plainroot::core::filesystem::Buffer base_contents;
+  int32_t read_error = 0;
+  const auto read_result = plainroot::core::filesystem::read_utf8(
+      base_path.native(), base_contents, {}, &read_error);
+  if (read_result == PLAINROOT_CORE_FS_OK) {
+    try {
+      config = toml::parse(base_contents.text());
+    } catch (const toml::parse_error& failure) {
+      if (error != nullptr) {
+        const auto position = failure.source().begin;
+        *error = "unable to parse Starship configuration " +
+                 base_path.string() + ":" + std::to_string(position.line) +
+                 ":" + std::to_string(position.column) + ": " +
+                 std::string(failure.description());
+      }
+      return {};
+    }
+  } else if (read_result != PLAINROOT_CORE_FS_NOT_FOUND) {
+    if (error != nullptr)
+      *error = "unable to read Starship configuration " + base_path.string() +
+               ": " + detail::filesystem_error_text(read_result, read_error);
+    return {};
+  }
+
+  const auto palettes_entry = config.insert("palettes", toml::table{}).first;
+  auto* palettes = palettes_entry->second.as_table();
+  if (palettes == nullptr) {
+    if (error != nullptr)
+      *error = "Starship configuration palettes must be a table: " +
+               base_path.string();
+    return {};
+  }
+  const auto palette_entry = palettes->insert(palette_name, toml::table{}).first;
+  auto* palette = palette_entry->second.as_table();
+  if (palette == nullptr) {
+    if (error != nullptr)
+      *error = "Starship configuration palette " + std::string(palette_name) +
+               " must be a table: " + base_path.string();
+    return {};
+  }
+
+  config.insert_or_assign("palette", palette_name);
+  const auto theme = make_ui_theme(selection);
+  const auto accents = make_accent_palette(selection);
+  palette->insert_or_assign("black", hex(color(theme, PLAINROOT_UI_COLOR_SURFACE_V3)));
+  palette->insert_or_assign("white", hex(color(theme, PLAINROOT_UI_COLOR_ON_SURFACE_V3)));
+  palette->insert_or_assign("red", hex(color(theme, PLAINROOT_UI_COLOR_ERROR_V3)));
+  palette->insert_or_assign("green", hex(accents[0]));
+  palette->insert_or_assign("yellow", hex(accents[1]));
+  palette->insert_or_assign("blue", hex(color(theme, PLAINROOT_UI_COLOR_PRIMARY_V3)));
+  palette->insert_or_assign("purple", hex(accents[3]));
+  palette->insert_or_assign("cyan", hex(accents[4]));
+
+  std::ostringstream output;
+  output << toml::toml_formatter{config} << '\n';
+  return output.str();
+}
+
 bool export_terminal_themes(const ThemeSelection& selection,
-                            std::string* error) {
+                            std::string_view starship, std::string* error) {
   const auto directory = data_directory() / "plainroot" / "appearance" / "themes";
   if (!detail::create_generated_directories(
           directory, "unable to create generated Terminal theme directory",
@@ -276,8 +269,6 @@ bool export_terminal_themes(const ThemeSelection& selection,
   const auto vim_current_file = vim_directory / "color.vim";
   const auto starship_file = directory / (stem + ".starship.toml");
   const auto theme = make_ui_theme(selection);
-  const auto starship = starship_config(selection, theme, stem, error);
-  if (starship.empty()) return false;
   const auto vim_colors = vim_colorscheme(theme, selection, stem);
   const auto vim_current_colors =
       vim_colorscheme(theme, selection, "plainroot_generated");

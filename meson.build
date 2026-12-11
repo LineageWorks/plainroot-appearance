@@ -21,6 +21,7 @@ threads_dep = dependency('threads')
 openssl_dep = dependency('openssl', version: '>= 3.0')
 absl_strings_dep = dependency('absl_strings')
 jansson_dep = dependency('jansson')
+toml_dep = dependency('tomlplusplus', version: '>= 3.4.0')
 gio_dep = dependency('gio-2.0')
 
 subdir('po')
@@ -104,7 +105,7 @@ appearance_operations_library = shared_library(
   ] + cursor_sources,
   include_directories: include_directories('include', 'src'),
   dependencies: [ui_dep, core_dep, i18n_dep, settings_client_dep,
-                 openssl_dep, mcu_dep, jansson_dep, gio_dep] + cursor_dependencies,
+                 openssl_dep, mcu_dep, jansson_dep, toml_dep, gio_dep] + cursor_dependencies,
   cpp_args: ['-DPLAINROOT_APPEARANCE_OPERATIONS_BUILD',
              '-fvisibility-inlines-hidden'] + cursor_args,
   version: '0.1.0',
@@ -136,6 +137,7 @@ pkg.generate(
     'openssl >= 3.0',
     'absl_strings',
     'jansson',
+    'tomlplusplus >= 3.4.0',
     'gio-2.0',
   ] + cursor_package_requires,
 )
@@ -198,3 +200,16 @@ wallpaper_catalog_test = executable(
 foreach case : ['localized', 'absolute', 'disabled', 'exported-home', 'missing-target', 'fallback']
   test('XDG Pictures wallpaper catalog: ' + case, wallpaper_catalog_test, args: [case])
 endforeach
+
+terminal_theme_exporter_test = executable(
+  'plainroot-terminal-theme-exporter-tests',
+  [
+    'tests/terminal_theme_exporter_test.cpp',
+    'src/terminal_theme_exporter.cpp',
+    'src/material_theme_generator.cpp',
+    'src/operations_theme_model.cpp',
+  ],
+  include_directories: include_directories('src'),
+  dependencies: [ui_dep, core_dep, i18n_dep, mcu_dep, toml_dep],
+)
+test('Starship palette merges with the base TOML configuration', terminal_theme_exporter_test)

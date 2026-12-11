@@ -425,6 +425,15 @@ plainroot_appearance_result_v1 apply_prepared_appearance(
     return PLAINROOT_APPEARANCE_RESULT_CONFLICT;
   }
 
+  const auto starship = prepare_starship_config(selection, &operation_error);
+  if (starship.empty()) {
+    plainroot_settings_client_destroy(client);
+    set_outcome(report, PLAINROOT_APPEARANCE_APPLY_TARGET_TERMINAL_THEMES,
+                PLAINROOT_APPEARANCE_APPLY_FAILED);
+    if (message != nullptr) *message = operation_error;
+    return PLAINROOT_APPEARANCE_RESULT_IO_ERROR;
+  }
+
   std::vector<ThemeTargetFile> target_files;
   if (!write_theme_bundle(selection, target_files, &operation_error)) {
     plainroot_settings_client_destroy(client);
@@ -451,7 +460,7 @@ plainroot_appearance_result_v1 apply_prepared_appearance(
               PLAINROOT_APPEARANCE_APPLY_SUCCEEDED);
 
   operation_error.clear();
-  if (!export_terminal_themes(selection, &operation_error)) {
+  if (!export_terminal_themes(selection, starship, &operation_error)) {
     plainroot_settings_client_destroy(client);
     set_outcome(report, PLAINROOT_APPEARANCE_APPLY_TARGET_TERMINAL_THEMES,
                 PLAINROOT_APPEARANCE_APPLY_FAILED);

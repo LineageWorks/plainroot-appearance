@@ -117,7 +117,9 @@ Starship palette (`<theme-name>.starship.toml`). Apply also updates
 generated colors automatically. Source the generated Bash script from your
 shell configuration to use its prompt. To use the Starship palette, set
 `STARSHIP_CONFIG` to the generated TOML before initializing Starship.
-The export carries over settings from your existing Starship configuration.
+The export preserves settings and custom palette colors from your existing
+Starship configuration in the generated file. Appearance validates the base
+TOML before writing theme artifacts or committing the new desktop theme.
 Apply also writes a WezTerm color module to
 `$XDG_CONFIG_HOME/wezterm/plainroot-appearance-colors.lua` for use from
 your WezTerm configuration.
@@ -197,7 +199,8 @@ Material 3 Tonal Spot schemes are generated through the pinned Material Color
 Utilities C++ source. The operations library also owns wallpaper palette
 extraction, which supplies the seed color. The build requires the Abseil
 strings development package used by upstream Material Color Utilities, and
-installed applications need its runtime libraries.
+installed applications need its runtime libraries. The Starship exporter requires
+`tomlplusplus` 3.4 or later for parsing and serializing TOML.
 
 Run `./builddir/plainroot-appearance`. Pass `--debug` to include debug-level
 startup and wallpaper loading records. Pass an alternate font as a positional
