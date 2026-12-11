@@ -93,6 +93,7 @@ appearance_operations_library = shared_library(
   [
     'src/appearance_operations.cpp',
     'src/appearance_operations_apply.cpp',
+    'src/generated_file.cpp',
     'src/theme_targets.cpp',
     'src/gtk_theme_exporter.cpp',
     'src/terminal_theme_exporter.cpp',
@@ -205,11 +206,13 @@ terminal_theme_exporter_test = executable(
   'plainroot-terminal-theme-exporter-tests',
   [
     'tests/terminal_theme_exporter_test.cpp',
+    'src/generated_file.cpp',
     'src/terminal_theme_exporter.cpp',
+    'src/wezterm_theme_exporter.cpp',
     'src/material_theme_generator.cpp',
     'src/operations_theme_model.cpp',
   ],
   include_directories: include_directories('src'),
-  dependencies: [ui_dep, core_dep, i18n_dep, mcu_dep, toml_dep],
+  dependencies: [ui_dep, core_dep, i18n_dep, mcu_dep, toml_dep, gio_dep],
 )
-test('Starship palette merges with the base TOML configuration', terminal_theme_exporter_test)
+test('Terminal palette exports preserve user configuration', terminal_theme_exporter_test)

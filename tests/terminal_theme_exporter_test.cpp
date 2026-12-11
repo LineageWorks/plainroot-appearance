@@ -1,4 +1,5 @@
 #include "terminal_theme_exporter.hpp"
+#include "wezterm_theme_exporter.hpp"
 
 #include <toml++/toml.hpp>
 
@@ -6,6 +7,7 @@
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <iterator>
 #include <stdexcept>
 #include <string>
 #include <string_view>
@@ -34,6 +36,68 @@ struct TestDirectory {
 
 void check(bool value, std::string_view message) {
   if (!value) throw std::runtime_error(std::string(message));
+}
+
+std::string read(const fs::path& path) {
+  std::ifstream stream(path);
+  if (!stream) throw std::runtime_error("could not read " + path.string());
+  return {std::istreambuf_iterator<char>(stream), {}};
+}
+
+void check_aliases(const fs::path& root) {
+  using namespace plainroot::appearance;
+  const auto exports = root / "plainroot/appearance/themes";
+  const auto vim_alias = root / ".vim/color.vim";
+  const auto wezterm_alias = root / "wezterm/plainroot-appearance-colors.lua";
+  const auto base = root / "starship.toml";
+  fs::remove(base);
+
+  ThemeSelection selection{};
+  const auto stem = theme_filename_stem(selection);
+  const auto vim = exports / (stem + ".vim");
+  const auto wezterm = exports / (stem + ".wezterm.lua");
+  const auto export_themes = [&] {
+    std::string error;
+    const auto starship = prepare_starship_config(selection, &error);
+    if (starship.empty() || !export_terminal_themes(selection, starship, &error) ||
+        !export_wezterm_theme(selection, wezterm, &error))
+      throw std::runtime_error(error);
+  };
+  fs::remove(vim_alias);
+  export_themes();
+  const auto first_vim = read(vim_alias);
+  const auto first_wezterm = read(wezterm_alias);
+  check(first_wezterm == read(wezterm), "create the generated WezTerm alias");
+  selection.variant = selection.variant == ColorVariant::light
+      ? ColorVariant::dark : ColorVariant::light;
+  export_themes();
+  check(read(vim_alias) != first_vim && read(wezterm_alias) != first_wezterm,
+        "refresh existing Plainroot-generated aliases");
+
+  const auto light_or_dark_vim = read(vim);
+  const auto light_or_dark_wezterm = read(wezterm);
+  constexpr auto user_vim = "\" User colors\nhighlight Normal guifg=#abcdef\n";
+  constexpr auto user_wezterm = "-- User colors\nreturn {foreground = '#abcdef'}\n";
+  std::ofstream(vim_alias) << user_vim;
+  std::ofstream(wezterm_alias) << user_wezterm;
+  selection.variant = selection.variant == ColorVariant::light
+      ? ColorVariant::dark : ColorVariant::light;
+  export_themes();
+  check(read(vim_alias) == user_vim && read(wezterm_alias) == user_wezterm,
+        "preserve both user-owned files");
+  check(read(vim) != light_or_dark_vim && read(wezterm) != light_or_dark_wezterm,
+        "publish canonical colors with user-owned aliases");
+
+  const auto linked = root / "user-colors";
+  std::ofstream(linked) << first_vim;
+  fs::remove(vim_alias);
+  fs::create_symlink(linked, vim_alias);
+  fs::remove(wezterm_alias);
+  fs::create_symlink(root / "missing-configuration", wezterm_alias);
+  export_themes();
+  check(fs::is_symlink(vim_alias) && read(linked) == first_vim &&
+            fs::is_symlink(wezterm_alias) && !fs::exists(wezterm_alias),
+        "preserve both a generated-looking link target and a dangling link");
 }
 
 }  // namespace
@@ -107,6 +171,7 @@ success_symbol = '[>](blue)'
     check(!export_themes() &&
               error.contains("palettes must be a table"),
           "report an incompatible palettes node");
+    check_aliases(directory.path);
   } catch (const std::exception& error) {
     std::cerr << error.what() << '\n';
     return 1;

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Preserve user files at the Vim and WezTerm integration paths and export a generated WezTerm module alongside each palette.
 - Preserve valid Starship settings when generating a palette, including quoted keys and multiline formats.
 - Discover wallpapers in the configured XDG Pictures folder and honor its disabled setting.
 - Document how to load the generated Bash, Starship, and WezTerm files.

@@ -111,8 +111,9 @@ manifest in
 `$XDG_DATA_HOME/plainroot/appearance/themes/` (or
 `~/.local/share/plainroot/appearance/themes/`): a prompt script
 (`<theme-name>.bash`), a Vim colorscheme (`<theme-name>.vim`), and a
-Starship palette (`<theme-name>.starship.toml`). Apply also updates
-`~/.vim/color.vim` with the currently applied theme. Source it with
+Starship palette (`<theme-name>.starship.toml`) and a WezTerm color module
+(`<theme-name>.wezterm.lua`). Apply also maintains `~/.vim/color.vim`
+when that path is absent or contains a Plainroot-generated file. Source it with
 `:source ~/.vim/color.vim`, or add that command to `.vimrc` to load the
 generated colors automatically. Source the generated Bash script from your
 shell configuration to use its prompt. To use the Starship palette, set
@@ -120,9 +121,11 @@ shell configuration to use its prompt. To use the Starship palette, set
 The export preserves settings and custom palette colors from your existing
 Starship configuration in the generated file. Appearance validates the base
 TOML before writing theme artifacts or committing the new desktop theme.
-Apply also writes a WezTerm color module to
-`$XDG_CONFIG_HOME/wezterm/plainroot-appearance-colors.lua` for use from
-your WezTerm configuration.
+The WezTerm module is also available at
+`$XDG_CONFIG_HOME/wezterm/plainroot-appearance-colors.lua` when that path
+is absent or contains a Plainroot-generated file. Existing user files and
+symbolic links are preserved at both integration paths. Load the theme's
+Vim or WezTerm file from the Appearance data directory in that case.
 See [`plainroot-appearance-roadmap.md`](../plainroot-docs/plainroot-appearance-roadmap.md)
 for the naming model and migration plan.
 

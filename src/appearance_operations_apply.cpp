@@ -473,7 +473,9 @@ plainroot_appearance_result_v1 apply_prepared_appearance(
               PLAINROOT_APPEARANCE_APPLY_SUCCEEDED);
 
   operation_error.clear();
-  if (!export_wezterm_theme(selection, &operation_error)) {
+  const auto wezterm_path = data_directory() / "plainroot" / "appearance" /
+      "themes" / (theme_filename_stem(selection) + ".wezterm.lua");
+  if (!export_wezterm_theme(selection, wezterm_path, &operation_error)) {
     plainroot_settings_client_destroy(client);
     set_outcome(report, PLAINROOT_APPEARANCE_APPLY_TARGET_WEZTERM_THEME,
                 PLAINROOT_APPEARANCE_APPLY_FAILED);

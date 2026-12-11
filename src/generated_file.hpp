@@ -59,6 +59,10 @@ inline bool write_generated_file(const std::filesystem::path& path,
   return false;
 }
 
+bool write_generated_alias(const std::filesystem::path& path,
+                           std::string_view marker, std::string_view contents,
+                           std::string* error);
+
 }  // namespace plainroot::appearance::detail
 
 #endif
