@@ -1,7 +1,7 @@
 i18n = import('i18n')
 i18n.gettext(
   'plainroot-appearance',
-  languages: ['ar', 'de', 'he', 'ru'],
+  languages: ['ar', 'de', 'he', 'ru', 'it'],
   args: [
     '--package-name=plainroot-appearance',
     '--package-version=' + meson.project_version(),
